@@ -15,7 +15,6 @@ import DamageFuzzParam = models.DamageFuzzParam;
 import AgentAttribute = models.AgentAttribute;
 import {DriverFuzz, GetInfos, GetProxyBuff, ReadDriverCache} from "../../../../wailsjs/go/main_control/Control";
 import DriverFuzzResp = zzz_models.DriverFuzzResp;
-import {EventsOff, EventsOn} from "../../../../wailsjs/runtime";
 import {uuid} from "@/utils/uuid";
 import DriverSelectPage, {DriverSelectRef} from "@/pages/zzz/driver_fuzz/driver_select";
 import DriverHistoryPage from "@/pages/zzz/driver_fuzz/driver_history";

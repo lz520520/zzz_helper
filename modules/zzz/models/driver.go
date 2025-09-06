@@ -27,33 +27,28 @@ func (d *DriverDiskStat) Add(other DriverDiskStat) {
 }
 
 type DriverDiskSet struct {
-	Disks []DriverDiskStat
+	Disks []DriverDiskStat `yaml:"disks"`
 
-	AttackBonus  float64 // 攻击加成
-	HPBonus      float64
-	SetAttribute CommonAttribute
+	AttackBonus  float64         `yaml:"attack_bonus"` // 攻击加成
+	HPBonus      float64         `yaml:"hp_bonus"`
+	SetAttribute CommonAttribute `yaml:"set_attribute"`
 
-	SetExtendInfo SetExtendInfo
+	SetMap map[string]int `yaml:"set_map"`
 
-	FullDriverInfos SDriversInfo
+	FullDriverInfos SDriversInfo `yaml:"-"`
 }
 
 func (d *DriverDiskSet) Parse() error {
 	if len(d.Disks) > 6 || len(d.Disks) == 0 {
 		return fmt.Errorf("disks count is error")
 	}
+	d.SetMap = make(map[string]int)
+
 	for _, disk := range d.Disks {
-		switch disk.Name {
-		case "极地重金属":
-			d.SetExtendInfo.PolarMetal += 1
-		case "河豚电音":
-			d.SetExtendInfo.PufferElectro += 1
-		case "啄木鸟电音":
-			d.SetExtendInfo.WoodpeckerElectro += 1
-		case "折枝剑歌":
-			d.SetExtendInfo.BranchBladeSong += 1
-		case "云岿如我":
-			d.SetExtendInfo.YKRW += 1
+		if _, ok := d.SetMap[disk.Name]; ok {
+			d.SetMap[disk.Name] += 1
+		} else {
+			d.SetMap[disk.Name] = 1
 		}
 	}
 	err := d.ParseOutGame()
@@ -66,70 +61,32 @@ func (d *DriverDiskSet) Parse() error {
 	return nil
 }
 func (this *DriverDiskSet) ParseInGame(attr AgentAttribute) {
-	if this.SetExtendInfo.BranchBladeSong >= 4 {
-		info, _ := this.FullDriverInfos.GetInfo("折枝剑歌")
-		if attr.AnomalyMastery >= 115 {
-			this.SetAttribute.InGame.CriticalDamage += info.Piece4.InGame.CriticalDamage
+	if count, ok := this.SetMap["折枝剑歌"]; ok {
+		if count >= 4 {
+			info, _ := this.FullDriverInfos.GetInfo("折枝剑歌")
+			if attr.AnomalyMastery >= 115 {
+				this.SetAttribute.InGame.CriticalDamage += info.Piece4.InGame.CriticalDamage
+			}
+			this.SetAttribute.InGame.CriticalRate += info.Piece4.InGame.CriticalRate
 		}
-		this.SetAttribute.InGame.CriticalRate += info.Piece4.InGame.CriticalRate
-
 	}
 }
 
 func (this *DriverDiskSet) ParseOutGame() error {
-	if this.SetExtendInfo.PolarMetal >= 2 {
-		info, _ := this.FullDriverInfos.GetInfo("极地重金属")
-		this.SetAttribute.OutGame.Add(info.Piece2.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece2.InGame)
-	}
-	if this.SetExtendInfo.PolarMetal >= 4 {
-		info, _ := this.FullDriverInfos.GetInfo("极地重金属")
-		this.SetAttribute.OutGame.Add(info.Piece4.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece4.InGame)
-	}
+	for name, count := range this.SetMap {
+		info, _ := this.FullDriverInfos.GetInfo(name)
 
-	if this.SetExtendInfo.PufferElectro >= 2 {
-		info, _ := this.FullDriverInfos.GetInfo("河豚电音")
-		this.SetAttribute.OutGame.Add(info.Piece2.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece2.InGame)
-	}
-	if this.SetExtendInfo.PufferElectro >= 4 {
-		info, _ := this.FullDriverInfos.GetInfo("河豚电音")
-		this.SetAttribute.OutGame.Add(info.Piece4.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece4.InGame)
-	}
+		if count >= 2 {
+			this.SetAttribute.OutGame.Add(info.Piece2.OutGame)
+			this.SetAttribute.InGame.Add(info.Piece2.InGame)
+		}
+		if count >= 4 {
+			this.SetAttribute.OutGame.Add(info.Piece4.OutGame)
 
-	if this.SetExtendInfo.BranchBladeSong >= 2 {
-		info, _ := this.FullDriverInfos.GetInfo("折枝剑歌")
-		this.SetAttribute.OutGame.Add(info.Piece2.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece2.InGame)
-	}
-	if this.SetExtendInfo.BranchBladeSong >= 4 {
-		info, _ := this.FullDriverInfos.GetInfo("折枝剑歌")
-		this.SetAttribute.OutGame.Add(info.Piece4.OutGame)
-		//this.SetAttribute.InGame.Add(info.Piece4.InGame)
-	}
-
-	if this.SetExtendInfo.WoodpeckerElectro >= 2 {
-		info, _ := this.FullDriverInfos.GetInfo("啄木鸟电音")
-		this.SetAttribute.OutGame.Add(info.Piece2.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece2.InGame)
-	}
-	if this.SetExtendInfo.WoodpeckerElectro >= 4 {
-		info, _ := this.FullDriverInfos.GetInfo("啄木鸟电音")
-		this.SetAttribute.OutGame.Add(info.Piece4.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece4.InGame)
-	}
-
-	if this.SetExtendInfo.YKRW >= 2 {
-		info, _ := this.FullDriverInfos.GetInfo("云岿如我")
-		this.SetAttribute.OutGame.Add(info.Piece2.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece2.InGame)
-	}
-	if this.SetExtendInfo.YKRW >= 4 {
-		info, _ := this.FullDriverInfos.GetInfo("云岿如我")
-		this.SetAttribute.OutGame.Add(info.Piece4.OutGame)
-		this.SetAttribute.InGame.Add(info.Piece4.InGame)
+			if name != "折枝剑歌" {
+				this.SetAttribute.InGame.Add(info.Piece4.InGame)
+			}
+		}
 	}
 	return nil
 }
