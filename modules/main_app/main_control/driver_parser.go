@@ -2,7 +2,6 @@ package main_control
 
 import (
 	"fmt"
-	"gopkg.in/yaml.v3"
 	"io"
 	"os"
 	"path/filepath"
@@ -20,6 +19,8 @@ import (
 	"zzz_helper/modules/zzz/img"
 	"zzz_helper/modules/zzz/models"
 	pic_parser2 "zzz_helper/modules/zzz/pic_parser"
+
+	"gopkg.in/yaml.v3"
 )
 
 func NewEmitWriter(callback func(msg string)) *EmitWriter {
@@ -139,7 +140,7 @@ func (this *Control) ReadDriverCache(id string) (resp common_model.CommonBytesRe
 	return
 }
 
-func nameFix(name string) string {
+func nameFix(name string) (string, error) {
 	if regexp.MustCompile(`云\p{Han}如我`).MatchString(name) {
 		name = "云岿如我"
 	} else if regexp.MustCompile(`河\p{Han}电音`).MatchString(name) {
@@ -148,8 +149,18 @@ func nameFix(name string) string {
 		name = "啄木鸟电音"
 	} else if regexp.MustCompile(`\p{Han}地重金属`).MatchString(name) {
 		name = "极地重金属"
+	} else {
+		infos, err := models.GetDriversInfos()
+		if err != nil {
+			return "", err
+		}
+		_, err = infos.GetInfo(name)
+		if err != nil {
+			return "", err
+		}
+
 	}
-	return strings.TrimSpace(name)
+	return strings.TrimSpace(name), nil
 }
 func ParseDriveInfo(src string) (*models.DriverDiskStat, error) {
 	lines := string2.StringSplitWithoutSpace(src, "\n")
@@ -163,7 +174,11 @@ func ParseDriveInfo(src string) (*models.DriverDiskStat, error) {
 	if positionStart == -1 {
 		return nil, fmt.Errorf("name not found position")
 	}
-	disk.Name = nameFix(lines[0][:positionStart])
+	var err error
+	disk.Name, err = nameFix(lines[0][:positionStart])
+	if err != nil {
+		return nil, err
+	}
 	positionEnd := strings.Index(lines[0][positionStart:], "]")
 	if positionEnd == -1 {
 		positionEnd = strings.Index(lines[0][positionStart:], " ")

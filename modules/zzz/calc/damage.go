@@ -2,11 +2,12 @@ package calc
 
 import (
 	"fmt"
-	"gopkg.in/yaml.v3"
 	"io"
 	"time"
 	data2 "zzz_helper/modules/zzz/data"
 	models2 "zzz_helper/modules/zzz/models"
+
+	"gopkg.in/yaml.v3"
 )
 
 func DamageFuzz(param models2.DamageFuzzParam, writer io.StringWriter) (*models2.DamageCalcResult, error) {
@@ -32,7 +33,11 @@ func DamageFuzz(param models2.DamageFuzzParam, writer io.StringWriter) (*models2
 		return nil, err
 	}
 	// 驱动盘
+	piece4 := ""
 
+	if len(param.DriverType) > 0 {
+		piece4 = param.DriverType[0]
+	}
 	agentInfo.Star = param.Star
 	collection, count, err := data2.CollectDriverDisks(param.DriverType, param.DriverIds)
 	if err != nil {
@@ -62,10 +67,15 @@ func DamageFuzz(param models2.DamageFuzzParam, writer io.StringWriter) (*models2
 							if param.DriverFilter != nil && !param.DriverFilter(disks) {
 								continue
 							}
+
 							set := models2.DriverDiskSet{Disks: disks, FullDriverInfos: driverInfos}
-							err = set.Parse()
+							var found bool
+							found, err = set.Parse(piece4)
 							if err != nil {
 								return nil, err
+							}
+							if !found {
+								continue
 							}
 							damageParam := base
 							damageParam.DriverDisks = set

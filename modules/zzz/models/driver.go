@@ -4,6 +4,7 @@ import (
 	"crypto/md5"
 	"encoding/hex"
 	"fmt"
+
 	"gopkg.in/yaml.v3"
 )
 
@@ -38,9 +39,9 @@ type DriverDiskSet struct {
 	FullDriverInfos SDriversInfo `yaml:"-"`
 }
 
-func (d *DriverDiskSet) Parse() error {
+func (d *DriverDiskSet) Parse(piece4 string) (bool, error) {
 	if len(d.Disks) > 6 || len(d.Disks) == 0 {
-		return fmt.Errorf("disks count is error")
+		return false, fmt.Errorf("disks count is error")
 	}
 	d.SetMap = make(map[string]int)
 
@@ -51,15 +52,26 @@ func (d *DriverDiskSet) Parse() error {
 			d.SetMap[disk.Name] = 1
 		}
 	}
+	if piece4 != "" {
+		if count, ok := d.SetMap[piece4]; ok {
+			if count < 4 {
+				return false, nil
+			}
+		} else {
+			return false, nil
+		}
+	}
+
 	err := d.ParseOutGame()
 	if err != nil {
-		return err
+		return false, err
 	}
 	for _, disk := range d.Disks {
 		d.SetAttribute.OutGame.AddDisk(disk)
 	}
-	return nil
+	return true, nil
 }
+
 func (this *DriverDiskSet) ParseInGame(attr AgentAttribute) {
 	if count, ok := this.SetMap["折枝剑歌"]; ok {
 		if count >= 4 {

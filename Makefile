@@ -24,4 +24,4 @@ build:
 	cp res/appicon.png build/appicon.png
 	cp res/favicon.ico frontend/public/favicon.ico
 
-	wails build  -trimpath -webview2 embed   -ldflags "-checklinkname=0"
+	wails build -s  -trimpath -webview2 embed   -ldflags "-checklinkname=0"

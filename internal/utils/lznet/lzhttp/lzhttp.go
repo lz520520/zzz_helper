@@ -5,17 +5,15 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
-	"github.com/Azure/go-ntlmssp"
 	"mime/multipart"
 	"net"
 	"net/http"
 	"net/url"
 	"time"
 	_ "unsafe"
-)
 
-//go:linkname reqWriteExcludeHeader net/http.reqWriteExcludeHeader
-var reqWriteExcludeHeader map[string]bool
+	"github.com/Azure/go-ntlmssp"
+)
 
 type RemoteInfo struct {
 	IP string
@@ -803,8 +801,4 @@ func HttpPostMultiWithoutRedirect(target string, postMultiParts []PostMultiPart,
 	httpresp.RawFullResp, httpresp.Header, httpresp.Body = Response2String(resp, charset)
 
 	return
-}
-
-func init() {
-	reqWriteExcludeHeader["Transfer-Encoding"] = false
 }

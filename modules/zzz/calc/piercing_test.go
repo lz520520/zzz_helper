@@ -5,9 +5,9 @@ import (
 )
 
 func TestSheer(t *testing.T) {
-	baseSheer := 2280.0
+	baseSheer := 2280.0 + 900
 
-	hpResult := SheerBonusImprove(baseSheer, 0, 0, 8373, 1)
+	hpResult := SheerBonusImprove(baseSheer, 0, 0, 8373, 1.05)
 
 	attackResult := SheerBonusImprove(baseSheer, 1615, 1, 0, 0)
 
