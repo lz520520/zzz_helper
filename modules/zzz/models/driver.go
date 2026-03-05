@@ -145,8 +145,9 @@ type DriverDiskMainStat struct {
 	AttackBonus      float64 `yaml:"attack_bonus,omitempty"`      // 攻击加成
 	PenetrationRadio float64 `yaml:"penetration_radio,omitempty"` // 穿透率
 
-	AnomalyMastery float64 `yaml:"anomaly_mastery,omitempty"` // 异常掌控
-	EnergyRegen    float64 `yaml:"energy_regen,omitempty"`    // 能量回复
+	AnomalyMasteryBonus float64 `yaml:"anomaly_mastery_bonus,omitempty"` // 异常掌控加成
+	EnergyRegen         float64 `yaml:"energy_regen,omitempty"`          // 能量回复
+	Impact              float64 `yaml:"impact,omitempty"`                // 冲击力
 }
 
 func (d *DriverDiskMainStat) Add(other DriverDiskMainStat) {
@@ -175,7 +176,7 @@ func (d *DriverDiskMainStat) Add(other DriverDiskMainStat) {
 	d.HPBonus += other.HPBonus
 
 	d.PenetrationRadio += other.PenetrationRadio
-	d.AnomalyMastery += other.AnomalyMastery
+	d.AnomalyMasteryBonus += other.AnomalyMasteryBonus
 	d.EnergyRegen += other.EnergyRegen
 }
 
@@ -187,9 +188,11 @@ type DriverDiskSubStat struct {
 	CriticalDamage float64 `yaml:"critical_damage,omitempty"` // 暴击伤害
 	CriticalRate   float64 `yaml:"critical_rate,omitempty"`   // 暴击率
 
-	AnomalyProficiency float64 `yaml:"anomaly_proficiency,omitempty"` // 异常精通
-	Defense            float64 `yaml:"defense,omitempty"`             // 防御值
-	DefenseBonus       float64 `yaml:"defense_bonus,omitempty"`       // 防御加成
+	AnomalyProficiency  float64 `yaml:"anomaly_proficiency,omitempty"`   // 异常精通
+	AnomalyMasteryBonus float64 `yaml:"anomaly_mastery_bonus,omitempty"` // 异常掌控加成
+	AnomalyMastery      float64 `yaml:"anomaly_mastery,omitempty"`       // 异常掌控
+	Defense             float64 `yaml:"defense,omitempty"`               // 防御值
+	DefenseBonus        float64 `yaml:"defense_bonus,omitempty"`         // 防御加成
 
 	HP      float64 `yaml:"hp,omitempty"`       // 生命值
 	HPBonus float64 `yaml:"hp_bonus,omitempty"` // 生命值
@@ -203,11 +206,13 @@ func (d *DriverDiskSubStat) Add(other DriverDiskSubStat) {
 	d.CriticalDamage += other.CriticalDamage
 	d.CriticalRate += other.CriticalRate
 	d.AnomalyProficiency += other.AnomalyProficiency
+	d.AnomalyMasteryBonus += other.AnomalyMasteryBonus
 	d.Defense += other.Defense
 	d.DefenseBonus += other.DefenseBonus
 
 	d.HP += other.HP
 	d.HPBonus += other.HPBonus
+
 }
 
 type DiskCollection struct {

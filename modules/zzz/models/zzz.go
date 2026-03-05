@@ -8,6 +8,15 @@ const (
 	AttrEther    = "ether"
 )
 
+const (
+	SpecialtyAttack  = "attack"  // 强攻
+	SpecialtyRupture = "rupture" // 命破
+	SpecialtyAnomaly = "anomaly" // 异常
+	SpecialtyStun    = "stun"    // 击破
+	SpecialtySupport = "support" // 支援
+	SpecialtyDefense = "defense" // 防护
+)
+
 type Damage struct {
 	Attack               float64 `yaml:"attack,omitempty"`                 // 攻击力
 	DamageMultiplier     float64 `yaml:"damage_multiplier,omitempty"`      // 伤害倍率
@@ -20,6 +29,8 @@ type Damage struct {
 
 	CommonSheerDamageBonus float64 `yaml:"common_sheer_damage_bonus,omitempty"` // 贯穿伤害加成
 	SheerForce             float64 `yaml:"sheer_force,omitempty"`               // 贯穿力
+	AnomalyProficiency     float64 `yaml:"anomaly_proficiency,omitempty"`       // 异常精通
+	AnomalyMastery         float64 `yaml:"anomaly_mastery,omitempty"`           // 异常掌控
 
 	HP float64 `yaml:"hp,omitempty"` // 生命值
 
@@ -39,9 +50,10 @@ type AgentAttribute struct {
 	SheerForce         float64 `yaml:"sheer_force,omitempty" json:"sheer_force,omitempty"`                 // 贯穿力
 
 	// 偏局内加成
-	HPBonus      float64 `yaml:"hp_bonus,omitempty" json:"hp_bonus,omitempty"`           // 生命值加成
-	DefenseBonus float64 `yaml:"defense_bonus,omitempty" json:"defense_bonus,omitempty"` // 防御力加成
-	AttackBonus  float64 `yaml:"attack_bonus,omitempty" json:"attack_bonus,omitempty"`   // 局内攻击加成
+	HPBonus             float64 `yaml:"hp_bonus,omitempty" json:"hp_bonus,omitempty"`                           // 生命值加成
+	DefenseBonus        float64 `yaml:"defense_bonus,omitempty" json:"defense_bonus,omitempty"`                 // 防御力加成
+	AttackBonus         float64 `yaml:"attack_bonus,omitempty" json:"attack_bonus,omitempty"`                   // 局内攻击加成
+	AnomalyMasteryBonus float64 `yaml:"anomaly_mastery_bonus,omitempty" json:"anomaly_mastery_bonus,omitempty"` // 异常掌控加成
 
 	CommonDamageBonus   float64 `yaml:"common_damage_bonus,omitempty" json:"common_damage_bonus,omitempty"`     // 通用伤害加成
 	IceDamageBonus      float64 `yaml:"ice_damage_bonus,omitempty" json:"ice_damage_bonus,omitempty"`           // 冰属性伤害加成
@@ -69,6 +81,7 @@ func (a *AgentAttribute) Add(other AgentAttribute) {
 	a.HPBonus += other.HPBonus
 	a.AttackBonus += other.AttackBonus
 	a.DefenseBonus += other.DefenseBonus
+	a.AnomalyMasteryBonus += other.AnomalyMasteryBonus
 	//a.SheerForce += other.SheerForce
 }
 
@@ -138,7 +151,8 @@ func (this *AgentAttribute) AddDisk(set DriverDiskStat) {
 	this.PenetrationRadio += set.Main.PenetrationRadio
 
 	this.AnomalyProficiency += set.Main.AnomalyProficiency + set.Sub.AnomalyProficiency
-	this.AnomalyMastery += set.Main.AnomalyMastery
+	this.AnomalyMastery += set.Sub.AnomalyMastery
+	this.AnomalyMasteryBonus += set.Main.AnomalyMasteryBonus + set.Sub.AnomalyMasteryBonus
 
 	this.EnergyRegen += set.Main.EnergyRegen
 }
@@ -165,6 +179,7 @@ type CommonAttribute struct {
 type AgentInfo struct {
 	Name          string          `yaml:"name"` // 角色名称
 	SelfAttribute string          `yaml:"self_attribute"`
+	Specialty     string          `yaml:"specialty"`
 	Star          int             `yaml:"-"`
 	Stars         []AgentStar     `yaml:"stars"`
 	Attribute     AgentAttribute  `yaml:"attribute,omitempty"`
@@ -214,6 +229,5 @@ type WeaponEngine struct {
 }
 
 type AgentFeatures struct {
-	LifeDestroy     bool                              `yaml:"life_destroy"`
 	Attribute2Sheer func(attr AgentAttribute) float64 `yaml:"-"`
 }

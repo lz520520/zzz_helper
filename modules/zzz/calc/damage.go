@@ -146,6 +146,9 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 	agentOutGameAttribute.HP = baseAttribute.HP*agentOutGameAttribute.HPBonus +
 		agentOutGameAttribute.HP
 
+	agentOutGameAttribute.AnomalyMastery = baseAttribute.AnomalyMastery*agentOutGameAttribute.AnomalyMasteryBonus +
+		agentOutGameAttribute.AnomalyMastery
+
 	agentOutGameAttribute.Defense = baseAttribute.Defense*agentOutGameAttribute.DefenseBonus +
 		agentOutGameAttribute.Defense
 	if param.AgentInfo.Features.Attribute2Sheer != nil {
@@ -197,7 +200,11 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 		CommonSheerDamageBonus: agentInGameAttribute.CommonSheerDamageBonus,
 		//DefenseReduction:     1 - agentInGameAttribute.DefenseReduction,
 		StunDamageMultiplier: 1.5 + agentInGameAttribute.StunDamageMultiplier,
-		HP:                   agentInGameAttribute.HP + agentInGameAttribute.HPBonus*agentOutGameAttribute.HP,
+		AnomalyProficiency:   agentInGameAttribute.AnomalyProficiency,
+
+		AnomalyMastery: agentInGameAttribute.AnomalyMastery + agentInGameAttribute.AnomalyMasteryBonus*agentInGameAttribute.AnomalyMastery,
+
+		HP: agentInGameAttribute.HP + agentInGameAttribute.HPBonus*agentOutGameAttribute.HP,
 	}
 	// 贯穿力转模
 	if param.AgentInfo.Features.Attribute2Sheer != nil {
@@ -205,7 +212,7 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 	}
 
 	//减防计算
-	if param.AgentInfo.Features.LifeDestroy {
+	if param.AgentInfo.Specialty == models2.SpecialtyRupture {
 		damage.DefenseReduction = 1
 	} else {
 		damage.DefenseReduction = DefenseCalc(models2.DefenseParam{
@@ -243,7 +250,8 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 	// 输出计算
 	// 爆伤 = (1 + CriticalDamage) * CriticalRate + 1 * (1-CriticalRate) =  CriticalDamage * CriticalRate + 1
 	var output float64
-	if param.AgentInfo.Features.LifeDestroy {
+	switch param.AgentInfo.Specialty {
+	case models2.SpecialtyRupture:
 		output = damage.SheerForce *
 			damage.DamageMultiplier *
 			(damage.CriticalDamage*damage.CriticalRate + 1) *
@@ -251,7 +259,14 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 			(1 + damage.CommonDamageBonus) *
 			(1 + damage.CommonSheerDamageBonus) *
 			damage.DefenseReduction
-	} else {
+	case models2.SpecialtyAnomaly:
+		output = damage.Attack *
+			damage.DamageMultiplier *
+			damage.AnomalyProficiency *
+			(1 - damage.DamageResistance) *
+			(1 + damage.CommonDamageBonus) *
+			damage.DefenseReduction
+	default:
 		output = damage.Attack *
 			damage.DamageMultiplier *
 			(damage.CriticalDamage*damage.CriticalRate + 1) *
@@ -285,20 +300,13 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 	//    criticalRateExpected = 1
 	//}
 	if param.Improve {
-		if param.AgentInfo.Features.LifeDestroy {
-
+		switch param.AgentInfo.Specialty {
+		case models2.SpecialtyRupture:
 			attackImprove := AttackBonusImprove(baseAttribute.Attack, damage.Attack, 1)
 			criticalRateImprove, criticalDamageImprove := CriticalImprove(models2.CriticalParam{
 				CriticalDamage: damage.CriticalDamage,
 				CriticalRate:   damage.CriticalRate,
 			}, 1)
-			penetrationImprove := DefensePenetrationImprove(models2.DefenseParam{
-				LevelBase:          param.TestData.LevelBase,
-				MonsterBaseDefense: param.TestData.MonsterBaseDefense,
-				DefenseReduction:   agentInGameAttribute.DefenseReduction,
-				PenetrationRadio:   agentInGameAttribute.PenetrationRadio,
-				Penetration:        agentInGameAttribute.Penetration,
-			})
 
 			criticalRateExpected := CriticalRateExpect(damage.CriticalDamage)
 			attackExpected := AttackBonusExpected(baseAttribute.Attack, criticalDamageImprove, 1)
@@ -312,7 +320,6 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 爆伤词条收益:   %.2f%%
 暴击词条收益:   %.2f%%
 大攻击词条收益: %.2f%%
-穿透值词条收益: %.2f%%
 
 爆伤词条收益大于暴击率，需局内暴击率: %.2f%%
 爆伤词条收益大于攻击力，需局内攻击力: %v
@@ -324,12 +331,12 @@ func DamageCalc(param models2.DamageParam, inGameAttrFilter func(attr models2.Ag
 				criticalDamageImprove*100,
 				criticalRateImprove*100,
 				attackImprove*100,
-				penetrationImprove*100,
 
 				criticalRateExpected*100,
 				attackExpected,
 			)
-		} else {
+		case models2.SpecialtyAnomaly:
+		default:
 			attackImprove := AttackBonusImprove(baseAttribute.Attack, damage.Attack, 1)
 			criticalRateImprove, criticalDamageImprove := CriticalImprove(models2.CriticalParam{
 				CriticalDamage: damage.CriticalDamage,

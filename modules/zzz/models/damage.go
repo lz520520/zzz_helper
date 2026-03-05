@@ -14,10 +14,11 @@ type DamageFuzzDriver struct {
 }
 
 type DamageFuzzParam struct {
-	Name       string `yaml:"name" json:"name"`     // 代理人
-	Attribute  string `yaml:"attribute" json:"-"`   // 属性
-	Star       int    `yaml:"star" json:"star"`     // 影画等级
-	Engine     string `yaml:"engine" json:"engine"` // 音擎
+	Name       string `yaml:"name" json:"name"`           // 代理人
+	Attribute  string `yaml:"attribute" json:"-"`         // 属性
+	Specialty  string `yaml:"specialty" json:"specialty"` // 特性
+	Star       int    `yaml:"star" json:"star"`           // 影画等级
+	Engine     string `yaml:"engine" json:"engine"`       // 音擎
 	EngineStar int    `yaml:"engine_star" json:"engine_star"`
 
 	Improve  bool     `yaml:"improve" json:"improve"`     // 是否输出提升率

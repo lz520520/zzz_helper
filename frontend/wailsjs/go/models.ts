@@ -436,6 +436,7 @@ export namespace models {
 	    hp_bonus?: number;
 	    defense_bonus?: number;
 	    attack_bonus?: number;
+	    anomaly_mastery_bonus?: number;
 	    common_damage_bonus?: number;
 	    ice_damage_bonus?: number;
 	    electric_damage_bonus?: number;
@@ -473,6 +474,7 @@ export namespace models {
 	        this.hp_bonus = source["hp_bonus"];
 	        this.defense_bonus = source["defense_bonus"];
 	        this.attack_bonus = source["attack_bonus"];
+	        this.anomaly_mastery_bonus = source["anomaly_mastery_bonus"];
 	        this.common_damage_bonus = source["common_damage_bonus"];
 	        this.ice_damage_bonus = source["ice_damage_bonus"];
 	        this.electric_damage_bonus = source["electric_damage_bonus"];
@@ -488,18 +490,6 @@ export namespace models {
 	        this.defense_reduction = source["defense_reduction"];
 	        this.damage_resistance = source["damage_resistance"];
 	        this.stun_damage_multiplier = source["stun_damage_multiplier"];
-	    }
-	}
-	export class AgentFeatures {
-	    LifeDestroy: boolean;
-	
-	    static createFrom(source: any = {}) {
-	        return new AgentFeatures(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.LifeDestroy = source["LifeDestroy"];
 	    }
 	}
 	export class CommonAttribute {
@@ -574,6 +564,7 @@ export namespace models {
 	}
 	export class DamageFuzzParam {
 	    name: string;
+	    specialty: string;
 	    star: number;
 	    engine: string;
 	    engine_star: number;
@@ -590,6 +581,7 @@ export namespace models {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.name = source["name"];
+	        this.specialty = source["specialty"];
 	        this.star = source["star"];
 	        this.engine = source["engine"];
 	        this.engine_star = source["engine_star"];
@@ -641,8 +633,9 @@ export namespace models {
 	    EtherSheerDamageBonus: number;
 	    AttackBonus: number;
 	    PenetrationRadio: number;
-	    AnomalyMastery: number;
+	    AnomalyMasteryBonus: number;
 	    EnergyRegen: number;
+	    Impact: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new DriverDiskMainStat(source);
@@ -672,8 +665,9 @@ export namespace models {
 	        this.EtherSheerDamageBonus = source["EtherSheerDamageBonus"];
 	        this.AttackBonus = source["AttackBonus"];
 	        this.PenetrationRadio = source["PenetrationRadio"];
-	        this.AnomalyMastery = source["AnomalyMastery"];
+	        this.AnomalyMasteryBonus = source["AnomalyMasteryBonus"];
 	        this.EnergyRegen = source["EnergyRegen"];
+	        this.Impact = source["Impact"];
 	    }
 	}
 	export class DriverDiskSubStat {
@@ -683,6 +677,8 @@ export namespace models {
 	    CriticalDamage: number;
 	    CriticalRate: number;
 	    AnomalyProficiency: number;
+	    AnomalyMasteryBonus: number;
+	    AnomalyMastery: number;
 	    Defense: number;
 	    DefenseBonus: number;
 	    HP: number;
@@ -700,6 +696,8 @@ export namespace models {
 	        this.CriticalDamage = source["CriticalDamage"];
 	        this.CriticalRate = source["CriticalRate"];
 	        this.AnomalyProficiency = source["AnomalyProficiency"];
+	        this.AnomalyMasteryBonus = source["AnomalyMasteryBonus"];
+	        this.AnomalyMastery = source["AnomalyMastery"];
 	        this.Defense = source["Defense"];
 	        this.DefenseBonus = source["DefenseBonus"];
 	        this.HP = source["HP"];

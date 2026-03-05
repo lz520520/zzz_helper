@@ -36,9 +36,9 @@ var (
 		FireDamageBonus:     0.3,
 		EtherDamageBonus:    0.3,
 
-		AttackBonus:      0.3,
-		PenetrationRadio: 0.24,
-		AnomalyMastery:   0.3,
-		EnergyRegen:      0.6,
+		AttackBonus:         0.3,
+		PenetrationRadio:    0.24,
+		AnomalyMasteryBonus: 0.3,
+		EnergyRegen:         0.6,
 	}
 )

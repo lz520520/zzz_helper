@@ -3,7 +3,6 @@ package main_control
 import (
 	"encoding/base64"
 	"fmt"
-	"gopkg.in/yaml.v3"
 	"path/filepath"
 	"time"
 	"zzz_helper/internal/config"
@@ -14,6 +13,8 @@ import (
 	"zzz_helper/modules/zzz/calc"
 	"zzz_helper/modules/zzz/data"
 	"zzz_helper/modules/zzz/models"
+
+	"gopkg.in/yaml.v3"
 )
 
 func (this *Control) GetProxyBuff(req zzz_models.TestProxyBuffReq) (resp zzz_models.TestProxyBuffResp) {
@@ -118,10 +119,10 @@ func (this *Control) DriverFuzz(eventID string, params models.DamageFuzzParam) (
 		return
 	}
 	params.Attribute = info.SelfAttribute
+	params.Specialty = info.Specialty
 
-	if params.Name == "仪玄" {
+	if params.Specialty == models.SpecialtyRupture {
 		params.AgentFeatures = models.AgentFeatures{
-			LifeDestroy: true,
 			Attribute2Sheer: func(attr models.AgentAttribute) float64 {
 				return attr.Attack*0.3 + attr.HP*0.1
 			},

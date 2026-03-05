@@ -233,7 +233,13 @@ func ParseDriveInfo(src string) (*models.DriverDiskStat, error) {
 	case strings.Contains(mainAttr, "物理伤害加成"):
 		disk.Main.PhysicalDamageBonus = data.BaseDriverDiskMainStat.PhysicalDamageBonus
 	case strings.Contains(mainAttr, "异常掌控"):
-		disk.Main.AnomalyMastery = data.BaseDriverDiskMainStat.AnomalyMastery
+		disk.Main.AnomalyMasteryBonus = data.BaseDriverDiskMainStat.AnomalyMasteryBonus
+	case strings.Contains(mainAttr, "能量自动回复"):
+		disk.Main.EnergyRegen = data.BaseDriverDiskMainStat.EnergyRegen
+	case strings.Contains(mainAttr, "异常精通"):
+		disk.Main.AnomalyProficiency = data.BaseDriverDiskMainStat.AnomalyProficiency
+	case strings.Contains(mainAttr, "冲击力"):
+		disk.Main.Impact = data.BaseDriverDiskMainStat.Impact
 	default:
 		return nil, fmt.Errorf("not found main attribute")
 	}
