@@ -13,4 +13,14 @@ build/bin
 # 文档
 README.pdf
 release
+/.venv/
+/.cache/
+/db/
+/cache/
+/frontend/node_modules/
+/frontend/dist/
+__pycache__/
+*.exe
 
+
+/frontend/src/.umi*/

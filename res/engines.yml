@@ -1,139 +1,940 @@
-- name: 深海访客
-  stars:
-      - level: 1
-        out_game:
-          attack: 713
-          critical_rate: 0.24
-          ice_damage_bonus: 0.25
-        in_game:
-          critical_rate: 0.2 # 普攻+冲刺攻击各加0.1
-- name: 霰落星殿
-  stars:
-      - level: 1
-        out_game:
-          attack: 743
-          critical_rate: 0.24
-        in_game:
-          critical_damage: 0.5
-          ice_damage_bonus: 0.4 # 强化特殊技或异常，冰属性伤害提升20%，两层独立时间15s
-      - level: 2
-        out_game:
-            attack: 743
-            critical_rate: 0.24
-        in_game:
-            critical_damage: 0.57
-            ice_damage_bonus: 0.46
-      - level: 3
-        out_game:
-            attack: 743
-            critical_rate: 0.24
-        in_game:
-            critical_damage: 0.65
-            ice_damage_bonus: 0.52
-      - level: 4
-        out_game:
-            attack: 743
-            critical_rate: 0.24
-        in_game:
-            critical_damage: 0.72
-            ice_damage_bonus: 0.58
-      - level: 5
-        out_game:
-            attack: 743
-            critical_rate: 0.24
-        in_game:
-            critical_damage: 0.80
-            ice_damage_bonus: 0.64
-- name: 心弦夜响
-  stars:
-      - level: 1
-        out_game:
-          attack: 743
-          critical_rate: 0.24
-        in_game:
-          critical_damage: 0.5
-          damage_resistance: -0.25
-- name: 青溟笼舍
-  stars:
-      - level: 1
-        out_game:
-            attack: 743
-            hp_bonus: 0.3
-        in_game:
-            critical_rate: 0.2
-            ether_damage_bonus: 0.16
-            ether_sheer_damage_bonus: 0.2
+# 绳网情报站 3.4 正式服。https://baike.mihoyo.com/zzz/wiki/content/1553/detail
+- name: 云霓孤光
+  # public training
+  game_id: 14143
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1751/detail
+  specialty: attack
+  growth:
+    base: {"attack": 50}
+    secondary: {"critical_damage": 0.192}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"elements": ["physical"], "stats": {"damage_resistance": [-0.2,-0.22,-0.24,-0.26,-0.28]}}
+    - key: 帷幕
+      label: 佩戴者开启以太帷幕后 40 秒，重复触发刷新
+      max: 1
+      seconds: 40
+      bonuses:
+        - {"stats": {"common_damage_bonus": [0.25,0.287,0.325,0.362,0.4], "critical_damage": [0.25,0.287,0.325,0.362,0.4]}}
+- name: 十方锻星
+  # public training
+  game_id: 14140
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1503/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"attack_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"anomaly_mastery": [60,69,78,87,96]}}
+    - key: 强击
+      label: 触发强击获得一层，刷新 20 秒。进入接战时直接获得两层
+      max: 2
+      seconds: 20
+      default: {"value": 2,"reason": "接战起手 20 秒内，入场直接获得两层。长线作战按强击的实际间隔调整。"}
+      bonuses:
+        - {"stats": {"physical_damage_bonus": [0.2,0.23,0.26,0.29,0.32]}}
+- name: 半糖雪兔
+  # public training
+  game_id: 14134
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1753/detail
+  specialty: defense
+  growth:
+    base: {"attack": 48}
+    secondary: {"hp_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"energy_regen": [0.46,0.53,0.6,0.67,0.74]}}
+        - {"team": true, "unique": true, "stats": {"attack_bonus": [0.1,0.115,0.13,0.145,0.16], "hp_bonus": [0.1,0.115,0.13,0.145,0.16]}}
+    - key: 以太帷幕
+      label: 佩戴者开启或延长以太帷幕后 60 秒，重新触发刷新
+      max: 1
+      seconds: 60
+      toggle: true
+      bonuses:
+        - {"team": true, "stats": {"critical_damage": [0.3,0.345,0.39,0.435,0.48]}}
+- name: 含羞恶面
+  # public training
+  game_id: 13113
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/215/detail
+  specialty: support
+  growth:
+    base: {"attack": 42}
+    secondary: {"attack_bonus": 0.1}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"ice_damage_bonus": [0.15,0.175,0.2,0.22,0.24]}}
+    - key: 强化特殊技
+      label: 发动强化特殊技后全队攻击加成，每次叠一层并刷新 12 秒
+      max: 4
+      seconds: 12
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"attack_bonus": [0.02,0.023,0.026,0.029,0.032]}}
+- name: 啜泣摇篮
+  # public training
+  game_id: 14121
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/218/detail
+  specialty: support
+  growth:
+    base: {"attack": 46}
+    secondary: {"penetration_radio": 0.096}
+  # end public training
+  conditions:
+    - key: 后场
+      label: 佩戴者位于后场时的能量回复
+      max: 1
+      bonuses:
+        - {"stats": {"energy_regen": [0.6,0.75,0.9,1.05,1.2]}}
+    - key: 命中目标
+      label: 佩戴者命中后，全队攻击该目标受益 3 秒
+      max: 1
+      seconds: 3
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.1,0.125,0.15,0.175,0.2]}}
+    - key: 持续命中
+      label: 上述效果持续期间每 0.5 秒增加一档，重复命中仅刷新 3 秒计时。填写含空窗的有效层数
+      max: 6
+      seconds: 3
+      cooldown: 0.5
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.017,0.02,0.025,0.03,0.033]}}
+- name: 嚣枪喧焰
+  # public training
+  game_id: 14130
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1586/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"energy_regen_bonus": 0.24}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_rate": [0.2,0.23,0.26,0.29,0.32]}}
+    - key: 火属性追加
+      label: 追加攻击造成火伤后获得无视防御，每 3 秒最多一层，刷新 8 秒
+      max: 2
+      seconds: 8
+      cooldown: 3
+      bonuses:
+        - {"stats": {"defense_reduction": [0.15,0.172,0.195,0.217,0.24]}}
+- name: 壳中之灵
+  # public training
+  game_id: 14150
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1883/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"anomaly_mastery_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [90,103,117,130,144]}}
+    - key: 异常目标
+      label: 以太佩戴者入场或发动特殊技、强化特殊技后 15 秒，对异常状态目标造成伤害，换到后场结束
+      max: 1
+      seconds: 15
+      wearer_element: ether
+      bonuses:
+        - {"stats": {"common_damage_bonus": [0.2,0.23,0.26,0.29,0.32]}}
+    - key: 前场异常
+      label: 同一前场窗口内，由自己触发的属性异常和紊乱伤害提升；分别按相应伤害填写覆盖率
+      max: 1
+      seconds: 15
+      wearer_element: ether
+      bonuses:
+        - {"stats": {"anomaly_damage_bonus": [0.1,0.115,0.13,0.145,0.16]}}
 - name: 好斗的阿炮
+  # public training
+  game_id: 13115
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/486/detail
+  specialty: support
+  growth:
+    base: {"attack": 42}
+    secondary: {"energy_regen_bonus": 0.2}
+  # end public training
+  conditions:
+    - key: 队友命中
+      label: 每个友方单位命中各提供一层，各自持续 8 秒，最多四个来源
+      max: 4
+      seconds: 8
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"attack_bonus": [0.025,0.028,0.032,0.036,0.04]}}
+- name: 家政员
+  # public training
+  game_id: 13106
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/264/detail
+  specialty: attack
+  growth:
+    base: {"attack": 42}
+    secondary: {"attack_bonus": 0.1}
+  # end public training
+  conditions:
+    - key: 后场
+      label: 佩戴者位于后场时的能量回复
+      max: 1
+      bonuses:
+        - {"stats": {"energy_regen": [0.45,0.52,0.58,0.65,0.72]}}
+    - key: 电锯命中
+      label: 强化特殊技命中叠层并刷新 1 秒，按物理输出期间的有效层数计算
+      max: 15
+      seconds: 1
+      bonuses:
+        - {"stats": {"physical_damage_bonus": [0.03,0.035,0.04,0.044,0.048]}}
+- name: 心弦夜响
+  # public training
+  game_id: 14132
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1159/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_rate": 0.096}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_damage": [0.5,0.575,0.65,0.725,0.8]}}
+    - key: 心弦
+      label: 接战或释放连携技、终结技获得一层并刷新 30 秒，仅连携和终结的火伤受益
+      max: 2
+      seconds: 30
+      default: {"value": 1,"reason": "按刚进入接战后的一层心弦计算。窗口内已使用连携技或终结技时可设两层。"}
+      bonuses:
+        - {"moves": ["chain", "ultimate"], "elements": ["fire"], "stats": {"damage_resistance": [-0.125,-0.145,-0.165,-0.185,-0.2]}}
+- name: 日冕遗蜕
+  # public training
+  game_id: 14155
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2031/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"attack_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_rate": [0.2]}}
+    - key: 日蚀
+      label: 佩洛伊斯接战或发动终结技后的 45 秒，无视以太抗性
+      max: 1
+      seconds: 45
+      wearer: 佩洛伊斯
+      default: {"value": 1,"reason": "按接战起手 45 秒内的专属日蚀窗口计算。"}
+      bonuses:
+        - {"elements": ["ether"], "stats": {"damage_resistance": [-0.16,-0.175,-0.19,-0.205,-0.22]}}
+- name: 时流贤者
+  # public training
+  game_id: 14122
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/915/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"attack_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"elements": ["electric"], "stats": {"buildup_bonus": [0.3,0.35,0.4,0.45,0.5]}}
+        - {"min_ap": 375, "stats": {"disorder_damage_bonus": [0.25,0.275,0.3,0.325,0.35]}}
+    - key: 异常命中
+      label: 特殊技或强化特殊技命中异常目标后 15 秒，精通门槛按换盘后的局内面板判断
+      max: 1
+      seconds: 15
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [75,85,95,105,115]}}
+- name: 星韵流彩
+  # public training
+  aliases: ["星韵流转"]
+  game_id: 14166
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2333/detail
+  specialty: defense
+  growth:
+    base: {"attack": 48}
+    secondary: {"hp_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"shield_bonus": [0.15,0.173,0.195,0.218,0.24]}}
+    - key: 施加护盾
+      label: 施加护盾时，全队锐暴伤害提升 20 秒，再次施加可延长至 30 秒
+      max: 1
+      seconds: 20
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"sharp_crit_damage": [0.15,0.173,0.195,0.218,0.24]}}
+    - key: 追加攻击
+      label: 追加攻击触发全队增伤，最多两层，每次刷新 20 秒
+      max: 2
+      seconds: 20
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.085,0.098,0.11,0.123,0.136]}}
+- name: 昨夜来电
+  # public training
+  game_id: 14148
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1689/detail
+  specialty: stun
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_rate": 0.096}
+  # end public training
+  conditions:
+    - key: 后场
+      label: 佩戴者位于后场时的能量回复
+      max: 1
+      bonuses:
+        - {"stats": {"energy_regen": [1.5,1.7,1.9,2.1,2.3]}}
+    - key: 物理强化特殊技
+      label: 强化特殊技造成物理伤害后提高失衡，最多三层并刷新 10 秒
+      max: 3
+      seconds: 10
+      bonuses:
+        - {"stats": {"daze_bonus": [0.09,0.103,0.117,0.13,0.145]}}
+    - key: 满层暴伤
+      label: 叠满三层时获得全队暴伤，独立持续 40 秒，重新叠满刷新
+      max: 1
+      seconds: 40
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"critical_damage": [0.3,0.345,0.39,0.435,0.48]}}
+- name: 朔月裁霜
+  # public training
+  game_id: 14154
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1964/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"anomaly_mastery_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 裁霜
+      label: 冰属性佩戴者发动特殊技或强化特殊技叠层，同一招式至多一次，刷新 40 秒。满两层时额外提升异放伤害
+      max: 2
+      seconds: 40
+      wearer_element: ice
+      discrete: true
+      bonuses:
+        - {"stats": {"ice_damage_bonus": [0.2,0.23,0.26,0.29,0.32]}}
+        - {"at_stacks": 2, "stats": {"abloom_damage_bonus": [0.35,0.385,0.42,0.455,0.5]}}
+- name: 机巧心种
+  # public training
+  game_id: 14146
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1553/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_rate": 0.096}
+  # end public training
+  stack_default: {value: 1, reason: 通用强攻参考按普攻已造成伤害计算一层。40秒内强化特殊技也造成伤害时可设为两层。}
   stars:
-      - level: 1
-        out_game:
-            attack: 624
-            energy_regen: 0.5
-        in_game:
-            attack_bonus: 0.096
-        buff:
-            attack_bonus: 0.096
-      - level: 2
-        out_game:
-            attack: 624
-            energy_regen: 0.5
-        in_game:
-            attack_bonus: 0.112
-        buff:
-            attack_bonus: 0.112
-      - level: 3
-        out_game:
-            attack: 624
-            energy_regen: 0.5
-        in_game:
-            attack_bonus: 0.128
-        buff:
-            attack_bonus: 0.128
-      - level: 4
-        out_game:
-            attack: 624
-            energy_regen: 0.5
-        in_game:
-            attack_bonus: 0.144
-        buff:
-            attack_bonus: 0.144
-      - level: 5
-        out_game:
-            attack: 624
-            energy_regen: 0.5
-        in_game:
-            attack_bonus: 0.16
-        buff:
-            attack_bonus: 0.16
-- name: 玲珑妆匣
-  stars:
-      - level: 1
-        out_game:
-            attack: 713
-            attack_bonus: 0.3
-        in_game:
-            common_damage_bonus: 0.2
-        buff:
-            common_damage_bonus: 0.2
-- name: 狸法七变化
-  stars:
-      - level: 1
-        out_game:
-            attack: 713
-            energy_regen: 0.6
-        in_game:
-            anomaly_mastery: 30
-            anomaly_proficiency: 60
-        buff:
-            anomaly_proficiency: 60
+    - level: 1
+      out_game: {attack: 713, critical_rate: 0.24}
+      in_game: {critical_rate: 0.15}
+      stacks:
+        limit: 2
+        per_stack: {electric_damage_bonus: 0.125}
+        at_max: [{moves: [basic, ultimate], in_game: {defense_reduction: 0.2}}]
+    - level: 2
+      out_game: {attack: 713, critical_rate: 0.24}
+      in_game: {critical_rate: 0.17}
+      stacks:
+        limit: 2
+        per_stack: {electric_damage_bonus: 0.145}
+        at_max: [{moves: [basic, ultimate], in_game: {defense_reduction: 0.23}}]
+    - level: 3
+      out_game: {attack: 713, critical_rate: 0.24}
+      in_game: {critical_rate: 0.19}
+      stacks:
+        limit: 2
+        per_stack: {electric_damage_bonus: 0.165}
+        at_max: [{moves: [basic, ultimate], in_game: {defense_reduction: 0.26}}]
+    - level: 4
+      out_game: {attack: 713, critical_rate: 0.24}
+      in_game: {critical_rate: 0.21}
+      stacks:
+        limit: 2
+        per_stack: {electric_damage_bonus: 0.185}
+        at_max: [{moves: [basic, ultimate], in_game: {defense_reduction: 0.29}}]
+    - level: 5
+      out_game: {attack: 713, critical_rate: 0.24}
+      in_game: {critical_rate: 0.23}
+      stacks:
+        limit: 2
+        per_stack: {electric_damage_bonus: 0.2}
+        at_max: [{moves: [basic, ultimate], in_game: {defense_reduction: 0.32}}]
+- name: 残心青囊
+  # public training
+  game_id: 14120
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/991/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_damage": 0.192}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_rate": [0.1,0.115,0.13,0.145,0.16]}}
+        - {"elements": ["electric"], "moves": ["dash"], "stats": {"common_damage_bonus": [0.4,0.46,0.52,0.58,0.64]}}
+    - key: 异常或失衡
+      label: 任意队员施加异常或造成失衡后 15 秒，装备者额外获得暴击率
+      max: 1
+      seconds: 15
+      bonuses:
+        - {"stats": {"critical_rate": [0.1,0.115,0.13,0.145,0.16]}}
+- name: 涅槃初翎
+  # public training
+  game_id: 14164
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2259/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"anomaly_mastery_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [90,99,108,117,126]}}
+    - key: 异常暴击
+      label: 任意队员的属性异常伤害暴击后，佩戴者火伤提升 20 秒
+      max: 1
+      seconds: 20
+      bonuses:
+        - {"stats": {"fire_damage_bonus": [0.4,0.44,0.48,0.52,0.56]}}
+- name: 淬锋钳刺
+  # public training
+  game_id: 14126
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/760/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"anomaly_proficiency": 36}
+  # end public training
+  conditions:
+    - key: 猎意
+      label: 冲刺攻击每 0.5 秒至多叠一层，持续 10 秒。接战或极限闪避可直接叠满；满层提升异常积蓄效率
+      max: 3
+      seconds: 10
+      discrete: true
+      cooldown: 0.5
+      default: {"value": 3,"reason": "按进入接战或极限闪避后的十秒窗口，开场即三层。"}
+      bonuses:
+        - {"stats": {"physical_damage_bonus": [0.12,0.15,0.18,0.21,0.24]}}
+        - {"at_stacks": 3, "stats": {"buildup_bonus": [0.4,0.5,0.6,0.7,0.8]}}
+- name: 深海访客
+  # public training
+  game_id: 14119
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/225/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_rate": 0.096}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"panel": true, "stats": {"ice_damage_bonus": [0.25,0.315,0.38,0.445,0.5]}}
+    - key: 普攻命中
+      label: 普通攻击命中后 8 秒的额外暴击率
+      max: 1
+      seconds: 8
+      bonuses:
+        - {"stats": {"critical_rate": [0.1,0.125,0.15,0.175,0.2]}}
+    - key: 冰冲刺攻击
+      label: 冲刺攻击造成冰伤后 15 秒的额外暴击率，单独计时
+      max: 1
+      seconds: 15
+      bonuses:
+        - {"stats": {"critical_rate": [0.1,0.125,0.15,0.175,0.2]}}
+- name: 灼心摇壶
+  # public training
+  game_id: 14117
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/841/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"attack_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 后场
+      label: 佩戴者位于后场时的能量回复
+      max: 1
+      bonuses:
+        - {"stats": {"energy_regen": [0.6,0.75,0.9,1.05,1.2]}}
+    - key: 斟注
+      label: 强化特殊技或支援攻击命中，每 0.3 秒至多一次，后场叠层效率加倍，刷新 6 秒
+      max: 10
+      seconds: 6
+      cooldown: 0.3
+      bonuses:
+        - {"stats": {"common_damage_bonus": [0.035,0.044,0.052,0.061,0.07]}}
+    - key: 五层精通
+      label: 获得增伤时若已有至少五层，另获 6 秒精通，独立计时
+      max: 1
+      seconds: 6
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [50,62,75,87,100]}}
 - name: 焰心桂冠
-  stars:
-      - level: 1
-        out_game:
-            attack: 713
-            impact: 0.18
-        in_game:
-            impact: 0.25
-            critical_damage: 0.3
-        buff:
-            critical_damage: 0.3
+  # public training
+  game_id: 14116
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/951/detail
+  specialty: stun
+  growth:
+    base: {"attack": 48}
+    secondary: {"impact_bonus": 0.072}
+  # end public training
+  conditions:
+    - key: 支援登场
+      label: 快速支援或极限支援后 8 秒的冲击力加成
+      max: 1
+      seconds: 8
+      bonuses:
+        - {"stats": {"impact_bonus": [0.25,0.2875,0.325,0.3625,0.4]}}
+    - key: 萎靡
+      label: 普攻命中目标累积萎靡，最多二十层，刷新 30 秒。队员的冰伤和火伤享受暴伤加成
+      max: 20
+      seconds: 30
+      bonuses:
+        - {"team": true, "unique": true, "elements": ["ice", "fire"], "stats": {"critical_damage": [0.015,0.0172,0.0195,0.0217,0.024]}}
+- name: 燃狱齿轮
+  # public training
+  game_id: 14110
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/220/detail
+  specialty: stun
+  growth:
+    base: {"attack": 46}
+    secondary: {"impact_bonus": 0.072}
+  # end public training
+  conditions:
+    - key: 后场
+      label: 佩戴者位于后场时的能量回复
+      max: 1
+      bonuses:
+        - {"stats": {"energy_regen": [0.6,0.75,0.9,1.05,1.2]}}
+    - key: 强化特殊技
+      label: 释放强化特殊技获得冲击力，每层独立持续 10 秒
+      max: 2
+      seconds: 10
+      bonuses:
+        - {"stats": {"impact_bonus": [0.1,0.125,0.15,0.175,0.2]}}
+- name: 牺牲洁纯
+  # public training
+  game_id: 14138
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1197/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_damage": 0.192}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_damage": [0.3,0.345,0.39,0.435,0.48]}}
+    - key: 三种攻击
+      label: 普攻、特殊技、追加攻击命中各得一层，同一招式一次，每层独立持续 30 秒。三层时额外提高电伤
+      max: 3
+      seconds: 30
+      discrete: true
+      bonuses:
+        - {"stats": {"critical_damage": [0.1,0.115,0.13,0.145,0.16]}}
+        - {"at_stacks": 3, "stats": {"electric_damage_bonus": [0.2,0.23,0.26,0.29,0.32]}}
+- name: 狸法七变化
+  # public training
+  game_id: 14141
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1463/detail
+  specialty: support
+  growth:
+    base: {"attack": 48}
+    secondary: {"energy_regen_bonus": 0.24}
+  # end public training
+  conditions:
+    - key: 物理命中
+      label: 强化特殊技或终结技造成物理伤害后提升装备者异常掌控 40 秒
+      max: 1
+      seconds: 40
+      bonuses:
+        - {"stats": {"anomaly_mastery": [30,34,39,43,48]}}
+    - key: 追加攻击
+      label: 追加攻击命中敌人后 40 秒全队精通提升
+      max: 1
+      seconds: 40
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"anomaly_proficiency": [60,69,78,87,96]}}
+- name: 猩红渴望
+  # public training
+  game_id: 14161
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2188/detail
+  specialty: armorer
+  growth:
+    base: {"defense": 29}
+    secondary: {"defense_bonus": 0.192}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_rate": [0.25,0.275,0.3,0.325,0.35], "electric_damage_bonus": [0.15,0.175,0.2,0.225,0.25]}}
+    - key: 毁伤
+      label: 发动强化特殊技或触发毁伤后 40 秒，电属性锐化伤害提升
+      max: 1
+      seconds: 40
+      bonuses:
+        - {"stats": {"electric_sharp_bonus": [0.1,0.115,0.13,0.145,0.16]}}
+- name: 玉壶青冰
+  # public training
+  game_id: 14125
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/678/detail
+  specialty: stun
+  growth:
+    base: {"attack": 48}
+    secondary: {"impact_bonus": 0.072}
+  # end public training
+  conditions:
+    - key: 茶劲
+      label: 普攻命中累计茶劲，每层单独持续 8 秒
+      max: 30
+      seconds: 8
+      bonuses:
+        - {"stats": {"impact_bonus": [0.007,0.0088,0.0105,0.0122,0.014]}}
+    - key: 十五层
+      label: 获得茶劲时达到至少十五层，全队增伤独立持续 10 秒
+      max: 1
+      seconds: 10
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.2,0.23,0.26,0.29,0.32]}}
+- name: 玲珑妆匣
+  # public training
+  game_id: 14131
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1107/detail
+  specialty: support
+  growth:
+    base: {"attack": 48}
+    secondary: {"attack_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 支援入场
+      label: 任一角色通过快速支援、连携、招架或回避支援入场，装备者每 5 秒至多回复一次能量
+      max: 1
+      cooldown: 5
+      bonuses:
+        - {"stats": {"energy_per_trigger": [5,5.5,6,6.5,7]}}
+    - key: 能量消耗
+      label: 一次消耗至少 25 能量获得一层全队增伤，刷新 20 秒
+      max: 2
+      seconds: 20
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.1,0.115,0.13,0.145,0.16]}}
+- name: 琳琅鎏心
+  # public training
+  game_id: 14156
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2030/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"energy_regen_bonus": 0.24}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [70,80,90,100,110]}}
+    - key: 风化
+      label: 强化特殊技造成风伤，每招最多获得一层，刷新 40 秒。本人乱流和风化受益，满两层时全队精通提升
+      max: 2
+      seconds: 40
+      discrete: true
+      bonuses:
+        - {"stats": {"wind_reaction_bonus": [0.07,0.08,0.09,0.1,0.11]}}
+        - {"team": true, "unique": true, "at_stacks": 2, "stats": {"anomaly_proficiency": [60,69,78,87,96]}}
+- name: 硫磺石
+  # public training
+  game_id: 14104
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/223/detail
+  specialty: attack
+  growth:
+    base: {"attack": 46}
+    secondary: {"attack_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 炽烈吐息
+      label: 普攻、冲刺攻击或闪避反击命中后提升攻击力，每 0.5 秒最多一层，各层持续 8 秒
+      max: 8
+      seconds: 8
+      cooldown: 0.5
+      bonuses:
+        - {"stats": {"attack_bonus": [0.035,0.044,0.052,0.06,0.07]}}
+- name: 空羽复归之诗
+  # public training
+  game_id: 14158
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2109/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 50}
+    secondary: {"attack_bonus": 0.144}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [96,105,115,125,135]}}
+    - key: 异化反应
+      label: 装备者触发异化后的 30 秒，分别提升自身异常伤害和全队伤害，重复触发刷新
+      max: 1
+      seconds: 30
+      bonuses:
+        - {"stats": {"anomaly_damage_bonus": [0.2,0.23,0.26,0.29,0.32]}}
+        - {"team": true, "stats": {"common_damage_bonus": [0.3,0.345,0.39,0.435,0.48]}}
+- name: 索魂影眸
+  # public training
+  game_id: 14136
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1243/detail
+  specialty: stun
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_rate": 0.096}
+  # end public training
+  conditions:
+    - key: 追击减防
+      label: 追加攻击命中并造成电伤，目标降低防御 5 秒，同名效果唯一
+      max: 1
+      seconds: 5
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"defense_reduction": [0.25,0.2875,0.325,0.3625,0.4]}}
+    - key: 魂锁
+      label: 后场触发上述减防时每招得一层，各层持续 12 秒。三层时额外提供冲击力
+      max: 3
+      seconds: 12
+      discrete: true
+      bonuses:
+        - {"stats": {"impact_bonus": [0.04,0.046,0.052,0.058,0.064]}}
+        - {"at_stacks": 3, "stats": {"impact_bonus": [0.08,0.092,0.104,0.116,0.128]}}
+- name: 维序者-特化型
+  # public training
+  game_id: 13127
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/761/detail
+  specialty: defense
+  growth:
+    base: {"attack": 42}
+    secondary: {"attack_bonus": 0.1}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"moves": ["special.ex", "assist.followup"], "stats": {"buildup_bonus": [0.36,0.4,0.45,0.5,0.55]}}
+    - key: 持有护盾
+      label: 持盾期间提高装备者每秒能量回复
+      max: 1
+      bonuses:
+        - {"stats": {"energy_regen": [0.4,0.46,0.52,0.58,0.64]}}
+- name: 聚宝箱
+  # public training
+  game_id: 13103
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/217/detail
+  specialty: support
+  growth:
+    base: {"attack": 42}
+    secondary: {"energy_regen_bonus": 0.2}
+  # end public training
+  conditions:
+    - key: 以太命中
+      label: 强化特殊技、连携或终结造成以太伤害后 2 秒，提高所有队员对该目标的伤害并提升佩戴者能量回复
+      max: 1
+      seconds: 2
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.15,0.175,0.2,0.22,0.24]}}
+        - {"stats": {"energy_regen": [0.5,0.58,0.65,0.72,0.8]}}
+- name: 蜃炎梦火
+  # public training
+  game_id: 14160
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2330/detail
+  specialty: armorer
+  growth:
+    base: {"defense": 30}
+    secondary: {"defense_bonus": 0.192}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_rate": [0.2,0.22,0.24,0.26,0.28]}}
+    - key: 灼息
+      label: 释放强化特殊技或进入接战后提升火伤和火属性锐化伤害，刷新 25 秒
+      max: 1
+      seconds: 25
+      default: {"value": 1,"reason": "接战前 25 秒保证生效，之后需强化特殊技刷新。长线可填写实际覆盖率。"}
+      bonuses:
+        - {"stats": {"fire_damage_bonus": [0.2,0.23,0.26,0.29,0.32], "fire_sharp_bonus": [0.1,0.115,0.13,0.145,0.16]}}
+- name: 铸梦炉歌
+  # public training
+  game_id: 14145
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1611/detail
+  specialty: support
+  growth:
+    base: {"attack": 48}
+    secondary: {"hp_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"energy_regen": [0.4,0.46,0.52,0.58,0.64]}}
+    - key: 帷幕
+      label: 装备者开启或延长以太帷幕后，提高全队伤害和生命上限 45 秒
+      max: 1
+      seconds: 45
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.25,0.288,0.325,0.363,0.4], "hp_bonus": [0.15,0.173,0.195,0.218,0.24]}}
+- name: 霓虹妄想
+  # public training
+  game_id: 14151
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1908/detail
+  specialty: stun
+  growth:
+    base: {"attack": 48}
+    secondary: {"anomaly_mastery_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [90,103,117,130,145]}}
+    - key: 以太命中
+      label: 普攻或强化特殊技造成以太伤害，每招最多一层，刷新 40 秒。两层时额外提高装备者精通
+      max: 2
+      seconds: 40
+      discrete: true
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.15,0.17,0.195,0.21,0.24]}}
+        - {"at_stacks": 2, "stats": {"anomaly_proficiency": [60,69,78,87,96]}}
+- name: 霰落星殿
+  # public training
+  game_id: 14109
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/992/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 50}
+    secondary: {"critical_rate": 0.096}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_damage": [0.5,0.57,0.65,0.72,0.8]}}
+    - key: 霜染
+      label: 装备者释放强化特殊技，或任意队员施加属性异常，获得一层冰伤，每层独立持续 15 秒
+      max: 2
+      seconds: 15
+      bonuses:
+        - {"stats": {"ice_damage_bonus": [0.2,0.23,0.26,0.29,0.32]}}
+- name: 青溟笼舍
+  # public training
+  game_id: 14137
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1342/detail
+  specialty: rupture
+  growth:
+    base: {"attack": 50}
+    secondary: {"hp_bonus": 0.12}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_rate": [0.2,0.23,0.26,0.29,0.32]}}
+    - key: 青溟同行
+      label: 接战直接获得两层，使用强化特殊技叠层，刷新 15 秒。终结和强化特殊技另获以太贯穿增伤
+      max: 2
+      seconds: 15
+      default: {"value": 2,"reason": "接战起手十五秒内为两层。超过窗口后按强化特殊技使用时机调整。"}
+      bonuses:
+        - {"stats": {"ether_damage_bonus": [0.08,0.092,0.104,0.116,0.128]}}
+        - {"moves": ["special.ex", "ultimate"], "stats": {"ether_sheer_damage_bonus": [0.1,0.115,0.13,0.145,0.16]}}
+- name: 飞鸟星梦
+  # public training
+  game_id: 14133
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1277/detail
+  specialty: anomaly
+  growth:
+    base: {"attack": 48}
+    secondary: {"anomaly_proficiency": 36}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"buildup_bonus": [0.4,0.46,0.52,0.58,0.64]}}
+    - key: 幽羽
+      label: 造成以太伤害后提升精通，每 0.5 秒至多一层，重复触发刷新 5 秒
+      max: 6
+      seconds: 5
+      cooldown: 0.5
+      bonuses:
+        - {"stats": {"anomaly_proficiency": [20,23,26,29,32]}}
+- name: 首席跟班
+  # public training
+  game_id: 14157
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2088/detail
+  specialty: stun
+  growth:
+    base: {"attack": 48}
+    secondary: {"critical_rate": 0.096}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"impact": [30,33,36,39,42]}}
+        - {"elements": ["fire"], "stats": {"damage_resistance": [-0.15,-0.172,-0.195,-0.217,-0.24]}}
+    - key: 后场
+      label: 佩戴者位于后场时的能量回复
+      max: 1
+      bonuses:
+        - {"stats": {"energy_regen": [0.4,0.46,0.52,0.58,0.64]}}
+    - key: 火伤强化特殊技
+      label: 强化特殊技造成火伤时提升全队伤害，每招最多叠一层，刷新 30 秒
+      max: 2
+      seconds: 30
+      bonuses:
+        - {"team": true, "unique": true, "stats": {"common_damage_bonus": [0.125,0.144,0.163,0.181,0.2]}}
+- name: 鳞齿寻踪
+  # public training
+  game_id: 14152
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1941/detail
+  specialty: attack
+  growth:
+    base: {"attack": 48}
+    secondary: {"energy_regen_bonus": 0.24}
+  # end public training
+  conditions:
+    - key: 常驻
+      label: 佩戴者特性匹配时生效
+      bonuses:
+        - {"stats": {"critical_rate": [0.25,0.288,0.325,0.363,0.4]}}
+    - key: 仿生毒素
+      label: 接战先获得 10 秒；单次每消耗 20 能量延长 3 秒，上限 30 秒，后场暂停计时。仅电伤无视防御
+      max: 1
+      seconds: 30
+      default: {"value": 1,"reason": "按进入接战后的十秒窗口计算，后续覆盖取决于能量消耗和站场时间。"}
+      bonuses:
+        - {"elements": ["electric"], "stats": {"defense_reduction": [0.28,0.315,0.35,0.385,0.42]}}

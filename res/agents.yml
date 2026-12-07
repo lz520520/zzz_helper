@@ -1,144 +1,2126 @@
-- name: 艾莲·乔
-  self_attribute: ice
+# 绳网情报站，3.4 正式服复核。https://baike.mihoyo.com/zzz/wiki/content/1499/detail
+- name: 「席德」
+  combat_windows:
+    - {key: 花链协议, default: true, reason: 明攻与强袭同时生效，正兵与席德享受围杀。双强攻入场已满足，离场三秒后失效。}
+    - {key: 铁萼雨幕耗能, min_rank: 2, max_stacks: 24, reason: 仅计算本次紧接铁萼雨幕的重戮。每耗五点能量记一层，六十至一百二十点对应十二至二十四层。}
+  combat_effects:
+    - {name: 围杀无视防御, target: self, min_rank: 2, window: 花链协议, party_any: [attack], base: {flat: 0.2}, bonus: {defense_reduction: 1}}
+    - {name: 围杀终结, target: self, min_rank: 4, window: 花链协议, party_any: [attack], moves: [ultimate], base: {flat: 0.2}, bonus: {common_damage_bonus: 1}}
+    - {name: 铁萼雨幕后重戮, target: self, min_rank: 2, stack_window: 铁萼雨幕耗能, moves: [basic.slaughter], base: {flat: 0.05}, bonus: {common_damage_bonus: 1}}
+  core_hits:
+    - {"name":"影画：重戮激光","skill":"core_skill","move":"other","element":"electric","condition":"每次符合条件的重戮发射三道激光，三秒内最多触发一组，每道单独计数。","min_rank":6,"rows":[{"name":"单束","damage":[165,165,165,165,165,165,165]}]}
+  # public training
+  game_id: 1461
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1499/detail
+  set_candidates: {"four": ["拂晓生花"], "two": ["啄木鸟电音", "折枝剑歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1461.json"}
+  specialty: attack
+  self_attribute: electric
+  faction: "防卫军"
+  growth:
+    base: {"hp": 617, "attack": 134, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 8.1654, "defense": 6.6882}
+    promotion: [{}, {"hp": 423, "attack": 48, "defense": 34}, {"hp": 847, "attack": 95, "defense": 68}, {"hp": 1270, "attack": 143, "defense": 101}, {"hp": 1694, "attack": 191, "defense": 135}, {"hp": 2117, "attack": 239, "defense": 169}]
+    core: [{}, {"critical_damage": 0.096}, {"critical_damage": 0.096, "attack": 25}, {"critical_damage": 0.192, "attack": 25}, {"critical_damage": 0.192, "attack": 50}, {"critical_damage": 0.288, "attack": 50}, {"critical_damage": 0.288, "attack": 75}]
+  # end public training
+  rotation:
+      name: 双强攻速切
+      attack_ally: true
+      max_rank: 1
+      source: 绳网情报站 3.4 正式服 https://baike.mihoyo.com/zzz/wiki/content/1499/detail
+      reason: >-
+          双强攻资源充足的速切输出段。两次完整铁萼雨幕各衔接重戮、崩坠，另一次终结技后衔接崩坠。
+          假设每次崩坠前已攒足钢能（影画0需要120点，影画1需要100点），且可释放一次终结技。
+          仅计上述动作的直接电伤。影画2起铁萼雨幕可延长且影响衔接重戮，需另定能量消耗。
+      actions:
+        - {technique: 普通攻击：落华·重戮, stage: 合计, count: 2}
+        - {technique: 普通攻击：落华·崩坠, stage: 一式, count: 3}
+        - {technique: 普通攻击：落华·崩坠, stage: 二式, count: 3}
+        - {technique: 强化特殊技：铁萼雨幕, stage: 合计, count: 2}
+        - {technique: 终结技：机芯花园·绽放！, stage: 合计, count: 1}
+      set_triggers:
+          啄木鸟电音:
+              value: 2
+              reason: 双强攻速切参考，假设普攻与强化特殊技已暴击，主要伤害均落在两层的6秒内。循环不含闪避反击；2层是这段手法的上界，起手和换人掉层时应下调。
+          拂晓生花:
+              value: 1
+              reason: 参考循环中的重戮、崩坠均紧接强化特殊技或终结技，假设这些普攻全部落在25秒内。覆盖率只以普攻伤害为分母。
+      engine_stacks:
+          机巧心种:
+              value: 2
+              reason: 双强攻速切参考以铁萼雨幕和后续普攻造成伤害，假设主要输出时两类招式都已在40秒内命中。冷启动时可调低。
+  attack_ally_core:
+    - {attack: 100, critical_damage: 0.15, common_damage_bonus: 0.125}
+    - {attack: 225, critical_damage: 0.175, common_damage_bonus: 0.145}
+    - {attack: 350, critical_damage: 0.20, common_damage_bonus: 0.165}
+    - {attack: 475, critical_damage: 0.225, common_damage_bonus: 0.185}
+    - {attack: 600, critical_damage: 0.25, common_damage_bonus: 0.205}
+    - {attack: 725, critical_damage: 0.275, common_damage_bonus: 0.225}
+    - {attack: 1000, critical_damage: 0.30, common_damage_bonus: 0.25}
+  move_effects:
+    - {moves: [basic.slaughter, basic.downfall, ultimate], attack_ally: true, in_game: {common_damage_bonus: 0.30, damage_resistance: -0.25}}
+    - {moves: [basic.downfall], min_rank: 1, in_game: {critical_damage: 0.30}}
   stars:
-      - level: 1
-        in_game:
-            critical_rate: 0.12
-  attribute:
-      hp: 7673
-      attack: 863
-      defense: 606
-      critical_rate: 0.05
-      critical_damage: 0.5
-  core_passive:
-      out_game:
-          attack: 75
-          critical_rate: 0.144
-      in_game:
-          critical_damage: 0.6 # 冲刺攻击/急冻普攻/霜锋/冰刃浪/连携/大招可吃到，原100%暂时取0.6
-          ice_damage_bonus: 0.3 # 额外能力： 10次攻击叠满
-- name: 星见雅
-  self_attribute: ice
-  stars:
-      - level: 1
-        in_game:
-            defense_reduction: 0.36
-      - level: 2
-        in_game:
-            critical_rate: 0.15
-      - level: 4
-        in_game:
-#            ice_damage_bonus: 0.3 # 霜灼·破伤害增加
-      - level: 6
-        in_game:
-            ice_damage_bonus: 0.3 # 霜月增伤
-  attribute:
-      hp: 7673
-      attack: 805
-      defense: 606
-      critical_rate: 0.05
-      critical_damage: 0.5
-      anomaly_mastery: 116
-  core_passive:
-      out_game:
-          attack: 75
-          anomaly_proficiency: 90
-      in_game:
-          common_damage_bonus: 0.6 # 额外能力： 霜月伤害提升
-#          damage_resistance: -0.3 # 紊乱触发减抗
-
-- name: 伊芙琳
-  self_attribute: fire
-  stars:
-  attribute:
-      hp: 7788
-      attack: 854
-      defense: 612
-      critical_rate: 0.05
-      critical_damage: 0.5
-  core_passive:
-      out_game:
-          attack: 75
-          critical_rate: 0.144
-      in_game:
-          common_damage_bonus: 0.3
-          critical_rate: 0.25
+    - {level: 6, in_game: {critical_damage: 0.50}}
+- name: 「扳机」
+  core_hits:
+    - {"name":"影画：断离","skill":"core_skill","move":"other","element":"electric","min_rank":4,"condition":"进入或续接协战后，队友首次触发两种协奏狙杀之一且命中，附加一次。","rows":[{"name":"单次","damage":[200,200,200,200,200,200,200],"daze":[120,120,120,120,120,120,120]}]}
+    - {"name":"影画：破甲凶弹","skill":"core_skill","move":"other","element":"electric","condition":"狙击命中消耗一发破甲凶弹，弹仓最多五发，触发间隔至少 0.2 秒。","min_rank":6,"rows":[{"name":"单发","damage":[1200,1200,1200,1200,1200,1200,1200]}]}
+  aftershocks:
+    - {"techniques":["普通攻击：协奏狙杀","普通攻击：协奏狙杀·冥狱"]}
+  rotation:
+    name: 协奏后切入
+    set_triggers:
+      "如影相随": {"by_action":[0,1],"reason":"从零层起步，协奏本次命中视为触发，下一招在十五秒内。未计连射内部升层。"}
+      "山大王": {"by_action":[0,1],"reason":"此前未释放强化或连携，幽闪花葬发动后进入十五秒窗口。"}
+    engine_stacks:
+      "索魂影眸/追击减防": {"by_action":[0,1],"reason":"协奏连射按首次命中前的状态，下一个强化特殊技在同一目标五秒内。"}
+      "索魂影眸/魂锁": {"value":1,"reason":"假设已有一次后场协奏，在十二秒内切入打这一段。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1230/detail
+    reason: 先取协奏狙杀的一次连射，再取能量充足时的一次强化特殊技。只统计这两次命中。
+    actions:
+      - {technique: "普通攻击：协奏狙杀", stage: "连射", count: 1}
+      - {technique: "强化特殊技：幽闪花葬", stage: "合计", count: 1}
+  # public training
+  game_id: 1361
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1230/detail
+  set_candidates: {"four": ["山大王", "如影相随"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1361.json"}
+  specialty: stun
+  self_attribute: electric
+  faction: "防卫军"
+  growth:
+    base: {"hp": 637, "attack": 108, "defense": 48, "impact": 113, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 96, "anomaly_proficiency": 95, "energy_regen": 1.2}
+    per_level: {"hp": 86.4437, "attack": 6.3517, "defense": 6.5524}
+    promotion: [{}, {"hp": 437, "attack": 39, "defense": 33}, {"hp": 874, "attack": 77, "defense": 66}, {"hp": 1311, "attack": 116, "defense": 99}, {"hp": 1749, "attack": 154, "defense": 133}, {"hp": 2186, "attack": 193, "defense": 166}]
+    core: [{}, {"impact": 6}, {"impact": 6, "attack": 25}, {"impact": 12, "attack": 25}, {"impact": 12, "attack": 50}, {"impact": 18, "attack": 50}, {"impact": 18, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 破隙幽瞳, default: true, reason: 追加攻击命中后五秒内，目标在失衡前后均受益。}
+    - {key: 猎手凝视, default: true, min_rank: 2, max_stacks: 4, default_stacks: 1, reason: 一次追加攻击得到一层，狙击终结一击两层。各次触发刷新十秒持续时间。}
+  combat_effects:
+    - {"name":"六画凶弹增伤","target":"self","min_rank":6,"techniques":["影画：破甲凶弹"],"base":{"flat":0.5},"bonus":{"common_damage_bonus":1}}
+    - {name: 破隙幽瞳, target: team, window: 破隙幽瞳, base: {skill: core_skill, levels: [0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35]}, bonus: {stun_damage_multiplier: 1, unstunned_stun_bonus: 1}}
+    - {name: 精准感知, target: team, min_rank: 1, window: 破隙幽瞳, base: {flat: 0.2}, bonus: {stun_damage_multiplier: 1, unstunned_stun_bonus: 1}}
+    - {name: 猎手凝视, target: team, min_rank: 2, stack_window: 猎手凝视, base: {flat: 0.06}, bonus: {critical_damage: 1}}
+    - {name: 灵目银灯, target: self, moves: [follow_up], party_any: [attack, same_element], input_stat: critical_rate, combat_input: true, threshold: 0.40, step: 0.01, per_unit: {flat: 0.015}, cap: 0.75, bonus: {daze_bonus: 1}}
+- name: 亚历山德丽娜·莎芭丝缇安
+  rotation:
+    name: 人偶出击
+    set_triggers:
+      "月光骑士颂": {"by_action":[0,1],"reason":"从未触发月光的状态开始，强化特殊技开始计入二十五秒窗口。"}
+      "摇摆爵士": {"value":0,"reason":"取无前置连携或终结技的两招，期间没有新的摇摆触发。"}
+    engine_stacks:
+      "啜泣摇篮/后场": {"value":0,"reason":"两招均由丽娜在前台发动。"}
+      "啜泣摇篮/命中目标": {"value":1,"reason":"以人偶持续命中同一目标后的三秒输出段为参考。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/316/detail
+    reason: 在人偶可以出击且能量充足时，比较一次赶走傻瓜与一次强化特殊技的直接电伤。
+    actions:
+      - {technique: "普通攻击：赶走傻瓜", stage: "合计", count: 1}
+      - {technique: "强化特殊技：笨蛋消失魔法", stage: "合计", count: 1}
+  # public training
+  aliases: ["丽娜"]
+  game_id: 1211
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/316/detail
+  max_potential: 6
+  set_candidates: {"four": ["月光骑士颂", "摇摆爵士"], "two": ["河豚电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1211.json"}
+  specialty: support
+  self_attribute: electric
+  faction: "维多利亚家政"
+  growth:
+    base: {"hp": 692, "attack": 103, "defense": 48, "impact": 83, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 93, "anomaly_proficiency": 92, "energy_regen": 1.2}
+    per_level: {"hp": 93.9358, "attack": 6.0201, "defense": 6.5524}
+    promotion: [{}, {"hp": 475, "attack": 37, "defense": 33}, {"hp": 950, "attack": 74, "defense": 66}, {"hp": 1425, "attack": 111, "defense": 99}, {"hp": 1900, "attack": 147, "defense": 133}, {"hp": 2375, "attack": 184, "defense": 166}]
+    core: [{}, {"penetration_radio": 0.048}, {"penetration_radio": 0.048, "attack": 25}, {"penetration_radio": 0.096, "attack": 25}, {"penetration_radio": 0.096, "attack": 50}, {"penetration_radio": 0.144, "attack": 50}, {"penetration_radio": 0.144, "attack": 75}]
+  # end public training
+  potential_panel: [{}, {}, {penetration_radio: 0.016}, {penetration_radio: 0.016}, {penetration_radio: 0.016}, {penetration_radio: 0.016}, {penetration_radio: 0.016}]
+  combat_windows:
+    - {key: 人偶离场攻击, default: true, reason: 至少一只人偶正在执行攻击，两只都返回时增益结束。}
+    - {key: 人偶十米内, default: true, min_rank: 1, reason: 距离人偶十米内时，封顶后的穿透率增益再提高至 130%。}
+    - {key: 场上有感电敌人, default: false, reason: 队伍任意成员施加的感电均可触发。}
+    - {key: 切入前场, min_rank: 2, default: false, reason: 换入后的十二秒，十八秒内最多触发一次。}
+    - {key: 两只人偶离场, min_rank: 4, default: false, reason: 两只人偶均派出时获得能量回复，任意一只返回则结束。}
+    - {key: 六画电伤, default: true, min_rank: 6, reason: 强化特殊技、连携技或终结技命中后八秒。}
+  combat_effects:
+    - {name: 迷你毁灭拍档, target: others, window: 人偶离场攻击, input_stat: penetration_radio, per_unit: {flat: 0.25}, base: {skill: core_skill, levels: [0.06, 0.075, 0.09, 0.102, 0.108, 0.114, 0.12]}, cap: 0.30, amplifier_window: 人偶十米内, multiplier: 1.30, bonus: {penetration_radio: 1}}
+    - {name: 完美舞会, target: team, window: 场上有感电敌人, party_any: [same_element, same_faction], base: {flat: 0.10}, bonus: {electric_damage_bonus: 1}}
+    - {name: 影画二, target: self, min_rank: 2, window: 切入前场, base: {flat: 0.15}, bonus: {common_damage_bonus: 1}}
+    - {name: 影画四, target: self, min_rank: 4, window: 两只人偶离场, base: {flat: 0.5}, bonus: {energy_regen: 1}}
+    - {name: 影画六, target: team, min_rank: 6, window: 六画电伤, base: {flat: 0.15}, bonus: {electric_damage_bonus: 1}}
+    - {name: 完美侍奉攻击, target: team, min_potential: 2, window: 人偶离场攻击, input_stat: penetration_radio, step: 0.01, per_unit: {skill: potential, levels: [0, 3, 4.2, 5.5, 6.7, 8]}, cap: 576, bonus: {attack: 1}}
+    - {name: 完美侍奉防御, target: team, min_potential: 2, window: 人偶离场攻击, input_stat: penetration_radio, step: 0.01, per_unit: {skill: potential, levels: [0, 2.5, 3.5, 4.5, 5.5, 6.5]}, cap: 468, bonus: {defense: 1}}
 - name: 仪玄
+  rotation:
+    name: 凝云与符法爆发
+    set_triggers:
+      "云岿如我": {"by_action":[1,2],"reason":"从零层入场，凝云术和终结技各触发一次，间隔小于十五秒。"}
+    engine_stacks:
+      "青溟笼舍/青溟同行": {"value":2,"reason":"选接战立即获得两层的十五秒窗口，凝云术在段内刷新。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1299/detail
+    reason: 假设闪能及术法值足够，凝云术完整蓄力，符法千重命中同一目标。取蓄力段与终结技本体。
+    actions:
+      - {technique: "强化特殊技：凝云术", stage: "蓄力期间总", count: 1}
+      - {technique: "终结技：符法千重", stage: "合计", count: 1}
+  # public training
+  game_id: 1371
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1299/detail
+  set_candidates: {"four": ["云岿如我"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1371.json"}
+  specialty: rupture
   self_attribute: ether
+  faction: "云岿山"
+  growth:
+    base: {"hp": 673, "attack": 126, "defense": 35, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 92, "anomaly_proficiency": 90, "adrenaline_regen": 2}
+    per_level: {"hp": 84.2519, "attack": 8.8572, "defense": 4.8155}
+    promotion: [{}, {"hp": 462, "attack": 45, "defense": 24}, {"hp": 924, "attack": 90, "defense": 49}, {"hp": 1386, "attack": 134, "defense": 73}, {"hp": 1848, "attack": 179, "defense": 97}, {"hp": 2310, "attack": 224, "defense": 122}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "hp": 140}, {"critical_rate": 0.096, "hp": 140}, {"critical_rate": 0.096, "hp": 280}, {"critical_rate": 0.144, "hp": 280}, {"critical_rate": 0.144, "hp": 420}]
+  # end public training
+  sheer_from: {attack: 0.30, hp: 0.10}
+  combat_windows:
+    - {"key":"凝神","reason":"终结技后十五秒。"}
+    - {"key":"静心","reason":"终结技获得层数，下次凝云术或墨烬影消消耗，最多两层。","default":true,"max_stacks":2,"min_rank":4}
+  combat_effects:
+    - {"name":"术法宗师","target":"self","techniques":["普通攻击：玄墨极阵","普通攻击：青溟震击"],"base":{"skill":"core_skill","levels":[0.3,0.35,0.4,0.45,0.5,0.55,0.6]},"bonus":{"common_damage_bonus":1}}
+    - {"name":"术法宗师·派生","target":"self","moves":["special.ex","assist.followup","chain","ultimate"],"base":{"skill":"core_skill","levels":[0.3,0.35,0.4,0.45,0.5,0.55,0.6]},"bonus":{"common_damage_bonus":1}}
+    - {"name":"玄墨暗涌·失衡","target":"self","party_any":["stun","support","defense"],"when_stunned":true,"techniques":["强化特殊技：凝云术","强化特殊技：墨烬影消"],"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
+    - {"name":"玄墨暗涌·凝神","target":"self","party_any":["stun","support","defense"],"window":"凝神","base":{"flat":0.4},"bonus":{"critical_damage":1}}
+    - {"name":"入场暴击","target":"self","min_rank":1,"base":{"flat":0.1},"bonus":{"critical_rate":1}}
+    - {"name":"强化与终结无视以太抗性","target":"self","min_rank":2,"moves":["ultimate","special.ex"],"hit_elements":["ether"],"base":{"flat":-0.15},"bonus":{"damage_resistance":1}}
+    - {"name":"静心","target":"self","min_rank":4,"stack_window":"静心","techniques":["强化特殊技：凝云术","强化特殊技：墨烬影消"],"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
+    - {"name":"凝神贯穿","target":"self","min_rank":6,"window":"凝神","base":{"flat":0.2},"bonus":{"common_sheer_damage_bonus":1}}
+- name: 伊芙琳·舒瓦利耶
+  core_hits:
+    - {"name":"影画：月辉丝·弦","skill":"core_skill","move":"chain","element":"fire","condition":"连携或终结后的二十秒内由普攻、冲刺或特殊技命中主目标触发。一次窗口最多十六次。","min_rank":6,"rows":[{"name":"单次","damage":[375,375,375,375,375,375,375]}]}
+  rotation:
+    name: 束裂引爆与连携
+    set_triggers:
+      "啄木鸟电音": {"value":1,"reason":"取强化特殊技此前已暴击、六秒内衔接连携的状态。连携不增加层数。"}
+    engine_stacks:
+      "心弦夜响/心弦": {"value":2,"reason":"已通过接战取得首层，本次释放连携取得第二层。火伤穿透只作用于连携。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1158/detail
+    reason: 目标已被牵锁且可衔接月辉丝，取一次束裂引爆与一次月辉丝命中。
+    actions:
+      - {technique: "强化特殊技：束裂式·终型", stage: "引爆", count: 1}
+      - {technique: "连携技：月辉丝·绊", stage: "合计", count: 1}
+  # public training
+  aliases: ["伊芙琳"]
+  game_id: 1321
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1158/detail
+  set_candidates: {"four": ["啄木鸟电音"], "two": ["折枝剑歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1321.json"}
+  specialty: attack
+  self_attribute: fire
+  faction: "天琴座"
+  growth:
+    base: {"hp": 626, "attack": 134, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 92, "anomaly_proficiency": 90, "energy_regen": 1.2}
+    per_level: {"hp": 84.9779, "attack": 8.1654, "defense": 6.6882}
+    promotion: [{}, {"hp": 430, "attack": 48, "defense": 34}, {"hp": 859, "attack": 95, "defense": 68}, {"hp": 1289, "attack": 143, "defense": 101}, {"hp": 1719, "attack": 191, "defense": 135}, {"hp": 2149, "attack": 239, "defense": 169}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {"key":"牵缠禁制余效","reason":"进入牵缠禁制后生效，退出后保留十秒。","default":true}
+    - {"key":"束缚目标","reason":"牵缠禁制锁住目标，束裂式可扩散束缚十秒。","min_rank":1}
+    - {"key":"月辉护盾","reason":"连携或终结产生的护盾仍存在。","min_rank":4}
+  combat_effects:
+    - {"name":"缠丝","target":"self","window":"牵缠禁制余效","base":{"skill":"core_skill","levels":[0.125,0.146,0.167,0.188,0.208,0.23,0.25]},"bonus":{"critical_rate":1}}
+    - {"name":"潜袭支点","target":"self","party_any":["stun","support"],"moves":["chain","ultimate"],"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
+    - {"name":"月辉丝倍率","target":"self","party_any":["stun","support"],"combat_input":true,"input_stat":"critical_rate","minimum":0.8,"techniques":["连携技：月辉丝·绊","终结技：月辉丝·弦音","终结技：月辉丝·弦影"],"base":{"flat":0.25},"bonus":{"final_damage_bonus":1}}
+    - {"name":"束缚无视防御","target":"self","min_rank":1,"window":"束缚目标","base":{"flat":0.12},"bonus":{"defense_reduction":1}}
+    - {"name":"绞勒式攻击","target":"self","min_rank":2,"base":{"flat":0.15},"bonus":{"attack_bonus":1}}
+    - {"name":"月辉护盾暴伤","target":"self","min_rank":4,"window":"月辉护盾","base":{"flat":0.4},"bonus":{"critical_damage":1}}
+- name: 佩洛伊斯
+  unrevealed_ranks: [6]
+  rank_notes:
+    2: "进入战场的喧响与上限影响可用手法。使用本轮实际能释放的次数。"
+    6: "情报站与公开技能数表均未揭示该影画，待正式说明。"
+  core_hits:
+    - name: 核心技：无拘剑势追加
+      skill: core_skill
+      move: other
+      element: ether
+      condition: 无拘剑势的重击命中浸染目标时，在终结技本体外另计一次。
+      rows: [{name: 单次, damage: [450, 525, 600, 675, 750, 825, 900]}]
+    - name: 核心技：决算
+      skill: core_skill
+      move: other
+      element: ether
+      condition: 永陷幽囚重击命中失衡目标时计一次，此次终结一击使失衡结束。
+      rows: [{name: 单次, damage: [1125, 1312, 1499, 1686, 1873, 2060, 2250]}]
+  combat_windows:
+    - {"key":"阳炎","reason":"上分支终结技后的二十一秒，终结命中失衡敌人。"}
+    - {"key":"耀斑","reason":"下分支终结技后持续二百秒。"}
+    - {"key":"完美格挡护盾","reason":"日华完美格挡后十秒且护盾仍存在。","min_rank":4}
+  combat_effects:
+    - {"name":"阳炎终结","target":"self","moves":["ultimate"],"when_stunned":true,"window":"阳炎","base":{"flat":0.4},"bonus":{"critical_damage":1}}
+    - {"name":"耀斑","target":"self","window":"耀斑","base":{"skill":"core_skill","levels":[0.2,0.234,0.268,0.302,0.336,0.37,0.4]},"bonus":{"common_damage_bonus":1}}
+    - {"name":"耀斑能量获得","target":"self","window":"耀斑","base":{"flat":0.15},"bonus":{"energy_gain_bonus":1}}
+    - {"name":"额外能力","target":"self","party_any":["stun","support"],"base":{"flat":0.4},"bonus":{"critical_damage":1}}
+    - {"name":"一画暴击","target":"self","min_rank":1,"base":{"flat":0.08},"bonus":{"critical_rate":1}}
+    - {"name":"护盾失衡","target":"self","min_rank":4,"window":"完美格挡护盾","base":{"flat":0.1},"bonus":{"daze_bonus":1}}
+  rotation:
+    name: 天光与日华
+    set_triggers:
+      "拂晓行纪": {"by_action":[0,0,1],"reason":"首次接战且尚未释放强化特殊技或终结技。日华发动时进入三十秒窗口。"}
+    engine_stacks:
+      "日冕遗蜕/日蚀": {"value":1,"reason":"三招均取接战后的四十五秒内，角色条件由实际佩戴者校验。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1958/detail
+    reason: 天光第一、二段及日华命中同一目标，能量足够释放一次日华。
+    actions:
+      - {technique: "普通攻击：天光", stage: "一段", count: 1}
+      - {technique: "普通攻击：天光", stage: "二段", count: 1}
+      - {technique: "强化特殊技：日华", stage: "合计", count: 1}
+  # public training
+  game_id: 1551
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1958/detail
+  set_candidates: {"four": ["拂晓行纪"], "two": ["啄木鸟电音", "折枝剑歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1551.json"}
+  specialty: attack
+  self_attribute: ether
+  faction: "法厄同"
+  growth:
+    base: {"hp": 617, "attack": 133, "defense": 49, "impact": 94, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1}
+    per_level: {"hp": 83.7238, "attack": 8.1195, "defense": 6.6882}
+    promotion: [{}, {"hp": 423, "attack": 47, "defense": 34}, {"hp": 847, "attack": 95, "defense": 68}, {"hp": 1270, "attack": 142, "defense": 101}, {"hp": 1694, "attack": 190, "defense": 135}, {"hp": 2117, "attack": 237, "defense": 169}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+- name: 克拉蕾·弗林特
+  rank_notes:
+    6: "血契共鸣或千锤百炼的重击各额外触发一次单体毁伤，可在手法中追加「血华誓·斩金断铁／毁伤」。"
+  initial_crit_from_damage: 0.35
+  combat_windows:
+    - {"key":"猩红铭刻","reason":"选择铭刻存续的攻击。连携、终结、反制支援与支援突击即使在窗口外也享受核心。"}
+    - {"key":"残锋","reason":"全队锋御在毁伤后四十秒获得锐暴伤害。"}
+    - {"key":"锻星伏钺极限闪避","reason":"本次选择闪避成功后剩余的一段攻击。"}
+  combat_effects:
+    - {"name":"铭刻暴击率","target":"self","window":"猩红铭刻","base":{"skill":"core_skill","levels":[0.15,0.175,0.2,0.225,0.25,0.275,0.3]},"bonus":{"critical_rate":1}}
+    - {"name":"铭刻电抗穿透","target":"self","window":"猩红铭刻","min_rank":2,"hit_elements":["electric"],"base":{"flat":0.18},"bonus":{"damage_resistance":-1}}
+    - {"name":"特定招式暴击率","target":"self","unless_window":"猩红铭刻","techniques":["连携技：血华誓·血契共鸣","终结技：血华誓·千锤百炼","反制支援：寸铁不让","支援突击：血华誓·无垢溶锋","支援突击：血华誓·琢形"],"base":{"skill":"core_skill","levels":[0.15,0.175,0.2,0.225,0.25,0.275,0.3]},"bonus":{"critical_rate":1}}
+    - {"name":"特定招式电抗穿透","target":"self","unless_window":"猩红铭刻","techniques":["连携技：血华誓·血契共鸣","终结技：血华誓·千锤百炼","反制支援：寸铁不让","支援突击：血华誓·无垢溶锋","支援突击：血华誓·琢形"],"min_rank":2,"hit_elements":["electric"],"base":{"flat":0.18},"bonus":{"damage_resistance":-1}}
+    - {"name":"残锋","target":"team","window":"残锋","recipient_specialty":"armorer","party_any":["stun","armorer","same_element"],"base":{"flat":0.25},"bonus":{"sharp_crit_damage":1}}
+    - {"name":"极限闪避后的攻击","target":"self","window":"锻星伏钺极限闪避","techniques":["普通攻击：血华誓·锻星","普通攻击：血华誓·伏钺"],"base":{"flat":0.15},"bonus":{"common_damage_bonus":1}}
+    - {"name":"毁伤倍率","target":"self","min_rank":1,"techniques":["特殊技：血华誓·斩金断铁"],"stages":["毁伤"],"base":{"flat":0.3},"bonus":{"final_damage_bonus":1}}
+    - {"name":"锻星三段","target":"self","min_rank":4,"techniques":["普通攻击：血华誓·锻星"],"stages":["三段连续斩击","三段下砸"],"base":{"flat":0.2},"bonus":{"common_damage_bonus":1}}
+    - {"name":"血契与千锤","target":"self","min_rank":4,"techniques":["连携技：血华誓·血契共鸣","终结技：血华誓·千锤百炼"],"base":{"flat":0.2},"bonus":{"common_damage_bonus":1}}
+  rotation:
+    name: 伏钺与铸锋
+    set_triggers:
+      "啄木鸟电音": {"value":1,"reason":"短输出段假设此前仅普攻暴击，六秒内持续一层，未假定本次强化也暴击。"}
+    engine_stacks:
+      "猩红渴望/毁伤": {"by_action":[0,1],"reason":"参考段不含前置毁伤。伏钺按零层，释放铸锋秘术时触发四十秒增益。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2145/detail
+    reason: 已进入血华誓且能量充足，分别打出一次伏钺与铸锋秘术。只计招式本体，毁伤另行结算。
+    actions:
+      - {technique: "普通攻击：血华誓·伏钺", stage: "合计", count: 1}
+      - {technique: "强化特殊技：血华誓·铸锋秘术", stage: "合计", count: 1}
+  # public training
+  aliases: ["克拉蕾"]
+  game_id: 1611
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2145/detail
+  set_candidates: {"four": ["荆棘玫瑰"], "two": ["啄木鸟电音", "折枝剑歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1611.json"}
+  specialty: armorer
+  self_attribute: electric
+  faction: "罗斯凯利法"
+  growth:
+    base: {"hp": 454, "attack": 101, "defense": 35, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 80, "anomaly_proficiency": 79, "sharp_energy_regen": 1.5, "sharp_crit_damage": 1.5}
+    per_level: {"hp": 61.6711, "attack": 5.8479, "defense": 4.8155}
+    promotion: [{}, {"hp": 312, "attack": 36, "defense": 24}, {"hp": 624, "attack": 72, "defense": 49}, {"hp": 936, "attack": 108, "defense": 73}, {"hp": 1248, "attack": 144, "defense": 97}, {"hp": 1559, "attack": 180, "defense": 122}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.096}, {"critical_rate": 0.144}, {"critical_rate": 0.192}, {"critical_rate": 0.24}, {"critical_rate": 0.288}]
+  # end public training
+- name: 冯·莱卡恩
+  rank_notes:
+    2: "失衡或队友连携可回能，按实际能量选择招式次数。"
+    4: "护盾改变生存能力，伤害对照仍使用选定手法。"
+  # 初始至 F 的蓄力普攻失衡倍率对照技能表。潜能Ⅰ扩大到冲刺攻击和闪避反击。
+  rotation:
+    name: 复仇反扑接狂猎
+    set_triggers:
+      "山大王": {"by_action":[0,1],"reason":"支援突击后第一次发动狂猎时刻。支援突击不触发，强化特殊技在十五秒窗口内。"}
+      "原始朋克": {"value":1,"reason":"本段从成功招架的支援突击开始，两招均在十秒内。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/65/detail
+    reason: 成功招架后支援突击接满蓄力强化特殊技，目标在两招内未离开。
+    actions:
+      - {technique: "支援突击：复仇反扑", stage: "合计", count: 1}
+      - {technique: "强化特殊技：狂猎时刻", stage: "蓄力", count: 1}
+  # public training
+  aliases: ["莱卡恩"]
+  game_id: 1141
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/65/detail
+  max_potential: 6
+  set_candidates: {"four": ["山大王", "震星迪斯科"], "two": ["震星迪斯科", "极地重金属"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1141.json"}
+  specialty: stun
+  self_attribute: ice
+  faction: "维多利亚家政"
+  growth:
+    base: {"hp": 677, "attack": 105, "defense": 49, "impact": 119, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 91, "anomaly_proficiency": 90, "energy_regen": 1.2}
+    per_level: {"hp": 91.8185, "attack": 6.1287, "defense": 6.6203}
+    promotion: [{}, {"hp": 464, "attack": 37, "defense": 33}, {"hp": 929, "attack": 75, "defense": 67}, {"hp": 1393, "attack": 112, "defense": 100}, {"hp": 1857, "attack": 150, "defense": 134}, {"hp": 2322, "attack": 187, "defense": 167}]
+    core: [{}, {"impact": 6}, {"impact": 6, "attack": 25}, {"impact": 12, "attack": 25}, {"impact": 12, "attack": 50}, {"impact": 18, "attack": 50}, {"impact": 18, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {"key":"狂猎失衡","min_rank":1,"reason":"本次狂猎时刻命中触发一画，八秒内至多一次。"}
+    - {"key":"蓄力追猎","min_rank":6,"max_stacks":5,"reason":"蓄力攻击命中一次叠一层，同招限一层，十二秒持续时间内按实际层数填写。"}
+    - {key: 金属狼足, default: true, reason: 强化特殊技或支援突击命中后的三十秒。}
+    - {key: 优雅猎群, default: true, reason: 莱卡恩命中失衡目标后，持续至该次失衡结束。}
+    - {key: 后场围猎, default: false, reason: 围猎期间莱卡恩在后台同步普攻、冲刺攻击或闪避反击时开启。}
+  combat_effects:
+    - {"name":"一画狂猎失衡","target":"self","window":"狂猎失衡","techniques":["强化特殊技：狂猎时刻"],"base":{"flat":0.12},"bonus":{"daze_bonus":1}}
+    - {"name":"一画蓄力失衡","target":"self","window":"狂猎失衡","techniques":["强化特殊技：狂猎时刻"],"stages":["蓄力"],"base":{"flat":0.1},"bonus":{"daze_bonus":1}}
+    - {"name":"六画蓄力追猎","target":"self","stack_window":"蓄力追猎","min_rank":6,"base":{"flat":0.1},"bonus":{"common_damage_bonus":1}}
+    - {name: 金属狼足, target: team, window: 金属狼足, hit_elements: [ice], base: {flat: 0.25}, bonus: {damage_resistance: -1}}
+    - {name: 蓄力狼足失衡, target: self, techniques: [普通攻击：狩月舞步], stages: [一段蓄力, 二段蓄力, 三段蓄力, 四段蓄力], base: {skill: core_skill, levels: [0.40, 0.466, 0.533, 0.60, 0.666, 0.733, 0.80]}, bonus: {daze_bonus: 1}}
+    - {name: 觉醒狼足失衡, target: self, min_potential: 1, techniques: [冲刺攻击：保持清洁, 闪避反击：礼仪教导], base: {skill: core_skill, levels: [0.40, 0.466, 0.533, 0.60, 0.666, 0.733, 0.80]}, bonus: {daze_bonus: 1}}
+    - {name: 围猎易伤, target: team, min_potential: 1, window: 金属狼足, hit_elements: [fire, electric, physical, ether, wind, lumiflux], base: {flat: 0.30}, bonus: {damage_taken_bonus: 1}}
+    - {name: 优雅猎群, target: team, max_potential: 0, window: 优雅猎群, party_any: [same_element, same_faction], base: {flat: 0.35}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 优雅猎群, target: team, min_potential: 1, window: 优雅猎群, party_any: [same_element, same_faction, anomaly], base: {flat: 0.35}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 掠冰, target: self, min_potential: 2, window: 后场围猎, moves: [basic, dash, dodge], base: {skill: potential, levels: [0, 0.05, 0.075, 0.10, 0.125, 0.15]}, bonus: {impact_bonus: 1}}
+- name: 千夏
+  rotation:
+    name: 流星锤与泡泡糖
+    set_triggers:
+      "月光骑士颂": {"by_action":[0,1],"reason":"取无前置月光的流星锤一段，强化特殊技发动后进入二十五秒窗口。"}
+    engine_stacks:
+      "好斗的阿炮/队友命中": {"value":1,"reason":"只纳入本段千夏一个友方单位已命中的八秒窗口，未假设其他单位也命中。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1791/detail
+    reason: 单人能量充足，取普攻第一段及未快速衔接拍照的一次泡泡糖轰炸，不计队友触发的猫的凝视。
+    actions:
+      - {technique: "普通攻击：鬼马流星锤", stage: "一段", count: 1}
+      - {technique: "强化特殊技：泡泡糖轰炸", stage: "泡泡糖轰炸", count: 1}
+  combat_windows:
+    - {key: 天使协律, default: true, reason: 受益者处于天使协律，按千夏初始攻击及本次核心等级对应上限提供攻击力。}
+    - {key: 妄想重奏命中, default: true, reason: 角色在妄想重奏内命中后四十秒。}
+    - {key: 任意以太帷幕, default: true, min_rank: 2, reason: 千夏处于任意以太帷幕内。}
+    - {key: 猫的凝视命中, default: true, min_rank: 1, max_stacks: 3, default_stacks: 1, reason: 目标曾被猫的凝视触发并命中，每层独立持续四十秒。}
+    - {key: 终结技应援, default: true, min_rank: 4, reason: 千夏发动终结技后六十秒。}
+    - {key: 潜心创作, min_rank: 6, default: false, reason: 千夏发动强化特殊技后的八秒。}
+  combat_effects:
+    - {name: 天使协律, target: team, window: 天使协律, input_stat: attack, per_unit: {flat: 0.30}, skill_cap: {skill: core_skill, levels: [525, 615, 705, 795, 885, 975, 1050]}, bonus: {attack: 1}}
+    - {name: 白日梦对位法, target: team, window: 妄想重奏命中, party_any: [attack, same_faction], base: {flat: 0.30}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 猫的凝视, target: team, min_rank: 1, stack_window: 猫的凝视命中, base: {flat: 0.07}, bonus: {defense_reduction: 1}}
+    - {name: 帷幕合奏, target: team, min_rank: 2, window: 任意以太帷幕, base: {flat: 0.10}, bonus: {attack_bonus: 1}}
+    - {name: 银河电车, target: team, min_rank: 4, window: 终结技应援, base: {flat: 0.18}, bonus: {common_damage_bonus: 1}}
+    - {name: 潜心创作必暴, target: self, min_rank: 6, window: 潜心创作, base: {flat: 1}, bonus: {critical_rate: 1}}
+    - {name: 潜心创作暴伤, target: self, min_rank: 6, window: 潜心创作, input_stat: attack, per_unit: {flat: 0.0003}, cap: 1.05, bonus: {critical_damage: 1}}
+  # public training
+  game_id: 1491
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1791/detail
+  set_candidates: {"four": ["月光骑士颂"], "two": ["摇摆爵士", "静听嘉音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1491.json"}
+  specialty: support
+  self_attribute: physical
+  faction: "妄想天使"
+  growth:
+    base: {"hp": 681, "attack": 108, "defense": 48, "impact": 98, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 96, "anomaly_proficiency": 95, "energy_regen": 1}
+    per_level: {"hp": 92.4944, "attack": 6.3517, "defense": 6.5524}
+    promotion: [{}, {"hp": 468, "attack": 39, "defense": 33}, {"hp": 936, "attack": 77, "defense": 66}, {"hp": 1403, "attack": 116, "defense": 99}, {"hp": 1871, "attack": 154, "defense": 133}, {"hp": 2339, "attack": 193, "defense": 166}]
+    core: [{}, {"attack_bonus": 0.07}, {"attack_bonus": 0.07, "attack": 25}, {"attack_bonus": 0.14, "attack": 25}, {"attack_bonus": 0.14, "attack": 50}, {"attack_bonus": 0.21, "attack": 50}, {"attack_bonus": 0.21, "attack": 75}]
+  # end public training
+- name: 南宫羽
   stars:
-      - level: 1
-        in_game:
-            critical_rate: 0.1
-      - level: 2
-        in_game:
-            damage_resistance: -0.15
-  attribute:
-      hp: 7953
-      attack: 872
-      defense: 441
-      critical_rate: 0.05
-      critical_damage: 0.5
-  core_passive:
-      out_game:
-          critical_rate: 0.144
-          hp: 420
-      in_game:
-- name: 苍角
-  buff:
-      attack: 1000
-      ice_damage_bonus: 0.2
-- name: 耀嘉音
-  stars:
-      - level: 1
-        in_game:
-            damage_resistance: -0.18
-        buff:
-            damage_resistance: -0.18
-      - level: 2
-        in_game:
-            attack: 400
-        buff:
-            attack: 400
-  buff:
-      attack: 1200
-      common_damage_bonus: 0.2
-      critical_damage: 0.25
-- name: 浮波柚叶
-  buff:
-      attack: 1200
-- name: 莱特
-  stars:
-      - level: 1
-        in_game:
-            damage_resistance: -0.10
-        buff:
-            damage_resistance: -0.10
-      - level: 2
-        in_game:
-            stun_damage_multiplier: 0.25
-            fire_damage_bonus: 0.15
-            ice_damage_bonus: 0.15
-        buff:
-            stun_damage_multiplier: 0.25
-            fire_damage_bonus: 0.15
-            ice_damage_bonus: 0.15
-  buff:
-      fire_damage_bonus: 0.75
-      ice_damage_bonus: 0.75
-      damage_resistance: -0.15
+    - {"level":4,"out_game":{"anomaly_proficiency":40}}
+  rotation:
+    name: 飞天撞接强化特殊技
+    set_triggers:
+      "流光咏叹": {"value":1,"reason":"连续普攻命中后八秒内衔接强化；取普攻首段前已命中一次的状态。"}
+      "法厄同之歌": {"by_action":[0,0,0,1],"reason":"从无强化前置开始，本段结束招发动才触发八秒窗口。"}
+    engine_stacks:
+      "霓虹妄想/以太命中": {"by_action":[1,1,1,2],"reason":"假设同招命中已得到第一层，三段属于同一普攻。强化特殊技作为独立招式提供第二层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1852/detail
+    reason: 假设可完成飞天撞三段，再使用强化特殊技，仅取非协同分段。
+    actions:
+      - {technique: "普通攻击：可爱地雷飞天撞", stage: "一段", count: 1}
+      - {technique: "普通攻击：可爱地雷飞天撞", stage: "二段", count: 1}
+      - {technique: "普通攻击：可爱地雷飞天撞", stage: "三段", count: 1}
+      - {technique: "强化特殊技：相当沉重的爱意", stage: "合计", count: 1}
+  combat_windows:
+    - {key: 精准重击, default: true, reason: 飞天撞或相当沉重的爱意命中后的三十秒。}
+    - {key: 踉跄, default: true, reason: 飞天撞第三段或流落星群命中后，持续至该次失衡结束。}
+    - {key: 一画降抗, default: true, min_rank: 1, reason: 飞天撞或相当沉重的爱意命中后的四十秒。}
+  combat_effects:
+    - {"name":"四画飞天撞积蓄","target":"self","base":{"flat":0.35},"bonus":{"buildup_bonus":1},"min_rank":4,"techniques":["普通攻击：可爱地雷飞天撞"]}
+    - {name: 天才偶像冲击, target: self, input_stat: anomaly_mastery, threshold: 110, step: 1, per_unit: {flat: 1}, bonus: {impact: 1}}
+    - {name: 天才偶像积蓄, target: self, window: 精准重击, base: {skill: core_skill, levels: [0.17, 0.2, 0.23, 0.26, 0.29, 0.32, 0.35]}, bonus: {buildup_bonus: 1}}
+    - {name: 天才偶像失衡, target: self, window: 精准重击, base: {skill: core_skill, levels: [0.11, 0.125, 0.14, 0.155, 0.17, 0.185, 0.20]}, bonus: {daze_bonus: 1}}
+    - {name: 天才偶像增伤, target: team, window: 精准重击, base: {skill: core_skill, levels: [0.13, 0.15, 0.17, 0.19, 0.21, 0.23, 0.25]}, bonus: {common_damage_bonus: 1}}
+    - {name: 天使队长, target: team, party_any: [anomaly, same_faction], when_stunned: true, base: {flat: 0.30}, bonus: {buildup_bonus: 1}}
+    - {name: 天使队长连携, target: team, party_any: [anomaly, same_faction], when_stunned: true, moves: [chain], base: {flat: 0.30}, bonus: {buildup_bonus: 1}}
+    - {name: 踉跄, target: team, party_any: [anomaly, same_faction], window: 踉跄, base: {flat: 0.30}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 一画降抗, target: team, min_rank: 1, window: 一画降抗, base: {flat: 0.18}, bonus: {damage_resistance: -1}}
+    - {name: 二画踉跄, target: team, min_rank: 2, window: 踉跄, party_any: [anomaly, same_faction], base: {flat: 0.30}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 六画失衡, target: self, min_rank: 6, base: {flat: 0.50}, bonus: {daze_bonus: 1}}
+  # public training
+  game_id: 1511
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1852/detail
+  set_candidates: {"four": ["流光咏叹", "法厄同之歌"], "two": ["法厄同之歌", "自由蓝调"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1511.json"}
+  specialty: stun
+  self_attribute: ether
+  faction: "妄想天使"
+  growth:
+    base: {"hp": 673, "attack": 107, "defense": 50, "impact": 120, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 90, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 91.3706, "attack": 6.3136, "defense": 6.7901}
+    promotion: [{}, {"hp": 462, "attack": 38, "defense": 34}, {"hp": 924, "attack": 77, "defense": 69}, {"hp": 1386, "attack": 115, "defense": 103}, {"hp": 1848, "attack": 153, "defense": 137}, {"hp": 2310, "attack": 192, "defense": 172}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 卢西娅·艾洛温
+  rank_notes:
+    4: "刷新帷幕可为队伍提供喧响，间隔十五秒。换算整场终结次数需要战斗时序。"
+  rotation:
+    name: 绘梦和声接破晓
+    set_triggers:
+      "月光骑士颂": {"by_action":[0,1],"reason":"支援突击不触发，本段首次发动强化特殊技后计入月光。"}
+    engine_stacks:
+      "铸梦炉歌/帷幕": {"value":1,"reason":"以此前已开启帷幕、两招仍在四十五秒内为参考，关闭帷幕的场景可调整为零。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1533/detail
+    reason: 成功支援后，能量充足释放一次破晓。仅取支援突击及强化特殊技本体。
+    actions:
+      - {technique: "支援突击：绘梦和声", stage: "合计", count: 1}
+      - {technique: "强化特殊技：死神协奏曲·破晓", stage: "合计", count: 1}
+  combat_windows:
+    - {"key":"其他以太帷幕","reason":"涌泉关闭时，卢西娅仍处于另一位队友开启的以太帷幕中。","min_rank":6}
+    - {key: 涌泉, default: true, reason: 以太帷幕·涌泉已开启，四十秒，可重复延长。}
+    - {key: 巡梦童谣, default: true, reason: 升级招式或追加攻击后的十二秒。}
+    - {key: 破暗, default: true, reason: 合唱后的二十秒，每二百点初始生命获得额外贯穿力。}
+  combat_effects:
+    - {"name":"六画合唱暴击","target":"self","base":{"flat":1},"bonus":{"critical_rate":1,"critical_damage":0.3},"techniques":["支援突击：绘梦和声","强化特殊技：死神协奏曲·破晓","连携技：璀色剧场","终结技：进击，大铠甲！"],"stages":[],"min_rank":6,"window":"其他以太帷幕","unless_window":"涌泉"}
+    - {"name":"六画合唱暴击","target":"self","base":{"flat":1},"bonus":{"critical_rate":1,"critical_damage":0.3},"techniques":["普通攻击：星轨连击","快速支援：迷雾重击「随想」","特殊技：死神协奏曲·风暴「随想」","闪避反击：星辰回响「随想」"],"stages":["合唱"],"min_rank":6,"window":"其他以太帷幕","unless_window":"涌泉"}
+    - {"name":"六画帷幕攻击","target":"self","input_stat":"hp","per_unit":{"flat":0.02},"bonus":{"attack":1},"min_rank":6,"window":"其他以太帷幕","unless_window":"涌泉"}
+    - {"name":"六画合唱暴击","target":"self","base":{"flat":1},"bonus":{"critical_rate":1,"critical_damage":0.3},"techniques":["支援突击：绘梦和声","强化特殊技：死神协奏曲·破晓","连携技：璀色剧场","终结技：进击，大铠甲！"],"stages":[],"min_rank":6,"window":"涌泉"}
+    - {"name":"六画合唱暴击","target":"self","base":{"flat":1},"bonus":{"critical_rate":1,"critical_damage":0.3},"techniques":["普通攻击：星轨连击","快速支援：迷雾重击「随想」","特殊技：死神协奏曲·风暴「随想」","闪避反击：星辰回响「随想」"],"stages":["合唱"],"min_rank":6,"window":"涌泉"}
+    - {"name":"六画帷幕攻击","target":"self","input_stat":"hp","per_unit":{"flat":0.02},"bonus":{"attack":1},"min_rank":6,"window":"涌泉"}
+    - {name: 以太帷幕·涌泉, target: team, window: 涌泉, unique: 涌泉生命, base: {flat: 0.05}, bonus: {hp_bonus: 1}}
+    - {name: 巡梦童谣, target: team, window: 巡梦童谣, base: {skill: core_skill, levels: [0.10, 0.117, 0.133, 0.15, 0.167, 0.183, 0.20]}, bonus: {common_damage_bonus: 1}}
+    - {name: 破暗, target: team, window: 破暗, input_stat: hp, step: 200, max_units: 120, base: {flat: 12}, per_unit: {skill: special_attack, levels: [5.2, 5.4, 5.6, 5.8, 6, 6.2, 6.4, 6.6, 6.8, 7, 7.2, 7.4, 7.6, 7.8, 8, 8.2]}, bonus: {sheer_force: 1}}
+    - {name: 长夜诗篇, target: team, window: 破暗, party_any: [rupture, stun], base: {flat: 0.30}, bonus: {critical_damage: 1}}
+    - {name: 巡梦穿抗, target: team, min_rank: 1, window: 巡梦童谣, base: {flat: 0.18}, bonus: {damage_resistance: -1}}
+    - {name: 二画破暗, target: team, min_rank: 2, window: 破暗, also_window: 涌泉, base: {flat: 0.15}, bonus: {common_sheer_damage_bonus: 1}}
+  # public training
+  aliases: ["卢西娅"]
+  game_id: 1451
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1533/detail
+  set_candidates: {"four": ["月光骑士颂"], "two": ["云岿如我", "摇摆爵士"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1451.json"}
+  specialty: support
+  self_attribute: ether
+  faction: "怪啖屋"
+  growth:
+    base: {"hp": 681, "attack": 109, "defense": 48, "impact": 83, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 96, "anomaly_proficiency": 95, "energy_regen": 1.2}
+    per_level: {"hp": 92.4944, "attack": 6.4272, "defense": 6.4845}
+    promotion: [{}, {"hp": 468, "attack": 39, "defense": 33}, {"hp": 936, "attack": 78, "defense": 66}, {"hp": 1403, "attack": 117, "defense": 98}, {"hp": 1871, "attack": 156, "defense": 131}, {"hp": 2339, "attack": 195, "defense": 164}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+- name: 可琳·威克斯
+  rank_notes:
+    4: "快速支援、招架支援或连携回能 7.2 点，冷却十六秒。"
+    6: "一次电锯引爆实际消耗多少层，就在手法中添加多少次每层附伤。"
+  core_hits:
+    - {"name":"影画：电锯充能引爆","skill":"core_skill","move":"other","element":"physical","min_rank":6,"condition":"持续斩击积累充能，指定招式引爆时按实际消耗层数填写，单次至多四十层。","rows":[{"name":"每层","damage":[3,3,3,3,3,3,3]}]}
+  combat_windows:
+    - {"key":"长按电锯持续斩","reason":"按住或连续点按电锯的延长斩击，快速单击不触发。"}
+    - {"key":"连携或终结标记","reason":"对命中目标增伤十五秒。","min_rank":1}
+    - {"key":"物理减抗","reason":"强化特殊技、连携或终结命中造成的五秒独立层数。","default":true,"max_stacks":20,"min_rank":2}
+  combat_effects:
+    - {"name":"延长持续斩","target":"self","window":"长按电锯持续斩","techniques":["特殊技：强力清扫","强化特殊技：小心裙角"],"stages":["持续斩击最大"],"base":{"skill":"core_skill","levels":[0.187,0.218,0.25,0.281,0.312,0.343,0.375]},"bonus":{"common_damage_bonus":1}}
+    - {"name":"失衡目标","target":"self","when_stunned":true,"party_any":["same_element","same_faction"],"base":{"flat":0.35},"bonus":{"common_damage_bonus":1}}
+    - {"name":"一画标记","target":"self","min_rank":1,"window":"连携或终结标记","base":{"flat":0.12},"bonus":{"common_damage_bonus":1}}
+    - {"name":"电锯物理减抗","target":"team","min_rank":2,"stack_window":"物理减抗","hit_elements":["physical"],"base":{"flat":-0.005},"bonus":{"damage_resistance":1}}
+  rotation:
+    name: 快速清扫接持续切割
+    set_triggers:
+      "激素朋克": {"value":1,"reason":"取快速支援换入后的十秒内完成短段，假设二十秒冷却已结束。"}
+    engine_stacks:
+      "家政员/后场": {"value":0,"reason":"本段全程由可琳在前台持锯。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/179/detail
+    reason: 成功支援，强化特殊技能量足够连续切割至结束。计入回旋、持续最大段与末段爆炸各一次。
+    actions:
+      - {technique: "支援突击：快速清扫", stage: "合计", count: 1}
+      - {technique: "强化特殊技：小心裙角", stage: "回旋斩击", count: 1}
+      - {technique: "强化特殊技：小心裙角", stage: "持续斩击最大", count: 1}
+      - {technique: "强化特殊技：小心裙角", stage: "爆炸", count: 1}
+  # public training
+  aliases: ["可琳"]
+  game_id: 1061
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/179/detail
+  set_candidates: {"four": ["激素朋克", "獠牙重金属"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1061.json"}
+  specialty: attack
+  self_attribute: physical
+  faction: "维多利亚家政"
+  growth:
+    base: {"hp": 561, "attack": 116, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 93, "anomaly_proficiency": 96, "energy_regen": 1.2}
+    per_level: {"hp": 76.1177, "attack": 6.9346, "defense": 6.5864}
+    promotion: [{}, {"hp": 385, "attack": 41, "defense": 33}, {"hp": 770, "attack": 83, "defense": 67}, {"hp": 1155, "attack": 124, "defense": 100}, {"hp": 1540, "attack": 166, "defense": 133}, {"hp": 1925, "attack": 207, "defense": 167}]
+    core: [{}, {"critical_damage": 0.096}, {"critical_damage": 0.096, "attack": 25}, {"critical_damage": 0.192, "attack": 25}, {"critical_damage": 0.192, "attack": 50}, {"critical_damage": 0.288, "attack": 50}, {"critical_damage": 0.288, "attack": 75}]
+  # end public training
+- name: 叶瞬光
+  core_hits:
+    - {"name":"影画：明灯愿追击","skill":"core_skill","move":"other","element":"physical","condition":"明心境·归尘或斩妄开天最后一击命中，另计一次附加伤害。","min_rank":6,"rows":[{"name":"单次","damage":[1500,1500,1500,1500,1500,1500,1500]}]}
+  combat_windows:
+    - {"key":"以太帷幕·决裁","reason":"逐云惊霆或照影展开十六秒。以敌人入幕时的失衡易伤作为本次场景的取值。"}
+  combat_effects:
+    - {"name":"合道暴击","target":"self","base":{"skill":"core_skill","levels":[0.15,0.175,0.2,0.225,0.25,0.275,0.3]},"bonus":{"critical_rate":1}}
+    - {"name":"合道伤害","target":"self","base":{"skill":"core_skill","levels":[0.1,0.125,0.15,0.175,0.2,0.225,0.25]},"bonus":{"common_damage_bonus":1}}
+    - {"name":"决裁帷幕易伤上限","target":"self","window":"以太帷幕·决裁","max_rank":3,"base":{"flat":1.1},"bonus":{"veil_vulnerability_cap":1}}
+    - {"name":"四画帷幕上限","target":"self","window":"以太帷幕·决裁","min_rank":4,"base":{"flat":2},"bonus":{"veil_vulnerability_cap":1}}
+    - {"name":"一画合道","target":"self","min_rank":1,"base":{"flat":1},"bonus":{"common_damage_bonus":0.1,"defense_reduction":0.2}}
+    - {"name":"二画飞光与开天","target":"self","min_rank":2,"techniques":["强化特殊技：明心境·飞光","终结技：斩妄开天"],"base":{"flat":0.4},"bonus":{"defense_reduction":1}}
+  rotation:
+    name: 明心境六势爆发
+    set_triggers:
+      "沧浪行歌": {"value":1,"reason":"两招均在开启明心境的决裁帷幕内。"}
+    engine_stacks:
+      "云霓孤光/帷幕": {"value":1,"reason":"明心境由自身开启帷幕，本段短于音擎四十秒。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1687/detail
+    reason: 处于明心境并拥有六点青溟剑势，以六势飞光及一次扶摇势命中。
+    actions:
+      - {technique: "强化特殊技：明心境·飞光", stage: "消耗6点青溟剑势", count: 1}
+      - {technique: "普通攻击：明心境·扶摇势", stage: "合计", count: 1}
+  # public training
+  game_id: 1431
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1687/detail
+  set_candidates: {"four": ["沧浪行歌"], "two": ["折枝剑歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1431.json"}
+  specialty: attack
+  self_attribute: physical
+  faction: "云岿山"
+  growth:
+    base: {"hp": 617, "attack": 135, "defense": 49, "impact": 83, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 8.2578, "defense": 6.6203}
+    promotion: [{}, {"hp": 423, "attack": 48, "defense": 33}, {"hp": 847, "attack": 96, "defense": 67}, {"hp": 1270, "attack": 145, "defense": 100}, {"hp": 1694, "attack": 193, "defense": 134}, {"hp": 2117, "attack": 241, "defense": 167}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+- name: 奥菲丝·马格努森& 「鬼火」
+  core_hits:
+    - {"name":"影画：激光追击","skill":"core_skill","move":"special.ex","element":"fire","condition":"蓄热充能或终结技激光命中，每半秒最多一次，同时视为强化特殊技和追加攻击。","min_rank":6,"rows":[{"name":"单次","damage":[250,250,250,250,250,250,250]}]}
+  aftershocks:
+    - {"techniques":["影画：激光追击"]}
+    - {"techniques":["普通攻击：高压火枪"],"stages":["火刀"]}
+    - {"techniques":["强化特殊技：小心脚下","强化特殊技：灼红旋涡","强化特殊技：蓄热充能","强化特殊技：燥焰迸射","连携技：枪管过热","终结技：与火共舞"]}
+  combat_windows:
+    - {"key":"准星聚焦","reason":"蓄热充能的激光命中后十二秒，四画延至十六秒。追加攻击可延长当前佩戴者的窗口。"}
+    - {"key":"终结后攻击提升","reason":"释放终结技后四十五秒。","min_rank":2}
+  combat_effects:
+    - {"name":"衔风驭火暴击率","target":"self","base":{"skill":"core_skill","levels":[0.125,0.146,0.167,0.188,0.208,0.229,0.25]},"bonus":{"critical_rate":1}}
+    - {"name":"衔风驭火追加伤害","target":"self","moves":["follow_up"],"base":{"skill":"core_skill","levels":[0.425,0.496,0.567,0.637,0.708,0.779,0.85]},"bonus":{"common_damage_bonus":1}}
+    - {"name":"准星聚焦","target":"team","window":"准星聚焦","input_stat":"energy_regen","threshold":1.6,"step":0.1,"per_unit":{"flat":20},"skill_cap":{"skill":"core_skill","levels":[340,400,460,520,580,640,700]},"base":{"skill":"core_skill","levels":[130,155,180,205,230,255,280]},"bonus":{"attack":1}}
+    - {"name":"熔炉所铸","target":"team","window":"准星聚焦","moves":["follow_up"],"party_any":["stun","support"],"base":{"flat":0.25},"bonus":{"defense_reduction":1}}
+    - {"name":"一画聚焦增伤","target":"team","window":"准星聚焦","min_rank":1,"base":{"flat":0.2},"bonus":{"common_damage_bonus":1}}
+    - {"name":"一画火抗穿透","target":"self","min_rank":1,"techniques":["特殊技：蚀光一闪","强化特殊技：灼红旋涡","强化特殊技：蓄热充能","强化特殊技：燥焰迸射"],"base":{"flat":0.15},"bonus":{"damage_resistance":-1}}
+    - {"name":"终结后攻击","target":"self","min_rank":2,"window":"终结后攻击提升","base":{"flat":0.2},"bonus":{"attack_bonus":1}}
+    - {"name":"四画激光增伤","target":"self","min_rank":4,"techniques":["强化特殊技：蓄热充能","终结技：与火共舞"],"base":{"flat":0.4},"bonus":{"common_damage_bonus":1}}
+  rotation:
+    name: 强化特殊技接终结技
+    set_triggers:
+      "如影相随": {"value":2,"reason":"取此前两次不同招式的同属性追加已叠两层、十五秒内续上的窗口。"}
+    engine_stacks:
+      "嚣枪喧焰/火属性追加": {"value":2,"reason":"选择此前已相隔至少三秒命中两次火属性追加、且八秒内续上的暖机窗口。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1501/detail
+    reason: 能量及喧响值充足，取一次小心脚下与未延长的终结技本体，不计队友协同伤害。
+    actions:
+      - {technique: "强化特殊技：小心脚下", stage: "合计", count: 1}
+      - {technique: "终结技：与火共舞", stage: "合计", count: 1}
+  # public training
+  aliases: ["奥菲丝&「鬼火」", "奥菲丝·马格努森&「鬼火」"]
+  game_id: 1301
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1501/detail
+  set_candidates: {"four": ["如影相随"], "two": ["摇摆爵士", "月光骑士颂"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1301.json"}
+  specialty: attack
+  self_attribute: fire
+  faction: "防卫军"
+  growth:
+    base: {"hp": 626, "attack": 134, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 92, "anomaly_proficiency": 90, "energy_regen": 1.2}
+    per_level: {"hp": 84.9779, "attack": 8.1654, "defense": 6.6882}
+    promotion: [{}, {"hp": 430, "attack": 48, "defense": 34}, {"hp": 859, "attack": 95, "defense": 68}, {"hp": 1289, "attack": 143, "defense": 101}, {"hp": 1719, "attack": 191, "defense": 135}, {"hp": 2149, "attack": 239, "defense": 169}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+- name: 妮可·德玛拉
+  rank_notes:
+    2: "满足核心被动条件时回能五点，冷却十五秒。"
+    4: "扩大能量场直径，受影响的敌人数取决于站位。"
+  rotation:
+    name: 炮击与能量场
+    set_triggers:
+      "月光骑士颂": {"value":1,"reason":"两段同属本次强化特殊技，均在发动后的二十五秒内。"}
+      "摇摆爵士": {"value":0,"reason":"本段仅炮击和能量场，假设之前十二秒没有连携或终结。"}
+    engine_stacks:
+      "聚宝箱/以太命中": {"by_action":[0,1],"reason":"假定炮击是首次触发命中，能量场在两秒内继续攻击同一目标。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/80/detail
+    reason: 非蓄力夹心糖衣炮弹释放后敌人留在能量场内，分别取强化特殊技炮击与能量场的表列倍率。
+    actions:
+      - {technique: "强化特殊技：夹心糖衣炮弹", stage: "炮击", count: 1}
+      - {technique: "强化特殊技：夹心糖衣炮弹", stage: "能量场", count: 1}
+  # public training
+  aliases: ["妮可"]
+  game_id: 1031
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/80/detail
+  set_candidates: {"four": ["月光骑士颂", "摇摆爵士"], "two": ["摇摆爵士", "混沌重金属"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1031.json"}
+  specialty: support
+  self_attribute: ether
+  faction: "狡兔屋"
+  growth:
+    base: {"hp": 655, "attack": 93, "defense": 50, "impact": 88, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 90, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 88.8787, "attack": 5.3249, "defense": 6.7901}
+    promotion: [{}, {"hp": 449, "attack": 33, "defense": 34}, {"hp": 899, "attack": 67, "defense": 69}, {"hp": 1348, "attack": 100, "defense": 103}, {"hp": 1798, "attack": 133, "defense": 137}, {"hp": 2247, "attack": 167, "defense": 172}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 机关箱, default: true, reason: 强化子弹或能量场命中后的 3.5 秒。}
+    - {key: 能量场命中, default: true, min_rank: 6, max_stacks: 10, default_stacks: 1, reason: 能量场每次造成伤害叠一层，各层独立持续十二秒。}
+  combat_effects:
+    - {name: 机关箱, target: team, window: 机关箱, base: {skill: core_skill, levels: [0.20, 0.25, 0.30, 0.34, 0.36, 0.38, 0.40]}, bonus: {defense_reduction: 1}}
+    - {name: 狡兔三窟, target: team, window: 机关箱, party_any: [same_element, same_faction], base: {flat: 0.25}, bonus: {ether_damage_bonus: 1}}
+    - {name: 影画一, target: self, min_rank: 1, moves: [special.ex], base: {flat: 0.16}, bonus: {common_damage_bonus: 1, buildup_bonus: 1}}
+    - {name: 影画六, target: team, min_rank: 6, stack_window: 能量场命中, base: {flat: 0.015}, bonus: {critical_rate: 1}}
+- name: 希希芙
+  rank_notes:
+    4: "蛇吻每消耗一层觉悟追加一次特殊蚀骨，最多三次；按实际触发添加蚀骨附伤，此类额外事件不产生失衡。"
+    6: "全队其他攻击可消耗蚀骨印记再次触发，每三秒至多一次。"
+  core_hits:
+    - {"name":"核心技：蚀骨附伤","skill":"core_skill","move":"other","element":"electric","condition":"每次触发蚀骨时额外计入的电伤，与蚀骨本体分别取值。四影、六影额外触发的蚀骨无失衡值。","min_rank":0,"rows":[{"name":"单次","damage":[227,245,263,281,299,317,335]}]}
+  combat_windows:
+    - {"key":"毒素余效","reason":"拥有毒素及耗尽后三十秒。","default":true}
+  combat_effects:
+    - {"name":"蚀骨专属穿抗","target":"self","min_rank":1,"techniques":["蚀骨","核心技：蚀骨附伤"],"base":{"flat":-0.1},"bonus":{"damage_resistance":1}}
+    - {"name":"蛇吻增伤","target":"self","min_rank":2,"techniques":["普通攻击：蛇吻"],"base":{"flat":0.35},"bonus":{"common_damage_bonus":1}}
+    - {"name":"毒素电伤无视防御","target":"team","window":"毒素余效","hit_elements":["electric"],"max_rank":0,"input_stat":"energy_regen","threshold":1.4,"step":0.12,"base":{"skill":"core_skill","levels":[0.03,0.035,0.04,0.045,0.05,0.055,0.06]},"per_unit":{"skill":"core_skill","levels":[0.0052,0.006,0.0068,0.0076,0.0084,0.0092,0.01]},"skill_cap":{"skill":"core_skill","levels":[0.1288,0.149,0.1692,0.1894,0.2096,0.2298,0.25]},"bonus":{"defense_reduction":1}}
+    - {"name":"毒素电伤无视防御","target":"team","window":"毒素余效","hit_elements":["electric"],"min_rank":1,"input_stat":"energy_regen","threshold":1.4,"step":0.12,"base":{"skill":"core_skill","levels":[0.042,0.049,0.056,0.063,0.07,0.077,0.084]},"per_unit":{"skill":"core_skill","levels":[0.00728,0.0084,0.00952,0.01064,0.01176,0.01288,0.014]},"skill_cap":{"skill":"core_skill","levels":[0.18032,0.2086,0.23688,0.26516,0.29344,0.32172,0.35]},"bonus":{"defense_reduction":1}}
+    - {"name":"毒素全队暴伤","target":"team","window":"毒素余效","party_any":["stun","same_element"],"base":{"flat":0.4},"bonus":{"critical_damage":1}}
+    - {"name":"毒素自身暴伤","target":"self","window":"毒素余效","party_any":["stun","same_element"],"base":{"flat":0.1},"bonus":{"critical_damage":1}}
+    - {"name":"一画全队电抗","target":"team","min_rank":1,"hit_elements":["electric"],"base":{"flat":-0.05},"bonus":{"damage_resistance":1}}
+  rotation:
+    name: 蛇吻接毒牙
+    set_triggers:
+      "拂晓生花": {"value":0,"reason":"以二十五秒内没有前置强化或终结的普攻段为参考。"}
+    engine_stacks:
+      "鳞齿寻踪/仿生毒素": {"value":1,"reason":"取接战十秒内的蛇吻和毒牙。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1861/detail
+    reason: 取一次蛇吻与一次点按毒牙本体，仅比较自身直接伤害。
+    actions:
+      - {technique: "普通攻击：蛇吻", stage: "合计", count: 1}
+      - {technique: "强化特殊技：毒牙（点按）", stage: "合计", count: 1}
+  # public training
+  game_id: 1521
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1861/detail
+  set_candidates: {"four": ["拂晓生花"], "two": ["月光骑士颂", "摇摆爵士"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1521.json"}
+  specialty: attack
+  self_attribute: electric
+  faction: "治安局"
+  growth:
+    base: {"hp": 617, "attack": 135, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 8.2578, "defense": 6.6203}
+    promotion: [{}, {"hp": 423, "attack": 48, "defense": 33}, {"hp": 847, "attack": 96, "defense": 67}, {"hp": 1270, "attack": 145, "defense": 100}, {"hp": 1694, "attack": 193, "defense": 134}, {"hp": 2117, "attack": 241, "defense": 167}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+- name: 希格莉德·德拉叙尔
+  core_hits:
+    - {"name":"影画：枪势溢出","skill":"core_skill","move":"other","element":"ice","condition":"敛枪式的发动机会溢出后，下次敛枪式的最后一击追加一次。","min_rank":1,"rows":[{"name":"单次","damage":[100,100,100,100,100,100,100]}]}
+    - {"name":"影画：敛枪余击","skill":"core_skill","move":"other","element":"ice","condition":"敛枪式各段最后一击命中时，按实际段位追加一次。","min_rank":6,"rows":[{"name":"第一段","damage":[80,80,80,80,80,80,80]},{"name":"第二段","damage":[90,90,90,90,90,90,90]},{"name":"第三段","damage":[100,100,100,100,100,100,100]}]}
+  combat_windows:
+    - {"key":"巡空枪势暴击","reason":"获得或刷新枪势后八秒，重复触发延长，最多四十秒。","default":true}
+    - {"key":"巡空枪势","reason":"枪势仍在，敛枪式阶段分别持续八、七、六秒。"}
+    - {"key":"浸染目标","reason":"攻击命中处于浸染的敌人。"}
+    - {"key":"四画枪势","reason":"获得枪势后的八秒，持续可累积至四十秒。","min_rank":4}
+  combat_effects:
+    - {"name":"枪势暴击","target":"self","window":"巡空枪势暴击","base":{"skill":"core_skill","levels":[0.33,0.39,0.44,0.5,0.55,0.61,0.66]},"bonus":{"critical_rate":1}}
+    - {"name":"枪势失衡易伤","target":"self","window":"巡空枪势","when_stunned":true,"base":{"flat":0.2},"bonus":{"stun_damage_multiplier":1}}
+    - {"name":"队伍等级攻击","target":"self","party_any":["stun","support"],"input_stat":"level","per_unit":{"flat":12},"cap":840,"base":{"flat":120},"bonus":{"attack":1}}
+    - {"name":"浸染增伤","target":"self","party_any":["stun","support"],"window":"浸染目标","base":{"flat":0.15},"bonus":{"common_damage_bonus":1}}
+    - {"name":"一画攻击","target":"self","min_rank":1,"base":{"flat":0.25},"bonus":{"attack_bonus":1}}
+    - {"name":"二画枪技穿透","target":"self","min_rank":2,"techniques":["普通攻击：敛枪式","强化特殊技：乱琼","强化特殊技：碎玉","支援突击：冰饕","连携技：冰凌卷地","终结技：霜天","闪避反击：回马枪"],"base":{"flat":0.24},"bonus":{"penetration_radio":1}}
+    - {"name":"二画凛冽四段","target":"self","min_rank":2,"techniques":["普通攻击：凛冽枪尖"],"stages":["四段"],"base":{"flat":0.24},"bonus":{"penetration_radio":1}}
+    - {"name":"四画枪势","target":"self","min_rank":4,"window":"四画枪势","base":{"flat":0.18},"bonus":{"common_damage_bonus":1}}
+  rotation:
+    name: 乱琼与霜天
+    set_triggers:
+      "拂晓生花": {"value":1,"reason":"取此前释放强化特殊技后的二十五秒内，限定增伤只在符合条件的普攻上结算。"}
+    engine_stacks:
+      "硫磺石/炽烈吐息": {"value":1,"reason":"估算一次先前有效普攻命中仍在持续时间内，不预设八层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2079/detail
+    reason: 能量和喧响值充足，取一次乱琼和一次霜天，限定两招直接命中。
+    actions:
+      - {technique: "强化特殊技：乱琼", stage: "合计", count: 1}
+      - {technique: "终结技：霜天", stage: "合计", count: 1}
+  # public training
+  aliases: ["希格莉德"]
+  game_id: 1591
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2079/detail
+  set_candidates: {"four": ["拂晓生花"], "two": ["河豚电音", "折枝剑歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1591.json"}
+  specialty: attack
+  self_attribute: ice
+  faction: "罗斯凯利法"
+  growth:
+    base: {"hp": 626, "attack": 135, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 92, "anomaly_proficiency": 90, "energy_regen": 1.2}
+    per_level: {"hp": 84.9779, "attack": 8.2578, "defense": 6.6203}
+    promotion: [{}, {"hp": 430, "attack": 48, "defense": 33}, {"hp": 859, "attack": 96, "defense": 67}, {"hp": 1289, "attack": 145, "defense": 100}, {"hp": 1719, "attack": 193, "defense": 134}, {"hp": 2149, "attack": 241, "defense": 167}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+- name: 挽昼
+  rank_notes:
+    2: "烬灭按同一目标已造成的实际伤害积攒。二画改变其他招式的积攒资格。"
+    4: "首次聚锋的额外积攒需在本段准备并释放。长战每 180 秒可再次触发。"
+    6: "特殊永昼之炬复制此次终结招式自身的积攒量，比例为 80%。"
+  stored_damage:
+    window: 烬灭结算
+    marking: [普通攻击：执旌·聚锋, 强化特殊技：焚夜·长暗终焉, 强化特殊技：燃灯·永昼之炬, '终结技：「此行，共赴前路」', '终结技：「此愿，重塑万象」']
+    discharge: [强化特殊技：燃灯·永昼之炬, '终结技：「此愿，重塑万象」']
+    marked_rate: 0.60
+    ruin_stage: 毁伤
+    ruin_rate: 0.40
+    expansion_rank: 2
+    other_rate: 0.30
+    accumulation_buff: 0.35
+    first_rank: 4
+    prepare: 普通攻击：执旌·聚锋
+    first_window: 首次聚锋加成
+    first_boost: 0.65
+    echo_rank: 6
+    echo_technique: '终结技：「此愿，重塑万象」'
+    echo_rate: 0.80
+  combat_windows:
+    - {key: 烬灭结算, default: true, reason: 同一目标从零烬痕开始。仅在本段出现消印终结一击时计入已存的最终伤害。}
+    - {key: 首次聚锋加成, min_rank: 4, reason: 本段含首次聚锋且限定效果可用时开启。额外积攒量的 65% 与二画 35% 按同项相加估算。}
+    - {key: 众愿一心, default: true, reason: 接战或挽昼释放指定招式后的四十五秒，受益角色为锋御。}
+  combat_effects:
+    - {"name":"林德薇恩与艾尔妲支援突击","target":"self","base":{"flat":0.2},"bonus":{"common_damage_bonus":1},"techniques":["支援突击：不灭热忱","支援突击：虔志如初"]}
+    - {"name":"坚守之誓失衡","target":"self","base":{"flat":0.5},"bonus":{"daze_bonus":1},"techniques":["招架支援：坚守之誓"]}
+    - {name: 众愿一心, target: team, recipient_specialty: armorer, window: 众愿一心, party_any: [stun, defense, armorer], base: {flat: 0.25}, bonus: {sharp_crit_damage: 1}}
+    - {name: 一画火抗穿透, target: self, min_rank: 1, hit_elements: [fire], base: {flat: -0.15}, bonus: {damage_resistance: 1}}
+    - {"name":"四画愿火","target":"self","min_rank":4,"base":{"flat":0.1},"bonus":{"common_damage_bonus":1}}
+    - {"name":"六画无视防御","target":"self","min_rank":6,"base":{"flat":0.15},"bonus":{"defense_reduction":1}}
+  # public training
+  game_id: 1601
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2290/detail
+  specialty: armorer
+  self_attribute: fire
+  faction: "罗斯凯利法"
+  growth:
+    base: {"hp": 461, "attack": 101, "defense": 35, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 78, "anomaly_proficiency": 77, "sharp_energy_regen": 1.5, "sharp_crit_damage": 1.5}
+    per_level: {"hp": 62.5913, "attack": 5.8479, "defense": 4.8155}
+    promotion: [{}, {"hp": 317, "attack": 36, "defense": 24}, {"hp": 633, "attack": 72, "defense": 49}, {"hp": 950, "attack": 108, "defense": 73}, {"hp": 1266, "attack": 144, "defense": 97}, {"hp": 1583, "attack": 180, "defense": 122}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.096}, {"critical_rate": 0.144}, {"critical_rate": 0.192}, {"critical_rate": 0.24}, {"critical_rate": 0.288}]
+  # end public training
+  initial_crit_from_damage: 0.35
+  set_candidates: {four: [星之碑], two: [荆棘玫瑰, 啄木鸟电音], basis: 锋御防御与暴击对照, source: 'https://baike.mihoyo.com/zzz/wiki/content/2347/detail'}
+  rotation:
+      name: 双终结爆发
+      set_triggers:
+        "啄木鸟电音": {"value":1,"reason":"取此前一次普攻暴击的六秒输出段，终结技不额外叠层。"}
+      engine_stacks:
+        "蜃炎梦火/灼息": {"value":1,"reason":"接战或此前强化特殊技触发后，双终结爆发位于二十五秒之内。"}
+      source: 绳网情报站 3.4 正式服 https://baike.mihoyo.com/zzz/wiki/content/2290/detail
+      reason: >-
+          双终结爆发参考。假设愿火和喧响值充足，依次释放聚锋、长暗终焉、此行·共赴前路、此愿·重塑万象各一次。
+          各段命中同一目标，烬灭结算包含本段积攒的烬痕。关闭该条件可对比直接伤害。蓄资源阶段和队友输出另计。
+      actions:
+        - {technique: 普通攻击：执旌·聚锋, stage: 合计, element: fire, count: 1}
+        - {technique: 强化特殊技：焚夜·长暗终焉, stage: 合计, element: fire, count: 1}
+        - {technique: 终结技：「此行，共赴前路」, stage: 合计, element: fire, count: 1}
+        - {technique: 终结技：「此愿，重塑万象」, stage: 合计, element: fire, count: 1}
+  core_window:
+      condition: 极昼生效，进入接战时获得，持续20秒，可刷新
+      default_active: true
+      levels:
+        - {critical_rate: 0.22, defense_reduction: 0.11}
+        - {critical_rate: 0.25, defense_reduction: 0.125}
+        - {critical_rate: 0.28, defense_reduction: 0.14}
+        - {critical_rate: 0.31, defense_reduction: 0.155}
+        - {critical_rate: 0.34, defense_reduction: 0.17}
+        - {critical_rate: 0.37, defense_reduction: 0.185}
+        - {critical_rate: 0.40, defense_reduction: 0.20}
+- name: 星见 雅
+  core_hits:
+    - name: 核心技：霜灼·破
+      skill: core_skill
+      move: other
+      element: ice
+      condition: 对附有冰焰的目标施加霜寒时结算一次烈霜直伤，按本段实际触发填写。
+      rows: [{name: 单次, damage: [750, 875, 1000, 1125, 1250, 1375, 1500]}]
+  rotation:
+    name: 三蓄霜月与飞雪
+    set_triggers:
+      "折枝剑歌": {"value":1,"reason":"以本段前已施加冻结或碎冰且两招都在十五秒内为参考。未冻结的首轮可设为零。"}
+    engine_stacks:
+      "霰落星殿/霜染": {"value":1,"reason":"参考一层来自此前的属性异常，取该层尚未到期的一段，不假设另一位队友也触发。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/996/detail
+    reason: 落霜足以释放三段蓄力斩击，随后能量足够释放飞雪。只计三蓄及强化特殊技第一刀，不计霜灼或紊乱。
+    actions:
+      - {technique: "普通攻击：霜月", stage: "三段蓄力斩击", count: 1}
+      - {technique: "强化特殊技：飞雪", stage: "斩击", count: 1}
+  # public training
+  aliases: ["星见雅", "雅"]
+  game_id: 1091
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/996/detail
+  set_candidates: {"four": ["折枝剑歌"], "two": ["啄木鸟电音", "河豚电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1091.json"}
+  specialty: anomaly
+  self_attribute: ice
+  faction: "对空洞特别行动部第六课"
+  growth:
+    base: {"hp": 617, "attack": 127, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 116, "anomaly_proficiency": 148, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 7.6728, "defense": 6.6203}
+    promotion: [{}, {"hp": 423, "attack": 45, "defense": 33}, {"hp": 847, "attack": 90, "defense": 67}, {"hp": 1270, "attack": 136, "defense": 100}, {"hp": 1694, "attack": 181, "defense": 134}, {"hp": 2117, "attack": 226, "defense": 167}]
+    core: [{}, {"anomaly_proficiency": 30}, {"anomaly_proficiency": 30, "attack": 25}, {"anomaly_proficiency": 60, "attack": 25}, {"anomaly_proficiency": 60, "attack": 50}, {"anomaly_proficiency": 90, "attack": 50}, {"anomaly_proficiency": 90, "attack": 75}]
+  # end public training
+  damage_model: direct # 霜月直伤配装；异常伤害可在评估时单独选择
+  combat_windows:
+    - {"key":"紊乱后霜月","reason":"队伍触发紊乱后的下一次霜月架势。"}
+    - {"key":"霜灼","reason":"附着冰焰并施加霜寒后生效，新的异常覆盖霜寒时结束。"}
+  combat_effects:
+    - {"name":"冰焰积蓄","target":"team","window":"霜灼","base":{"skill":"core_skill","levels":[0.14,0.15,0.16,0.17,0.18,0.19,0.2]},"bonus":{"buildup_bonus":1}}
+    - {"name":"同沐霜雪","target":"self","techniques":["普通攻击：霜月"],"party_any":["support","same_faction","anomaly"],"base":{"flat":0.6},"bonus":{"common_damage_bonus":1}}
+    - {"name":"紊乱后霜月冰抗","target":"self","techniques":["普通攻击：霜月"],"party_any":["support","same_faction","anomaly"],"window":"紊乱后霜月","base":{"flat":-0.3},"bonus":{"damage_resistance":1}}
+    - {"name":"霜月消耗落霜","target":"self","techniques":["普通攻击：霜月"],"stages":["一段蓄力斩击"],"min_rank":1,"base":{"flat":0.12},"bonus":{"defense_reduction":1}}
+    - {"name":"霜月消耗落霜","target":"self","techniques":["普通攻击：霜月"],"stages":["二段蓄力斩击"],"min_rank":1,"base":{"flat":0.24},"bonus":{"defense_reduction":1}}
+    - {"name":"霜月消耗落霜","target":"self","techniques":["普通攻击：霜月"],"stages":["三段蓄力斩击"],"min_rank":1,"base":{"flat":0.36},"bonus":{"defense_reduction":1}}
+    - {"name":"入场暴击","target":"self","min_rank":2,"base":{"flat":0.15},"bonus":{"critical_rate":1}}
+    - {name: 四画霜灼·破, target: self, min_rank: 4, techniques: [核心技：霜灼·破], base: {flat: 0.3}, bonus: {common_damage_bonus: 1}}
+    - {"name":"风花与闪避反击","target":"self","min_rank":2,"techniques":["普通攻击：风花","闪避反击：寒雀"],"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
+    - {"name":"极意霜月","target":"self","min_rank":6,"techniques":["普通攻击：霜月"],"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
+- name: 普罗米娅
+  rank_notes:
+    4: "每次触发异放获得五点寒蚀值，间隔至少半秒。"
+  reaction_events:
+    - {"name":"霜刑・绝裁","basis":"相对于原属性异常伤害","trigger":"处刑式·绝裁终结一击消耗一点霜刑，命中具有对应属性异常的目标。二画追加 120 个倍率百分点。","rates":{"original":[330,385,435,485,535,585,635]},"reaction":"abloom","rank_add":{2: 120}}
+    - {"name":"霜刑・六画额外异放","basis":"相对于原属性异常伤害","trigger":"消耗霜刑触发异放后额外结算一次，每 15 秒最多一次。","rates":{"original":[200]},"reaction":"abloom","min_rank":6}
+  combat_windows:
+    - {"key":"强化特殊技后","reason":"对本次强化特殊技后持续三十秒的冰属性异常积蓄生效。"}
+    - {"key":"有罪推定","reason":"强化特殊技命中目标后三十秒，仅异放结算享受减防。"}
+  combat_effects:
+    - {"name":"初始掌控转精通","target":"self","input_stat":"anomaly_mastery","threshold":150,"per_unit":{"flat":1.5},"bonus":{"anomaly_proficiency":1}}
+    - {"name":"全队异放加成","target":"team","input_stat":"anomaly_mastery","threshold":150,"per_unit":{"flat":0.0035},"bonus":{"abloom_damage_bonus":1}}
+    - {"name":"冰异常积蓄","target":"self","window":"强化特殊技后","party_any":["anomaly","support"],"hit_elements":["ice"],"base":{"flat":0.3},"bonus":{"buildup_bonus":1}}
+    - {"name":"有罪推定","target":"team","window":"有罪推定","party_any":["anomaly","support"],"reactions":["abloom"],"base":{"flat":0.4},"bonus":{"defense_reduction":1}}
+    - {"name":"一画有罪推定","target":"team","window":"有罪推定","party_any":["anomaly","support"],"min_rank":1,"reactions":["abloom"],"base":{"flat":0.2},"bonus":{"defense_reduction":1}}
+    - {"name":"二画精通","target":"self","min_rank":2,"base":{"flat":40},"bonus":{"anomaly_proficiency":1}}
+    - {"name":"六画异常抗性穿透","target":"self","min_rank":6,"reactions":["elemental","disorder","abloom","wind"],"base":{"flat":0.15},"bonus":{"damage_resistance":-1}}
+  rotation:
+    name: 旋刃与绝裁
+    set_triggers:
+      "囚徒手记": {"value":0,"reason":"取此前三十秒尚未异放的起手段，绝裁本体和随后额外异放分开。"}
+    engine_stacks:
+      "朔月裁霜/裁霜": {"value":1,"reason":"参考起手前已有一次冰特殊技，四十秒内维持一层；不预设满层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1926/detail
+    reason: 取一次旋刃和一次处刑式绝裁。只比较本人直接冰伤，异放由独立反应场景判断。
+    actions:
+      - {technique: "普通攻击：旋刃", stage: "合计", count: 1}
+      - {technique: "强化特殊技：处刑式·绝裁", stage: "合计", count: 1}
+  # public training
+  game_id: 1541
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1926/detail
+  set_candidates: {"four": ["囚徒手记"], "two": ["法厄同之歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1541.json"}
+  specialty: anomaly
+  self_attribute: ice
+  faction: "坎卜斯黑枝"
+  growth:
+    base: {"hp": 626, "attack": 126, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 112, "anomaly_proficiency": 114, "energy_regen": 1.2}
+    per_level: {"hp": 84.9779, "attack": 7.586, "defense": 6.6882}
+    promotion: [{}, {"hp": 430, "attack": 45, "defense": 34}, {"hp": 859, "attack": 90, "defense": 68}, {"hp": 1289, "attack": 134, "defense": 101}, {"hp": 1719, "attack": 179, "defense": 135}, {"hp": 2149, "attack": 224, "defense": 169}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 月城 柳
+  reaction_events:
+    - {"name":"雷影天华・极性紊乱","basis":"相对于原紊乱伤害，另加按本次异常精通求得的附伤","trigger":"落雷命中异常目标。","min_rank":0,"rates":{"original":[15]},"rank_add":{},"polarity_technique":"终结技：雷影天华"}
+    - {"name":"月华流转・追加两次突刺","basis":"相对于原紊乱伤害，另加按本次异常精通求得的附伤","trigger":"下落前长按两次额外突刺，另耗二十点能量。","min_rank":2,"rates":{"original":[50]},"rank_add":{},"polarity_technique":"强化特殊技：月华流转"}
+    - {"name":"月华流转・追加一次突刺","basis":"相对于原紊乱伤害，另加按本次异常精通求得的附伤","trigger":"下落前长按一次额外突刺，另耗十点能量。","min_rank":2,"rates":{"original":[35]},"rank_add":{},"polarity_technique":"强化特殊技：月华流转"}
+    - {"name":"月华流转・极性紊乱","basis":"相对于原紊乱伤害，另加按本次异常精通求得的附伤","trigger":"下落攻击命中异常目标，本次没有额外突刺。","min_rank":0,"rates":{"original":[15]},"rank_add":{2: 5},"polarity_technique":"强化特殊技：月华流转"}
+  combat_windows:
+    - {"key":"强化特殊技命中","reason":"本次目标已被强化特殊技命中。电伤与全队紊乱倍率的窗口均为十五秒。"}
+    - {"key":"切换架势","reason":"换架势后八秒，夜见尊神乐命中时提升异常积蓄。"}
+    - {"key":"明性","reason":"队伍施加属性异常后的十五秒，至少保有一层。","min_rank":1}
+    - {"key":"看破","reason":"月城柳造成异常伤害后十五秒。","min_rank":4}
+    - {"key":"森罗万象","reason":"强化特殊技后森罗万象状态存续。","min_rank":6}
+  combat_effects:
+    - {"name":"强化特殊技电伤","target":"self","window":"强化特殊技命中","base":{"skill":"core_skill","levels":[0.1,0.116,0.133,0.15,0.166,0.183,0.2]},"bonus":{"electric_damage_bonus":1}}
+    - {"name":"全队紊乱倍率","target":"team","window":"强化特殊技命中","reactions":["disorder"],"base":{"skill":"core_skill","levels":[1.25,1.45,1.66,1.88,2.08,2.3,2.5]},"bonus":{"reaction_coefficient_add":1}}
+    - {"name":"换架势夜见尊神乐","target":"self","window":"切换架势","party_any":["anomaly","same_element"],"techniques":["普通攻击：夜见尊神乐"],"base":{"flat":0.45},"bonus":{"buildup_bonus":1}}
+    - {"name":"明性","target":"self","window":"明性","min_rank":1,"base":{"flat":80},"bonus":{"anomaly_proficiency":1}}
+    - {"name":"看破","target":"team","window":"看破","min_rank":4,"base":{"flat":0.16},"bonus":{"penetration_radio":1}}
+    - {"name":"森罗万象强化","target":"self","window":"森罗万象","min_rank":6,"moves":["special.ex"],"base":{"flat":0.2},"bonus":{"common_damage_bonus":1}}
+  rotation:
+    name: 月华流转与雷影
+    set_triggers:
+      "自由蓝调": {"value":1,"reason":"首次突刺命中后的八秒内继续下落和终结，按同目标积蓄窗口评估。"}
+      "混沌爵士": {"value":1,"reason":"取切入后的五秒内打完强化特殊技的短段，假设切入前在后台。"}
+    engine_stacks:
+      "时流贤者/异常命中": {"value":1,"reason":"以切入时目标已有异常且上一发特殊技命中过该目标的十五秒窗口为参考。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/916/detail
+    reason: 能量及喧响值充足，取月华流转的突刺、下落与雷影天华本体。极性紊乱不计入此段直接电伤。
+    actions:
+      - {technique: "强化特殊技：月华流转", stage: "突刺攻击", count: 1}
+      - {technique: "强化特殊技：月华流转", stage: "下落攻击", count: 1}
+      - {technique: "终结技：雷影天华", stage: "合计", count: 1}
+  # public training
+  aliases: ["月城柳", "柳"]
+  game_id: 1221
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/916/detail
+  set_candidates: {"four": ["自由蓝调", "混沌爵士"], "two": ["雷暴重金属", "自由蓝调"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1221.json"}
+  specialty: anomaly
+  self_attribute: electric
+  faction: "对空洞特别行动部第六课"
+  growth:
+    base: {"hp": 626, "attack": 126, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 112, "anomaly_proficiency": 114, "energy_regen": 1.2}
+    per_level: {"hp": 84.9779, "attack": 7.586, "defense": 6.6882}
+    promotion: [{}, {"hp": 430, "attack": 45, "defense": 34}, {"hp": 859, "attack": 90, "defense": 68}, {"hp": 1289, "attack": 134, "defense": 101}, {"hp": 1719, "attack": 179, "defense": 135}, {"hp": 2149, "attack": 224, "defense": 169}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 柏妮思·怀特
+  core_hits:
+    - name: 核心技：余烬
+      rank_damage: {1: 100}
+      skill: core_skill
+      move: assist
+      element: fire
+      condition: 其他队员命中灼伤目标并消耗 8 点燃点，每 1.5 秒最多一次。次数按本段实际触发填写。
+      rows: [{name: 单次, damage: [175, 205, 235, 262, 290, 320, 350]}]
+    - name: 核心技：特殊余烬
+      skill: core_skill
+      move: assist
+      element: fire
+      min_rank: 6
+      condition: 双持喷射命中时每 0.5 秒最多触发一次，独立于普通余烬的燃点与计时。
+      rows: [{name: 单次, damage: [60, 60, 60, 60, 60, 60, 60]}]
+  combat_windows:
+    - {"key":"热能穿透","reason":"余烬命中增加一层，持续六秒，每次触发刷新。","default":true,"max_stacks":5,"min_rank":2}
+  combat_effects:
+    - {"name":"燃油特调积蓄","target":"self","party_any":["anomaly","same_faction"],"techniques":["普通攻击：炽焰搅拌式","强化特殊技：灼热摇荡法","强化特殊技：灼热摇荡法·双份"],"base":{"flat":0.65},"bonus":{"buildup_bonus":1}}
+    - {name: 余烬精通增伤, target: self, techniques: [核心技：余烬], combat_input: true, input_stat: anomaly_proficiency, step: 10, per_unit: {flat: 0.01}, cap: 0.30, bonus: {common_damage_bonus: 1}}
+    - {name: 一画余烬积蓄, target: self, techniques: [核心技：余烬], min_rank: 1, base: {flat: 0.25}, bonus: {buildup_bonus: 1}}
+    - {name: 六画双持与特殊余烬火抗穿透, target: self, min_rank: 6, techniques: [强化特殊技：灼热摇荡法·双份, 核心技：特殊余烬], base: {flat: 0.25}, bonus: {damage_resistance: -1}}
+    - {"name":"热能穿透","target":"team","min_rank":2,"stack_window":"热能穿透","base":{"flat":0.04},"bonus":{"penetration_radio":1}}
+    - {"name":"四画强化与支援","target":"self","min_rank":4,"moves":["special.ex","assist"],"base":{"flat":0.3},"bonus":{"critical_rate":1}}
+    - {"name":"沸点派对掌控","target":"self","min_potential":2,"input_stat":"energy_regen","threshold":1.8,"step":0.1,"per_unit":{"skill":"potential","levels":[0,1,1.3,1.6,2,2.5]},"cap":25,"bonus":{"anomaly_mastery":1}}
+    - {"name":"沸点派对伤害","target":"self","min_potential":2,"input_stat":"energy_regen","threshold":1.8,"step":0.1,"per_unit":{"skill":"potential","levels":[0,0.01,0.0125,0.015,0.0175,0.02]},"cap":0.2,"bonus":{"common_damage_bonus":1}}
+  rotation:
+    name: 单持喷射收尾
+    set_triggers:
+      "混沌爵士": {"value":1,"reason":"假设从后台切入起五秒内打完单持喷射，限定增伤仅用于适用招式。"}
+    engine_stacks:
+      "灼心摇壶/后场": {"value":0,"reason":"持续喷射与收尾均在前台。"}
+      "灼心摇壶/五层精通": {"value":0,"reason":"选此前尚未累计五层斟注的冷启动；长期后台另行设置。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/840/detail
+    reason: 取单持灼热摇荡法持续喷射的一个表列单位、一次火焰冲击及炽焰搅拌式终结一击，不计后台余烬。
+    actions:
+      - {technique: "强化特殊技：灼热摇荡法", stage: "持续喷射", count: 1}
+      - {technique: "强化特殊技：灼热摇荡法", stage: "火焰冲击", count: 1}
+      - {technique: "普通攻击：炽焰搅拌式", stage: "终结一击", count: 1}
+  # public training
+  aliases: ["柏妮思"]
+  game_id: 1171
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/840/detail
+  max_potential: 6
+  set_candidates: {"four": ["混沌爵士"], "two": ["摇摆爵士", "自由蓝调"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1171.json"}
+  specialty: anomaly
+  self_attribute: fire
+  faction: "卡吕冬之子"
+  growth:
+    base: {"hp": 592, "attack": 124, "defense": 48, "impact": 83, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 118, "anomaly_proficiency": 120, "energy_regen": 1.2}
+    per_level: {"hp": 80.3931, "attack": 7.4992, "defense": 6.5524}
+    promotion: [{}, {"hp": 407, "attack": 44, "defense": 33}, {"hp": 813, "attack": 89, "defense": 66}, {"hp": 1220, "attack": 133, "defense": 99}, {"hp": 1626, "attack": 177, "defense": 133}, {"hp": 2033, "attack": 222, "defense": 166}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
 - name: 橘福福
-  stars:
-      - level: 1
-        in_game:
-            critical_rate: 0.12
-            stun_damage_multiplier: 0.35
-        buff:
-            stun_damage_multiplier: 0.35
-      - level: 2
-        in_game:
-            critical_damage: 0.22
-        buff:
-            critical_damage: 0.22
-  buff:
-      critical_damage: 0.5
-
+  rotation:
+    name: 虎威与后台连携
+    set_triggers:
+      "山大王": {"by_action":[0,1],"reason":"从上个强化或连携窗口已到期开始，虎釜震煞触发后计十五秒。"}
+    engine_stacks:
+      "燃狱齿轮/后场": {"value":1,"reason":"取福福在后台打出虎威与自动连携的场景。"}
+      "燃狱齿轮/强化特殊技": {"value":0,"reason":"本段只有虎威和连携，假设前十秒没有自身强化特殊技。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1301/detail
+    reason: 虎威命中后威风达到一百，福福在后台。取一次虎威普攻和随后一次虎釜震煞。
+    actions:
+      - {technique: "普通攻击：「虎威」", stage: "合计", count: 1}
+      - {technique: "连携技：虎釜震煞", stage: "合计", count: 1}
+  # public training
+  game_id: 1391
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1301/detail
+  max_potential: 6
+  set_candidates: {"four": ["山大王"], "two": ["啄木鸟电音", "静听嘉音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1391.json"}
+  specialty: stun
+  self_attribute: fire
+  faction: "云岿山"
+  growth:
+    base: {"hp": 663, "attack": 110, "defense": 48, "impact": 118, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 93, "anomaly_proficiency": 96, "energy_regen": 1.2}
+    per_level: {"hp": 90.0269, "attack": 6.5027, "defense": 6.5185}
+    promotion: [{}, {"hp": 455, "attack": 39, "defense": 33}, {"hp": 911, "attack": 79, "defense": 66}, {"hp": 1366, "attack": 118, "defense": 99}, {"hp": 1821, "attack": 157, "defense": 132}, {"hp": 2276, "attack": 197, "defense": 165}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 虎啸, default: true, reason: 后台虎釜震煞消耗一百威风后开启，持续三十秒。}
+    - {key: 连携击中失衡目标, min_rank: 1, default: false, reason: 橘福福连携命中失衡敌人后的三十秒。}
+  combat_effects:
+    - {name: 虎啸暴伤, target: team, window: 虎啸, base: {skill: core_skill, levels: [0.10,0.117,0.133,0.15,0.167,0.183,0.20]}, input_stat: attack, threshold: 2800, step: 100, max_units: 6, per_unit: {flat: 0.05}, bonus: {critical_damage: 1}}
+    - {name: 虎啸连携, target: team, window: 虎啸, moves: [chain], base: {skill: core_skill, levels: [0.10,0.117,0.133,0.15,0.167,0.183,0.20]}, bonus: {common_damage_bonus: 1}}
+    - {name: 虎啸终结, target: team, window: 虎啸, moves: [ultimate], base: {skill: core_skill, levels: [0.20,0.233,0.267,0.30,0.333,0.367,0.40]}, bonus: {common_damage_bonus: 1}}
+    - {name: 虎啸冲击, target: self, window: 虎啸, base: {skill: core_skill, levels: [25,29.2,33.3,37.5,41.7,45.8,50]}, bonus: {impact: 1}}
+    - {name: 八面威风, target: team, min_potential: 1, party_any: [attack,rupture], window: 虎啸, base: {flat: 0.20}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 一画暴击, target: self, min_rank: 1, base: {flat: 0.12}, bonus: {critical_rate: 1}}
+    - {name: 一画失衡, target: team, min_rank: 1, window: 连携击中失衡目标, base: {flat: 0.35}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 二画虎啸, target: team, min_rank: 2, window: 虎啸, base: {flat: 0.22}, bonus: {critical_damage: 1}}
+    - {name: 四画虎啸, target: self, min_rank: 4, window: 虎啸, base: {flat: 0.35}, bonus: {critical_damage: 1}}
+    - {name: 六画连携, target: self, min_rank: 6, moves: [chain], base: {flat: 0.30}, bonus: {common_damage_bonus: 1}}
+    - {name: 虎啸连携最终伤害, target: team, window: 虎啸, moves: [chain], min_potential: 2, base: {skill: potential, levels: [0,0.03,0.047,0.064,0.081,0.10]}, bonus: {final_damage_bonus: 1}}
+    - {name: 虎啸终结最终伤害, target: team, window: 虎啸, moves: [ultimate], min_potential: 2, base: {skill: potential, levels: [0,0.08,0.12,0.16,0.20,0.25]}, bonus: {final_damage_bonus: 1}}
+- name: 浅羽 悠真
+  rank_notes:
+    1: "电囚层数上限与每个电壶提供的层数改变飞弦可用次数，取实际释放次数。"
+    4: "飞弦·斩回复喧响，终结补充电囚。"
+  combat_windows:
+    - {"key":"锋芒","reason":"飞弦·斩暴击一次获得一层，同招最多三层。潜能Ⅰ起终结技暴击获得六层。基础持续五秒，潜能Ⅱ起延长至十秒。","default":true,"max_stacks":6}
+    - {"key":"目标属性异常","reason":"本次命中的目标处于属性异常。失衡和属性异常同时成立只结算一次。"}
+    - {"key":"电掣","reason":"连携或终结获得七层，每次飞弦·斩结束消耗一层。","min_rank":2}
+    - {key: 贯注, reason: 强化特殊技、连携或终结后十二秒。按本次潜能等级结算。}
+    - {"key":"甲乙矢命中","reason":"甲乙矢命中失衡或属性异常目标后的十二秒。","min_rank":6}
+  combat_effects:
+    - {"name":"破晓暴击","target":"self","techniques":["冲刺攻击：飞弦·斩"],"base":{"skill":"core_skill","levels":[0.106,0.13,0.154,0.178,0.202,0.226,0.25]},"bonus":{"critical_rate":1}}
+    - {"name":"破晓暴击","target":"self","min_potential":1,"techniques":["逐雷","终结技：残心","残心·散华"],"base":{"skill":"core_skill","levels":[0.106,0.13,0.154,0.178,0.202,0.226,0.25]},"bonus":{"critical_rate":1}}
+    - {"name":"锋芒暴伤","target":"self","techniques":["冲刺攻击：飞弦·斩"],"stack_window":"锋芒","base":{"skill":"core_skill","levels":[0.06,0.07,0.08,0.09,0.1,0.11,0.12]},"bonus":{"critical_damage":1}}
+    - {"name":"锋芒暴伤","target":"self","min_potential":1,"techniques":["逐雷","终结技：残心","残心·散华"],"stack_window":"锋芒","base":{"skill":"core_skill","levels":[0.06,0.07,0.08,0.09,0.1,0.11,0.12]},"bonus":{"critical_damage":1}}
+    - {"name":"失衡增伤","target":"self","when_stunned":true,"unless_window":"目标属性异常","party_any":["stun","anomaly"],"base":{"flat":0.4},"bonus":{"common_damage_bonus":1}}
+    - {"name":"异常增伤","target":"self","window":"目标属性异常","party_any":["stun","anomaly"],"base":{"flat":0.4},"bonus":{"common_damage_bonus":1}}
+    - {"name":"电掣斩击","target":"self","window":"电掣","min_rank":2,"techniques":["冲刺攻击：飞弦·斩"],"base":{"flat":0.5},"bonus":{"common_damage_bonus":1}}
+    - {name: 贯注攻击, target: self, window: 贯注, min_potential: 2, base: {skill: potential, levels: [0, 0.04, 0.06, 0.08, 0.10, 0.12]}, bonus: {attack_bonus: 1}}
+    - {name: 贯注飞弦电抗穿透, target: self, window: 贯注, min_potential: 2, techniques: [冲刺攻击：飞弦·斩, 逐雷], base: {skill: potential, levels: [0, 0.05, 0.075, 0.10, 0.125, 0.15]}, bonus: {damage_resistance: -1}}
+    - {"name":"甲乙矢降电抗","target":"self","window":"甲乙矢命中","min_rank":6,"hit_elements":["electric"],"base":{"flat":0.15},"bonus":{"damage_resistance":-1}}
+  rotation:
+    name: 地网接落羽
+    set_triggers:
+      "如影相随": {"value":0,"reason":"此两招无冲刺或追加，取前十五秒未叠层的起手。"}
+      "雷暴重金属": {"value":0,"reason":"以尚未感电的目标为参考，地网接落羽不保证施加感电。"}
+    engine_stacks:
+      "残心青囊/异常或失衡": {"value":0,"reason":"对照为未失衡且十五秒内未施加异常的目标。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/997/detail
+    reason: 有足够能量释放一次地网，取地网与一枚落羽命中，不推定落羽实际总数。
+    actions:
+      - {technique: "强化特殊技：地网", stage: "合计", count: 1}
+      - {technique: "普通攻击：落羽", stage: "合计", count: 1}
+  # public training
+  aliases: ["悠真", "浅羽悠真"]
+  game_id: 1201
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/997/detail
+  max_potential: 6
+  set_candidates: {"four": ["如影相随", "雷暴重金属"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1201.json"}
+  specialty: attack
+  self_attribute: electric
+  faction: "对空洞特别行动部第六课"
+  growth:
+    base: {"hp": 595, "attack": 132, "defense": 48, "impact": 90, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 80, "anomaly_proficiency": 95, "energy_regen": 1.2}
+    per_level: {"hp": 80.8084, "attack": 8.027, "defense": 6.5524}
+    promotion: [{}, {"hp": 409, "attack": 47, "defense": 33}, {"hp": 817, "attack": 94, "defense": 66}, {"hp": 1226, "attack": 141, "defense": 99}, {"hp": 1635, "attack": 188, "defense": 133}, {"hp": 2043, "attack": 235, "defense": 166}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+- name: 浮波 柚叶
+  core_hits:
+    - {"name":"影画：强力炮弹","skill":"core_skill","move":"assist.followup","element":"physical","min_rank":6,"condition":"夹心硬糖射击蓄能，按实际命中的炮弹数添加。每额外蓄能 0.4 秒消耗一点甜度，最多蓄能 0.8 秒。","rows":[{"name":"单发","damage":[300,300,300,300,300,300,300]}]}
+  rotation:
+    name: 蛀牙与硬糖
+    set_triggers:
+      "月光骑士颂": {"value":1,"reason":"假设小心蛀牙在段首触发月光，后续攻击在二十五秒内。"}
+      "摇摆爵士": {"value":0,"reason":"本段不含连携或终结，假定十二秒冷却窗口外。"}
+    engine_stacks:
+      "狸法七变化/物理命中": {"value":1,"reason":"以强化特殊技已经造成物理伤害、四十秒内接续的状态为参考。"}
+      "狸法七变化/追加攻击": {"value":1,"reason":"假设硬糖射击已命中并维持四十秒的精通窗口。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1386/detail
+    reason: 强化特殊技能量充足，取小心蛀牙及一次硬糖射击；不含队友异常结算。
+    actions:
+      - {technique: "强化特殊技：小心蛀牙", stage: "合计", count: 1}
+      - {technique: "普通攻击：硬糖射击", stage: "合计", count: 1}
+  combat_windows:
+    - {"key":"强力炮弹命中","reason":"四十秒内强力炮弹命中提供的有效层数，每层单独计时。","min_rank":6,"max_stacks":3}
+    - {key: 狸之愿, default: true, reason: 强化特殊技或终结技命中后的四十秒，初始攻击影响攻击加成。}
+    - {key: 惊惶甜意, default: true, min_rank: 1, reason: 目标当前持有惊惶甜意。}
+  combat_effects:
+    - {"name":"六画紊乱倍率","target":"team","base":{"flat":1.05},"bonus":{"reaction_coefficient_add":1},"min_rank":6,"stack_window":"强力炮弹命中","reactions":["disorder"]}
+    - {"name":"四画支援积蓄","target":"self","base":{"flat":0.2},"bonus":{"buildup_bonus":1},"min_rank":4,"techniques":["支援突击：夹心硬糖射击","支援突击：来块曲奇"]}
+    - {"name":"四画支援突击","target":"self","base":{"flat":0.3},"bonus":{"common_damage_bonus":1},"min_rank":4,"techniques":["支援突击：夹心硬糖射击","支援突击：来块曲奇"]}
+    - {name: 狸之愿攻击, target: team, window: 狸之愿, input_stat: attack, per_unit: {flat: 0.40}, skill_cap: {skill: core_skill, levels: [600, 700, 800, 900, 1000, 1100, 1200]}, bonus: {attack: 1}}
+    - {name: 狸之愿增伤, target: team, window: 狸之愿, base: {flat: 0.15}, bonus: {common_damage_bonus: 1}}
+    - {name: 人多乐趣大积蓄, target: team, window: 狸之愿, party_any: [anomaly, same_faction], input_stat: anomaly_mastery, threshold: 100, step: 1, max_units: 100, per_unit: {flat: 0.002}, bonus: {buildup_bonus: 1}}
+    - {name: 人多乐趣大异常, target: team, window: 狸之愿, party_any: [anomaly, same_faction], max_rank: 0, input_stat: anomaly_mastery, threshold: 100, step: 1, max_units: 100, per_unit: {flat: 0.002}, bonus: {anomaly_damage_bonus: 1}}
+    - {name: 一画异常增幅, target: team, window: 狸之愿, party_any: [anomaly, same_faction], min_rank: 1, input_stat: anomaly_mastery, threshold: 100, step: 1, max_units: 100, per_unit: {flat: 0.0026}, bonus: {anomaly_damage_bonus: 1}}
+    - {name: 惊惶甜意, target: team, min_rank: 1, window: 惊惶甜意, base: {flat: 0.10}, bonus: {damage_resistance: -1}}
+    - {name: 二画狸之愿, target: team, min_rank: 2, window: 狸之愿, base: {flat: 0.15}, bonus: {common_damage_bonus: 1, buildup_bonus: 1}}
+  # public training
+  aliases: ["柚叶", "浮波柚叶"]
+  game_id: 1411
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1386/detail
+  set_candidates: {"four": ["月光骑士颂", "摇摆爵士", "静听嘉音"], "two": ["法厄同之歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1411.json"}
+  specialty: support
+  self_attribute: physical
+  faction: "怪啖屋"
+  growth:
+    base: {"hp": 710, "attack": 109, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 88, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 96.33, "attack": 6.4272, "defense": 6.6882}
+    promotion: [{}, {"hp": 487, "attack": 39, "defense": 34}, {"hp": 974, "attack": 78, "defense": 68}, {"hp": 1461, "attack": 117, "defense": 101}, {"hp": 1949, "attack": 156, "defense": 135}, {"hp": 2436, "attack": 195, "defense": 169}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 潘引壶
+  rank_notes:
+    2: "每消耗六点破劲回复四点能量，气绝可持续十二秒。"
+    4: "终结治疗量提高 25%，储粮另行提供即时治疗。"
+  rotation:
+    name: 借势打势接贴山靠
+    set_triggers:
+      "静听嘉音": {"value":0,"reason":"单取本人支援突击和贴山靠，假设没有先前快速支援的嘉音层数。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1300/detail
+    reason: 成功招架并发动支援突击，随后释放一次强化特殊技，通窍对队友的增益另计。
+    actions:
+      - {technique: "支援突击：借势打势", stage: "合计", count: 1}
+      - {technique: "强化特殊技：贴山震脉靠", stage: "合计", count: 1}
+  # public training
+  game_id: 1421
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1300/detail
+  set_candidates: {"four": ["雪兔梦游仙境", "静听嘉音"], "two": ["激素朋克", "摇摆爵士"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1421.json"}
+  specialty: defense
+  self_attribute: physical
+  faction: "云岿山"
+  growth:
+    base: {"hp": 680, "attack": 95, "defense": 57, "impact": 94, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 91, "anomaly_proficiency": 90, "energy_regen": 1.2}
+    per_level: {"hp": 92.2338, "attack": 5.4562, "defense": 7.7787}
+    promotion: [{}, {"hp": 466, "attack": 34, "defense": 39}, {"hp": 933, "attack": 68, "defense": 79}, {"hp": 1399, "attack": 102, "defense": 118}, {"hp": 1866, "attack": 136, "defense": 157}, {"hp": 2332, "attack": 170, "defense": 197}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 通窍, default: true, reason: 贴山震脉靠命中后，下一位通过快速支援或连携入场的角色受益二十五秒。}
+    - {key: 气绝, default: true, reason: 断脉破穴手命中后持续十秒，影画二延长至十二秒，重复触发延长持续时间。}
+  combat_effects:
+    - {name: 通窍, target: others, max_rank: 5, window: 通窍, input_stat: attack, per_unit: {skill: core_skill, levels: [0.09, 0.105, 0.12, 0.135, 0.15, 0.165, 0.18]}, cap: 540, bonus: {sheer_force: 1}}
+    - {name: 通窍, target: others, min_rank: 6, window: 通窍, input_stat: attack, per_unit: {skill: core_skill, levels: [0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24]}, cap: 720, bonus: {sheer_force: 1}}
+    - {name: 食铁纳金, target: team, party_any: [rupture, same_faction], window: 气绝, base: {flat: 0.20}, bonus: {damage_taken_bonus: 1}}
+    - {name: 影画一, target: team, min_rank: 1, party_any: [rupture, same_faction], window: 气绝, base: {flat: 0.10}, bonus: {damage_taken_bonus: 1}}
+- name: 照
+  rotation:
+    name: 支援突击与流霜
+    set_triggers:
+      "雪兔梦游仙境": {"value":1,"reason":"只假设先前队友成功一次招架支援，一层仍在二十五秒内。"}
+    engine_stacks:
+      "半糖雪兔/以太帷幕": {"value":1,"reason":"取照已开启或延长帷幕后的六十秒内。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1686/detail
+    reason: 成功极限支援，凛光返照接流霜冻土。仅统计照本人命中。
+    actions:
+      - {technique: "支援突击：凛光返照", stage: "合计", count: 1}
+      - {technique: "强化特殊技：流霜冻土", stage: "合计", count: 1}
+  combat_windows:
+    - {key: 涌泉, default: true, reason: 登场技开启的以太帷幕·涌泉持续四十秒。}
+    - {key: 开幕攻击, default: true, reason: 开启涌泉后的五十秒，独立于帷幕持续时间。}
+    - {key: 任意以太帷幕, default: true, reason: 照处于任意以太帷幕，额外能力按初始生命分档。}
+    - {key: 切回后台, default: true, min_rank: 1, reason: 切出后的五十秒。}
+    - {key: 照回复生命, default: true, min_rank: 2, reason: 照回复生命后的五十秒。}
+  combat_effects:
+    - {"name":"最佳同事生命转暴击","target":"self","input_stat":"hp","step":1000,"per_unit":{"skill":"core_skill","levels":[0.01,0.01125,0.0125,0.01375,0.015,0.01625,0.0175]},"bonus":{"critical_rate":1},"min_rank":6}
+    - {"name":"最佳同事生命转暴击","target":"self","input_stat":"hp","step":1000,"per_unit":{"skill":"core_skill","levels":[0.008,0.009,0.01,0.011,0.012,0.013,0.014]},"bonus":{"critical_rate":1},"max_rank":5}
+    - {name: 以太帷幕·涌泉, target: team, window: 涌泉, unique: 涌泉生命, base: {flat: 0.05}, bonus: {hp_bonus: 1}}
+    - {name: 最佳同事攻击, target: team, window: 开幕攻击, base: {skill: core_skill, levels: [100, 250, 400, 550, 700, 850, 1000]}, bonus: {attack: 1}}
+    - {name: 凝聚力, target: team, window: 任意以太帷幕, party_any: [attack, anomaly, support], input_stat: hp, threshold: 15000, step: 400, max_units: 30, per_unit: {flat: 0.01}, base: {flat: 0.10}, bonus: {common_damage_bonus: 1}}
+    - {name: 一画切出, target: team, min_rank: 1, window: 切回后台, base: {flat: 0.15}, bonus: {damage_resistance: -1}}
+    - {name: 二画回复自身, target: self, min_rank: 2, window: 照回复生命, base: {flat: 0.20}, bonus: {attack_bonus: 1}}
+    - {name: 二画回复队友, target: others, min_rank: 2, window: 照回复生命, base: {flat: 0.15}, bonus: {attack_bonus: 1}}
+    - {name: 四画连携与终结, target: self, min_rank: 4, moves: [chain, ultimate], base: {flat: 0.40}, bonus: {critical_damage: 1}}
+  # public training
+  game_id: 1341
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1686/detail
+  set_candidates: {"four": ["雪兔梦游仙境"], "two": ["云岿如我"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1341.json"}
+  specialty: defense
+  self_attribute: ice
+  faction: "坎卜斯黑枝"
+  growth:
+    base: {"hp": 733, "attack": 110, "defense": 56, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 93, "anomaly_proficiency": 96, "energy_regen": 1.2}
+    per_level: {"hp": 99.4816, "attack": 6.5027, "defense": 7.6592}
+    promotion: [{}, {"hp": 503, "attack": 39, "defense": 39}, {"hp": 1006, "attack": 79, "defense": 77}, {"hp": 1509, "attack": 118, "defense": 116}, {"hp": 2012, "attack": 157, "defense": 155}, {"hp": 2515, "attack": 197, "defense": 194}]
+    core: [{}, {"hp_bonus": 0.06}, {"hp_bonus": 0.06, "attack": 25}, {"hp_bonus": 0.12, "attack": 25}, {"hp_bonus": 0.12, "attack": 50}, {"hp_bonus": 0.18, "attack": 50}, {"hp_bonus": 0.18, "attack": 75}]
+  # end public training
+- name: 爱丽丝·泰姆菲尔德
+  core_hits:
+    - {"name":"影画：决胜追击","skill":"core_skill","move":"other","element":"physical","min_rank":6,"condition":"三段蓄力星芒圆舞曲或终结进入决胜状态，三十秒内每秒最多一次，共六次；该物理直伤使用本人的异常精通。","rows":[{"name":"单次","damage":[3300,3300,3300,3300,3300,3300,3300],"scale_stat":"anomaly_proficiency"}]}
+  reaction_events:
+    - {"name":"极性强击","basis":"相对于原属性异常伤害","trigger":"三段蓄力的星芒圆舞曲终结一击命中。二画也可由终结技触发。","rates":{"physical":[100]},"reaction":"elemental"}
+    - {"name":"剑心双虹・单跳","basis":"相对于原属性异常伤害","trigger":"队内任一人施加物理异常后，每 0.95 秒追加一次。","rates":{"physical":[2.5]}}
+  combat_windows:
+    - {"key":"已触发强击","reason":"自身触发强击后的三十秒。"}
+    - {"key":"目标处于物理异常","reason":"紊乱结算的上一种异常为物理。"}
+  combat_effects:
+    - {"name":"决胜追击必暴","target":"self","base":{"flat":1},"bonus":{"critical_rate":1},"min_rank":6,"techniques":["影画：决胜追击"]}
+    - {"name":"额外能力掌控转精通","target":"self","input_stat":"anomaly_mastery","threshold":140,"per_unit":{"flat":1.6},"combat_input":true,"party_any":["anomaly","support"],"bonus":{"anomaly_proficiency":1}}
+    - {"name":"强击积蓄","target":"self","window":"已触发强击","hit_elements":["physical"],"base":{"skill":"core_skill","levels":[0.125,0.146,0.167,0.188,0.208,0.229,0.25]},"bonus":{"buildup_bonus":1}}
+    - {"name":"一画强击减防","target":"team","min_rank":1,"window":"已触发强击","base":{"flat":0.2},"bonus":{"defense_reduction":1}}
+    - {"name":"二画强击","target":"team","min_rank":2,"reactions":["elemental"],"hit_elements":["physical"],"base":{"flat":0.15},"bonus":{"anomaly_damage_bonus":1}}
+    - {"name":"二画物理异常后的紊乱","target":"team","min_rank":2,"reactions":["disorder"],"window":"目标处于物理异常","base":{"flat":0.15},"bonus":{"disorder_damage_bonus":1}}
+    - {"name":"四画物理抗性穿透","target":"self","min_rank":4,"hit_elements":["physical"],"base":{"flat":0.1},"bonus":{"damage_resistance":-1}}
+  rotation:
+    name: 三蓄与北十字
+    set_triggers:
+      "獠牙重金属": {"by_action":[0,1],"reason":"以首次三蓄触发极性强击为分界，三蓄本体按触发前，北十字在十二秒内命中。"}
+    engine_stacks:
+      "十方锻星/强击": {"value":2,"reason":"选接战后直接获得两层且二十秒未过的三蓄输出段。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1385/detail
+    reason: 剑仪足够完成三段蓄力，能量足够使北十字命中。固定本人直接物理伤害，另算极性强击。
+    actions:
+      - {technique: "普通攻击：星芒圆舞曲", stage: "三段蓄力", count: 1}
+      - {technique: "强化特殊技：极光突刺·北十字", stage: "合计", count: 1}
+  # public training
+  aliases: ["爱丽丝"]
+  game_id: 1401
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1385/detail
+  set_candidates: {"four": ["獠牙重金属"], "two": ["自由蓝调", "法厄同之歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1401.json"}
+  specialty: anomaly
+  self_attribute: physical
+  faction: "怪啖屋"
+  growth:
+    base: {"hp": 617, "attack": 127, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 106, "anomaly_proficiency": 118, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 7.6728, "defense": 6.6203}
+    promotion: [{}, {"hp": 423, "attack": 45, "defense": 33}, {"hp": 847, "attack": 90, "defense": 67}, {"hp": 1270, "attack": 136, "defense": 100}, {"hp": 1694, "attack": 181, "defense": 134}, {"hp": 2117, "attack": 226, "defense": 167}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 爱芮
+  rank_notes:
+    4: "回能与喧响按十秒触发冷却计算，实际手法可据此调整。"
+  reaction_events:
+    - {"name":"绝对音准・三段","basis":"相对于原属性异常伤害","trigger":"第三段重击命中异常目标。每 10 点初始异常掌控计算，目标失衡时比例提高 50%。","rates":{"ether":[13.8,16,18.3,20.6,22.9,25.2,27.5],"electric":[7.2,8.3,9.5,10.7,11.9,13.1,14.3],"fire":[17.9,20.8,23.8,26.8,29.8,32.7,35.7],"physical":[1.25,1.46,1.67,1.88,2.08,2.29,2.5],"ice":[1.8,2.1,2.4,2.7,3,3.3,3.6],"wind":[0.7,0.8,0.9,1.1,1.2,1.3,1.4]},"reaction":"abloom","input":"initial_am_per_10","stun_scale":1.5}
+  combat_windows:
+    - {"key":"妄想时刻","reason":"本次伤害处于妄想时刻。"}
+  combat_effects:
+    - {"name":"六画妄想以太增伤","target":"self","base":{"flat":0.4},"bonus":{"ether_damage_bonus":1},"min_rank":6,"hit_elements":["ether"],"window":"妄想时刻","moves":["ultimate"]}
+    - {"name":"六画妄想以太增伤","target":"self","base":{"flat":0.4},"bonus":{"ether_damage_bonus":1},"min_rank":6,"hit_elements":["ether"],"window":"妄想时刻","techniques":["普通攻击：绝对音准"],"stages":["强化蓄力攻击","强化蓄力攻击（协同）"]}
+    - {"name":"核心精通","target":"self","base":{"skill":"core_skill","levels":[45,52,60,67,75,82,90]},"bonus":{"anomaly_proficiency":1}}
+    - {"name":"一画异放暴击率","target":"self","min_rank":1,"reactions":["abloom"],"input_stat":"anomaly_mastery","threshold":100,"per_unit":{"flat":0.005},"cap":1,"base":{"flat":0.25},"bonus":{"anomaly_crit_rate":1}}
+    - {"name":"一画异放暴伤","target":"self","min_rank":1,"reactions":["abloom"],"base":{"flat":0.25},"bonus":{"anomaly_crit_damage":1}}
+    - {"name":"一画积蓄抗性穿透","target":"self","min_rank":1,"moves":["basic","special"],"hit_elements":["ether"],"base":{"flat":0.1},"bonus":{"buildup_resistance_reduction":1}}
+    - {"name":"二画无视防御","target":"self","min_rank":2,"base":{"flat":0.16},"bonus":{"defense_reduction":1}}
+    - {"name":"二画妄想时刻","target":"self","min_rank":2,"window":"妄想时刻","base":{"flat":0.08},"bonus":{"defense_reduction":1}}
+  rotation:
+    name: 绝对音准与强化特殊技
+    set_triggers:
+      "流光咏叹": {"value":1,"reason":"选此前普攻已命中且三蓄、强化特殊技在八秒内。"}
+      "法厄同之歌": {"by_action":[0,1],"reason":"此段无前置强化，坠入妄想发动后开始八秒计时。"}
+    engine_stacks:
+      "壳中之灵/异常目标": {"value":1,"reason":"以换入十五秒内攻击同一个已异常的目标为前提。"}
+      "壳中之灵/前场异常": {"value":1,"reason":"该参考段取本人在前场输出，若单独评估期间的本人异常则采用前场档。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1793/detail
+    reason: 应援能量足以完成非协同三段蓄力，追加一次坠入妄想。仅计本人直接以太伤害。
+    actions:
+      - {technique: "普通攻击：绝对音准", stage: "三段蓄力攻击", count: 1}
+      - {technique: "强化特殊技：坠入妄想", stage: "合计", count: 1}
+  # public training
+  game_id: 1501
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1793/detail
+  set_candidates: {"four": ["流光咏叹", "法厄同之歌"], "two": ["法厄同之歌", "流光咏叹"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1501.json"}
+  specialty: anomaly
+  self_attribute: ether
+  faction: "妄想天使"
+  growth:
+    base: {"hp": 623, "attack": 124, "defense": 50, "impact": 87, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 115, "anomaly_proficiency": 116, "energy_regen": 1.2}
+    per_level: {"hp": 84.5544, "attack": 7.4992, "defense": 6.7561}
+    promotion: [{}, {"hp": 428, "attack": 44, "defense": 34}, {"hp": 855, "attack": 89, "defense": 68}, {"hp": 1283, "attack": 133, "defense": 103}, {"hp": 1710, "attack": 177, "defense": 137}, {"hp": 2138, "attack": 222, "defense": 171}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 琉音
+  core_hits:
+    - {"name":"影画：余音","skill":"core_skill","move":"special.ex","element":"physical","condition":"携带余音的队友命中时由琉音结算，一秒最多一次，单次余音最多十二次。","min_rank":6,"rows":[{"name":"单次","damage":[480,480,480,480,480,480,480]}]}
+  rotation:
+    name: 猜拳布与连携
+    set_triggers:
+      "山大王": {"value":1,"reason":"段首发动强化特殊技布，随后的连携在十五秒内刷新。"}
+    engine_stacks:
+      "昨夜来电/后场": {"value":0,"reason":"取布及连携期间琉音均在场。"}
+      "昨夜来电/物理强化特殊技": {"value":1,"reason":"取第一发物理强化命中后的单层窗口，十秒内接连携。"}
+      "昨夜来电/满层暴伤": {"value":0,"reason":"冷启动只有一层，且前四十秒无满层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1624/detail
+    reason: 有能量释放一次布并触发一次连携，取本人两招的直接物理伤害。
+    actions:
+      - {technique: "强化特殊技：布！", stage: "合计", count: 1}
+      - {technique: "连携技：迎宾踏垫", stage: "合计", count: 1}
+  combat_windows:
+    - {key: 恶意投诉, default: true, reason: 布！命中并施加恶意投诉，持续到下次失衡恢复。}
+    - {key: 好评如潮, default: true, reason: 强化特殊技或终结技触发后十五秒，可按技能说明延长。}
+  combat_effects:
+    - {name: 五星客服热线冲击, target: self, input_stat: critical_rate, threshold: 0.50, step: 0.01, per_unit: {skill: core_skill, levels: [1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2]}, cap: 100, bonus: {impact: 1}}
+    - {name: 恶意投诉, target: team, window: 恶意投诉, base: {skill: core_skill, levels: [0.15, 0.175, 0.20, 0.225, 0.25, 0.275, 0.30]}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 好评如潮, target: team, window: 好评如潮, party_any: [attack, rupture], base: {flat: 0.40}, bonus: {common_damage_bonus: 1}}
+    - {name: 场外连线, target: self, party_any: [attack, rupture], moves: [special.ex], base: {flat: 0.50}, bonus: {critical_damage: 1}}
+    - {name: 一画好评, target: team, min_rank: 1, window: 好评如潮, party_any: [attack, rupture], base: {flat: 0.15}, bonus: {damage_resistance: -1}}
+    - {name: 二画恶意投诉失衡, target: team, min_rank: 2, window: 恶意投诉, base: {flat: 0.20}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 二画恶意投诉易伤, target: team, min_rank: 2, window: 恶意投诉, base: {flat: 0.15}, bonus: {damage_taken_bonus: 1}}
+    - {name: 四画好评, target: self, min_rank: 4, window: 好评如潮, party_any: [attack, rupture], base: {flat: 500}, bonus: {attack: 1}}
+  # public training
+  game_id: 1481
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1624/detail
+  set_candidates: {"four": ["山大王"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1481.json"}
+  specialty: stun
+  self_attribute: physical
+  faction: "坎卜斯黑枝"
+  growth:
+    base: {"hp": 663, "attack": 109, "defense": 49, "impact": 110, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 90.0269, "attack": 6.4272, "defense": 6.6882}
+    promotion: [{}, {"hp": 455, "attack": 39, "defense": 34}, {"hp": 911, "attack": 78, "defense": 68}, {"hp": 1366, "attack": 117, "defense": 101}, {"hp": 1821, "attack": 156, "defense": 135}, {"hp": 2276, "attack": 195, "defense": 169}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+- name: 知更鸟
+  aftershocks:
+    - {"techniques":["特殊技：弦歌相和","强化特殊技：震律齐鸣","支援突击：完美节拍"]}
+  rotation:
+    name: 完美节拍与终结技
+    set_triggers:
+      "雪兔梦游仙境": {"value":1,"reason":"假设队友先完成一次招架支援、该层未衰减，接完美节拍和终结。"}
+    engine_stacks:
+      "星韵流彩/施加护盾": {"value":1,"reason":"选已有施盾且两招在其后二十秒内的状态。"}
+      "星韵流彩/追加攻击": {"by_action":[0,1],"reason":"本段开始时音擎无层。完美节拍命中触发第一层，然后在二十秒内打出终结。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2293/detail
+    reason: 队友成功化解控制技，知更鸟发动一次完美节拍。喧响值满足时再释放星辰协奏曲，仅计两次命中。
+    actions:
+      - {technique: "支援突击：完美节拍", stage: "合计", count: 1}
+      - {technique: "终结技：星辰协奏曲", stage: "合计", count: 1}
+  # public training
+  game_id: 1661
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2293/detail
+  specialty: defense
+  self_attribute: ether
+  faction: "未明界域"
+  growth:
+    base: {"hp": 704, "attack": 108, "defense": 57, "impact": 90, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 96, "anomaly_proficiency": 95, "energy_regen": 1.2}
+    per_level: {"hp": 95.5238, "attack": 6.3517, "defense": 7.6993}
+    promotion: [{}, {"hp": 483, "attack": 39, "defense": 39}, {"hp": 966, "attack": 77, "defense": 78}, {"hp": 1449, "attack": 116, "defense": 117}, {"hp": 1932, "attack": 154, "defense": 156}, {"hp": 2415, "attack": 193, "defense": 195}]
+    core: [{}, {"hp_bonus": 0.06}, {"hp_bonus": 0.06, "attack": 25}, {"hp_bonus": 0.12, "attack": 25}, {"hp_bonus": 0.12, "attack": 50}, {"hp_bonus": 0.18, "attack": 50}, {"hp_bonus": 0.18, "attack": 75}]
+  # end public training
+  # 特殊技逐级数值来自 3.4 绳网情报站。激昂 E 由同期战绩核对，F 见 https://www.miyoushe.com/wd/article/79904385
+  set_candidates: {four: [雪兔梦游仙境], two: [云岿如我, 摇摆爵士], basis: 提供防护增伤，对照生命与回能, source: 'https://baike.mihoyo.com/zzz/wiki/content/1907/detail'}
+  combat_windows:
+    - {key: 激昂咏叹, default: true, reason: 受益角色获得和鸣护盾后的 20 秒，重复获得会刷新。}
+    - {key: 守护咏叹, default: true, reason: 幕后协奏期间或退出后的延续窗口。特殊技等级决定每档防御。}
+    - {key: 重音节拍, default: true, reason: 进入幕后协奏时已消耗一枚重音节拍，提高本次守护咏叹的防御和上限。}
+    - {key: 影画一减防, min_rank: 1, default: true, reason: 消耗重音节拍后 80 秒内，全队伤害无视防御。}
+    - {key: 影画二穿抗, min_rank: 2, default: true, reason: 追加攻击后的 20 秒，按 3.4 情报站影画二说明计算。}
+  combat_effects:
+    - {"name":"四画自身增伤","target":"self","min_rank":4,"base":{"flat":0.1},"bonus":{"common_damage_bonus":1}}
+    - {"name":"六画震律暴击","target":"self","min_rank":6,"techniques":["强化特殊技：震律齐鸣"],"base":{"flat":1},"bonus":{"critical_rate":1}}
+    - {"name":"六画守护咏叹锐化","target":"team","window":"守护咏叹","min_rank":6,"recipient_specialty":"armorer","base":{"flat":0.15},"bonus":{"fire_sharp_bonus":1,"electric_sharp_bonus":1}}
+    - name: 激昂咏叹
+      target: team
+      window: 激昂咏叹
+      # 正式服 3.4.0，切换初始及 A–F 核心逐档核对；E 档另有米游社战绩交叉验证。
+      # https://zzz.gachabase.net/agents/1661/robin/release/3.4.0/20966653?lang=en
+      base: {skill: core_skill, levels: [0.10, 0.117, 0.133, 0.15, 0.167, 0.183, 0.20]}
+      bonus: {common_damage_bonus: 1}
+    - name: 守护咏叹
+      target: team
+      window: 守护咏叹
+      input_stat: hp
+      threshold: 16000
+      step: 1000
+      max_units: 10
+      per_unit: {skill: special_attack, levels: [47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92]}
+      amplifier_window: 重音节拍
+      multiplier: 1.25
+      bonus: {defense: 1}
+    - {name: 重音共振, target: team, recipient_specialty: stun, input_stat: level, base: {flat: 80}, per_unit: {flat: 12}, cap: 800, bonus: {attack: 1}}
+    - {name: 影画一, target: team, min_rank: 1, window: 影画一减防, base: {flat: 0.2}, bonus: {defense_reduction: 1}}
+    - {name: 影画二, target: team, min_rank: 2, window: 影画二穿抗, base: {flat: 0.15}, bonus: {damage_resistance: -1}}
+  support_engine_triggers:
+    星韵流彩/施加护盾: {value: 1, reason: 默认支援场景假设和鸣护盾已施加且本段输出在 20 秒增益内。换盾空窗需调低。}
+    星韵流彩/追加攻击: {value: 2, reason: 默认支援场景按知更鸟已完成两次追加攻击并在 20 秒内输出估算；开场未叠满时按实填 0 或 1。}
+- name: 简·杜
+  combat_windows:
+    - {"key":"啮咬","reason":"简的攻击命中后十秒，本次目标的强击可以暴击。"}
+    - {"key":"狂热","reason":"本次攻击位于狂热心流尚未耗尽的窗口。"}
+    - {"key":"目标属性异常","reason":"本次命中已处于属性异常状态的敌人。"}
+    - {"key":"强击或紊乱后","reason":"队伍触发强击或紊乱后的十五秒。","min_rank":4}
+  combat_effects:
+    - {"name":"啮咬强击暴击率","target":"team","window":"啮咬","reactions":["elemental"],"hit_elements":["physical"],"input_stat":"anomaly_proficiency","combat_input":true,"per_unit":{"skill":"core_skill","levels":[0.001,0.0011,0.0012,0.0013,0.0014,0.0015,0.0016]},"cap":1,"base":{"skill":"core_skill","levels":[0.2,0.25,0.28,0.31,0.34,0.37,0.4]},"bonus":{"anomaly_crit_rate":1}}
+    - {"name":"啮咬强击暴伤","target":"team","window":"啮咬","reactions":["elemental"],"hit_elements":["physical"],"base":{"flat":0.5},"bonus":{"anomaly_crit_damage":1}}
+    - {"name":"狂热精通转攻击","target":"self","window":"狂热","input_stat":"anomaly_proficiency","threshold":120,"per_unit":{"flat":2},"cap":600,"combat_input":true,"bonus":{"attack":1}}
+    - {"name":"狂热物理积蓄","target":"self","window":"狂热","hit_elements":["physical"],"base":{"flat":0.25},"bonus":{"buildup_bonus":1}}
+    - {"name":"额外能力积蓄","target":"self","party_any":["anomaly","same_faction"],"hit_elements":["physical"],"base":{"flat":0.2},"bonus":{"buildup_bonus":1}}
+    - {"name":"对异常目标额外积蓄","target":"self","party_any":["anomaly","same_faction"],"hit_elements":["physical"],"window":"目标属性异常","base":{"flat":0.15},"bonus":{"buildup_bonus":1}}
+    - {"name":"一画狂热增伤","target":"self","window":"狂热","min_rank":1,"input_stat":"anomaly_proficiency","threshold":0,"per_unit":{"flat":0.001},"combat_input":true,"cap":0.3,"bonus":{"common_damage_bonus":1}}
+    - {"name":"一画狂热积蓄","target":"self","window":"狂热","hit_elements":["physical"],"min_rank":1,"base":{"flat":0.15},"bonus":{"buildup_bonus":1}}
+    - {"name":"二画自身无视防御","target":"self","window":"啮咬","min_rank":2,"base":{"flat":0.15},"bonus":{"defense_reduction":1}}
+    - {"name":"二画队友强击无视防御","target":"others","window":"啮咬","reactions":["elemental"],"hit_elements":["physical"],"min_rank":2,"base":{"flat":0.15},"bonus":{"defense_reduction":1}}
+    - {"name":"二画啮咬暴伤","target":"team","window":"啮咬","reactions":["elemental"],"hit_elements":["physical"],"min_rank":2,"base":{"flat":0.5},"bonus":{"anomaly_crit_damage":1}}
+    - {"name":"四画全队异常","target":"team","min_rank":4,"window":"强击或紊乱后","base":{"flat":0.18},"bonus":{"anomaly_damage_bonus":1}}
+    - {"name":"六画狂热暴击","target":"self","window":"狂热","min_rank":6,"base":{"flat":1},"bonus":{"critical_rate":0.2,"critical_damage":0.4}}
+    - {"name":"潜能强击暴伤","target":"self","min_potential":2,"reactions":["elemental"],"hit_elements":["physical"],"base":{"skill":"potential","levels":[0,0.1,0.15,0.2,0.25,0.3]},"bonus":{"anomaly_crit_damage":1}}
+  rotation:
+    name: 萨霍夫收尾接横扫
+    set_triggers:
+      "獠牙重金属": {"value":0,"reason":"参考段只计算本体，选攻向此前十二秒未受强击的目标。"}
+    engine_stacks:
+      "淬锋钳刺/猎意": {"value":3,"reason":"按接战直接叠满，取其后十秒内的两招；长轴须按实际闪避续层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/759/detail
+    reason: 有一次萨霍夫跳次数，能量足够。只比较终结一击及强化特殊技本体，强击单独评估。
+    actions:
+      - {technique: "普通攻击：萨霍夫跳", stage: "终结一击", count: 1}
+      - {technique: "强化特殊技：掠空-横扫", stage: "合计", count: 1}
+  # public training
+  aliases: ["简"]
+  game_id: 1261
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/759/detail
+  max_potential: 6
+  set_candidates: {"four": ["獠牙重金属"], "two": ["自由蓝调"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1261.json"}
+  specialty: anomaly
+  self_attribute: physical
+  faction: "治安局"
+  growth:
+    base: {"hp": 626, "attack": 127, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 112, "anomaly_proficiency": 114, "energy_regen": 1.2}
+    per_level: {"hp": 84.9779, "attack": 7.6728, "defense": 6.6203}
+    promotion: [{}, {"hp": 430, "attack": 45, "defense": 33}, {"hp": 859, "attack": 90, "defense": 67}, {"hp": 1289, "attack": 136, "defense": 100}, {"hp": 1719, "attack": 181, "defense": 134}, {"hp": 2149, "attack": 226, "defense": 167}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 维琳娜·艾嘉德
+  rank_notes:
+    6: "乱流消耗两点风蚀后的返还每六秒一次。风化的额外伤害按前次风化实际剩余时间设置。"
+  reaction_events:
+    - {"name":"微域气旋爆炸","basis":"相对于原属性异常伤害","trigger":"微域气旋消散，爆炸命中风异常目标。","rates":{"wind":[85,95,105,115,125,135,145]},"reaction":"abloom"}
+    - {"name":"广域气旋爆炸","basis":"相对于原属性异常伤害","trigger":"广域气旋消散，爆炸命中风异常目标。","rates":{"wind":[135,155,175,195,215,235,255]},"reaction":"abloom"}
+    - {"name":"聆听呼啸・额外能力","basis":"相对于原属性异常伤害","trigger":"队内有其他异常或同属性代理人，终结技重击命中风异常目标。","rates":{"wind":[680]},"reaction":"abloom","party_any":["anomaly","same_element"]}
+  combat_windows:
+    - {"key":"消耗两点风蚀","reason":"当本次乱流实际消耗两点风蚀时启用，替换通常的微域气旋。"}
+    - {"key":"目标已有风属性异常","reason":"本次攻击命中的敌人已经处于风属性异常。","min_rank":6}
+    - {"key":"前次风化剩余秒数","reason":"再次施加风化时，上次风化尚余的整秒数，最多按十六秒计算。","min_rank":6,"max_stacks":16}
+    - {"key":"强化特殊技后","reason":"发动强化特殊技后的四十秒。","min_rank":4}
+  combat_effects:
+    - {"name":"茶会广域积蓄","target":"self","base":{"flat":0.15},"bonus":{"buildup_bonus":1},"min_rank":0,"party_any":["anomaly","same_element"],"techniques":["广域气旋"]}
+    - {"name":"一画广域失衡","target":"self","base":{"flat":0.2},"bonus":{"daze_bonus":1},"min_rank":1,"party_any":["anomaly","same_element"],"techniques":["广域气旋"]}
+    - {"name":"茶会广域失衡","target":"self","base":{"flat":0.3},"bonus":{"daze_bonus":1},"min_rank":0,"party_any":["anomaly","same_element"],"techniques":["广域气旋"]}
+    - {"name":"风蚀强化乱流","target":"self","reactions":["turbulence"],"window":"消耗两点风蚀","base":{"skill":"core_skill","levels":[0.9,1,1.1,1.2,1.3,1.4,1.5]},"bonus":{"reaction_coefficient_add":1}}
+    - {"name":"六画风异常积蓄","target":"self","base":{"flat":0.2},"bonus":{"buildup_bonus":1},"min_rank":6,"window":"目标已有风属性异常","hit_elements":["wind"]}
+    - {"name":"六画风化重施","target":"self","base":{"flat":0.025},"bonus":{"wind_reaction_bonus":1},"min_rank":6,"stack_window":"前次风化剩余秒数","reactions":["weathering"]}
+    - {"name":"一画风化穿抗","target":"team","base":{"flat":-0.2},"bonus":{"damage_resistance":1},"min_rank":1,"reactions":["weathering"],"hit_elements":["wind"]}
+    - {"name":"一画乱流穿抗","target":"self","base":{"flat":-0.2},"bonus":{"damage_resistance":1},"min_rank":1,"reactions":["turbulence"]}
+    - {"name":"风华盈袖伤害","target":"self","input_stat":"energy_regen","threshold":1.2,"per_unit":{"flat":0.0021},"step":0.01,"cap":0.35,"bonus":{"common_damage_bonus":1}}
+    - {"name":"风华盈袖掌控","target":"self","input_stat":"energy_regen","threshold":1.2,"per_unit":{"flat":0.5},"step":0.01,"cap":84,"bonus":{"anomaly_mastery":1}}
+    - {"name":"风反应额外能力","target":"self","party_any":["anomaly","same_element"],"base":{"flat":0.1},"bonus":{"wind_reaction_bonus":1}}
+    - {"name":"二画风反应","target":"self","party_any":["anomaly","same_element"],"min_rank":2,"base":{"flat":0.15},"bonus":{"wind_reaction_bonus":1}}
+    - {"name":"四画强化后攻击","target":"self","min_rank":4,"window":"强化特殊技后","base":{"flat":0.15},"bonus":{"attack_bonus":1}}
+  rotation:
+    name: 风切变接终结技
+    set_triggers:
+      "呼啸沙龙": {"value":1,"reason":"一次强化特殊技启动首层，四十秒内的终结不另叠层。"}
+    engine_stacks:
+      "琳琅鎏心/风化": {"value":1,"reason":"选单发扬清命中后的一层四十秒窗口。此处的直伤段不额外混入风化、乱流。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1960/detail
+    reason: 能量与喧响值充足，取扬清与聆听呼啸各一次。本段为直接风伤，风化与乱流另算。
+    actions:
+      - {technique: "强化特殊技：风切变·扬清", stage: "合计", count: 1}
+      - {technique: "终结技：聆听呼啸", stage: "合计", count: 1}
+  # public training
+  aliases: ["维琳娜"]
+  game_id: 1561
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1960/detail
+  set_candidates: {"four": ["呼啸沙龙"], "two": ["摇摆爵士", "月光骑士颂"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1561.json"}
+  specialty: anomaly
+  self_attribute: wind
+  faction: "罗斯凯利法"
+  growth:
+    base: {"hp": 626, "attack": 126, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 112, "anomaly_proficiency": 111, "energy_regen": 1.2}
+    per_level: {"hp": 84.9779, "attack": 7.586, "defense": 6.6882}
+    promotion: [{}, {"hp": 430, "attack": 45, "defense": 34}, {"hp": 859, "attack": 90, "defense": 68}, {"hp": 1289, "attack": 134, "defense": 101}, {"hp": 1719, "attack": 179, "defense": 135}, {"hp": 2149, "attack": 224, "defense": 169}]
+    core: [{}, {"anomaly_proficiency": 18}, {"anomaly_proficiency": 18, "attack": 25}, {"anomaly_proficiency": 36, "attack": 25}, {"anomaly_proficiency": 36, "attack": 50}, {"anomaly_proficiency": 54, "attack": 50}, {"anomaly_proficiency": 54, "attack": 75}]
+  # end public training
+- name: 耀嘉音
+  rank_notes:
+    4: "强攻支援附伤由耀嘉音攻击决定。队内三秒内只有一次特性支援增益。"
+    6: "精准支援的追加随想曲使用三段最大倍率，每十秒至多一次。"
+  core_hits:
+    - {"name":"影画：强攻支援附伤","skill":"core_skill","move":"other","element":"ether","min_rank":4,"condition":"咏叹华彩期间强攻队友快速支援入场，下一次快速支援重击命中，按耀嘉音攻击力计算；效果全队三秒内至多触发一次。","rows":[{"name":"单次","damage":[300,300,300,300,300,300,300]}]}
+  rotation:
+    name: 副歌与微醺协奏
+    set_triggers:
+      "静听嘉音": {"value":1,"reason":"假设此前已有一次快速支援入场获得嘉音，在十五秒内衔接输出。"}
+    engine_stacks:
+      "玲珑妆匣/支援入场": {"value":1,"reason":"以此前已有支援入场且旋律窗口生效为条件。"}
+      "玲珑妆匣/能量消耗": {"value":1,"reason":"以此前单次消耗至少二十五能量且二十秒内只触发过一次为条件。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1109/detail
+    reason: 分别取副歌和一次可发动的连携技，只计算耀嘉音本人，不计队友或音簇。
+    actions:
+      - {technique: "普通攻击：副歌", stage: "合计", count: 1}
+      - {technique: "连携技：《微醺协奏》", stage: "合计", count: 1}
+  # public training
+  game_id: 1311
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1109/detail
+  set_candidates: {"four": ["静听嘉音"], "two": ["月光骑士颂", "摇摆爵士", "激素朋克"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1311.json"}
+  specialty: support
+  self_attribute: ether
+  faction: "天琴座"
+  growth:
+    base: {"hp": 692, "attack": 103, "defense": 48, "impact": 83, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 93, "anomaly_proficiency": 92, "energy_regen": 1.2}
+    per_level: {"hp": 93.9358, "attack": 5.9961, "defense": 6.5524}
+    promotion: [{}, {"hp": 475, "attack": 37, "defense": 33}, {"hp": 950, "attack": 74, "defense": 66}, {"hp": 1425, "attack": 110, "defense": 99}, {"hp": 1900, "attack": 147, "defense": 133}, {"hp": 2375, "attack": 184, "defense": 166}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {"key":"精准支援追加","reason":"精准支援触发且十秒冷却已结束，追加一次蓄力完成的第三段。","min_rank":6}
+    - {"key":"特性快速支援","reason":"咏叹华彩时队友通过快速支援入场，取获益的下一次快速支援。","min_rank":4}
+    - {key: 咏叹华彩, default: true, reason: 耀嘉音处于咏叹华彩，增伤和暴击伤害作用于全队。}
+    - {key: 如歌的行板, default: true, reason: 角色响应支援或消耗能量释放震音后，耀嘉音和接战角色受益二十秒，反复触发可延至三十秒。}
+    - {key: 一画攻击命中, min_rank: 1, default: true, max_stacks: 3, default_stacks: 1, reason: 耀嘉音攻击命中叠一层，持续三十秒。}
+  combat_effects:
+    - {"name":"六画精准支援","target":"self","base":{"flat":0.8},"bonus":{"critical_rate":1},"min_rank":6,"window":"精准支援追加","techniques":["普通攻击：《随想曲》"],"stages":["三段最大"]}
+    - {"name":"六画震音与音簇","target":"self","base":{"flat":0.8},"bonus":{"critical_rate":1},"min_rank":6,"window":"咏叹华彩","techniques":["和弦","普通攻击：间奏","普通攻击：副歌","普通攻击：终曲","特殊技：《风铃与旧约》"]}
+    - {"name":"六画震音与音簇","target":"self","base":{"flat":1},"bonus":{"final_damage_bonus":1},"min_rank":6,"window":"咏叹华彩","techniques":["和弦","普通攻击：间奏","普通攻击：副歌","普通攻击：终曲","特殊技：《风铃与旧约》"]}
+    - {"name":"四画快速支援","target":"others","base":{"flat":0.5},"bonus":{"buildup_bonus":1},"min_rank":4,"window":"特性快速支援","also_window":"咏叹华彩","recipient_specialty":"anomaly","moves":["assist"]}
+    - {"name":"四画快速支援","target":"others","base":{"flat":0.5},"bonus":{"daze_bonus":1},"min_rank":4,"window":"特性快速支援","also_window":"咏叹华彩","recipient_specialty":"stun","moves":["assist"]}
+    - {name: 咏叹华彩, target: team, window: 咏叹华彩, base: {flat: 1}, bonus: {common_damage_bonus: 0.2, critical_damage: 0.25}}
+    - {name: 如歌的行板, target: team, max_rank: 1, window: 如歌的行板, input_stat: attack, per_unit: {skill: core_skill, levels: [0.22, 0.24, 0.26, 0.28, 0.30, 0.32, 0.35]}, cap: 1200, bonus: {attack: 1}}
+    - {name: 如歌的行板, target: team, min_rank: 2, window: 如歌的行板, input_stat: attack, per_unit: {skill: core_skill, levels: [0.41, 0.43, 0.45, 0.47, 0.49, 0.51, 0.54]}, cap: 1600, bonus: {attack: 1}}
+    - {name: 影画一减抗, target: team, min_rank: 1, stack_window: 一画攻击命中, base: {flat: 0.06}, bonus: {damage_resistance: -1}}
+- name: 般岳
+  combat_windows:
+    - {"key":"明王","reason":"怒相中通过派生或快速指令耗山威发动强化特殊技后叠层。八秒，六画三十秒。","default":true,"max_stacks":3}
+    - {"key":"战栗","reason":"论道或地动命中后三十秒。","min_rank":1}
+  combat_effects:
+    - {"name":"明王","target":"self","party_any":["support","stun"],"stack_window":"明王","base":{"flat":0.05},"bonus":{"fire_damage_bonus":1}}
+    - {"name":"六画明王","target":"self","min_rank":6,"party_any":["support","stun"],"stack_window":"明王","base":{"flat":0.08},"bonus":{"fire_damage_bonus":1}}
+    - {"name":"一画战栗降抗","target":"team","min_rank":1,"hit_elements":["fire"],"window":"战栗","base":{"flat":0.1},"bonus":{"damage_resistance":-1}}
+    - {"name":"一画战栗贯穿","target":"self","min_rank":1,"window":"战栗","techniques":["强化特殊技：狮子吼","强化特殊技：狮子吼·怒","强化特殊技：山摇","强化特殊技：山摇·怒","普通攻击：倾山","普通攻击：摧岳"],"base":{"flat":0.1},"bonus":{"common_sheer_damage_bonus":1}}
+    - {"name":"四画怒招增伤","target":"self","min_rank":4,"techniques":["强化特殊技：狮子吼·怒","强化特殊技：山摇·怒","普通攻击：倾山","普通攻击：摧岳"],"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
+  # public training
+  game_id: 1471
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1626/detail
+  set_candidates: {"four": ["云岿如我"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1471.json"}
+  specialty: rupture
+  self_attribute: fire
+  faction: "坎卜斯黑枝"
+  growth:
+    base: {"hp": 683, "attack": 124, "defense": 36, "impact": 95, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 90, "anomaly_proficiency": 89, "adrenaline_regen": 2}
+    per_level: {"hp": 92.7143, "attack": 7.4561, "defense": 4.8644}
+    promotion: [{}, {"hp": 469, "attack": 44, "defense": 25}, {"hp": 938, "attack": 88, "defense": 49}, {"hp": 1407, "attack": 132, "defense": 74}, {"hp": 1875, "attack": 177, "defense": 98}, {"hp": 2344, "attack": 221, "defense": 123}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+  rotation:
+    name: 支援突击接地动与山摇·怒
+    set_triggers:
+      "云岿如我": {"by_action":[0,1,2],"reason":"取空层起手。昂霄不触发，地动与山摇·怒各发动一次并在十五秒内连续叠层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1626/detail
+    reason: 常态下在可发动昂霄的支援窗口入场，闪能够支付两次强化特殊技。地动打过完美打断节点后键入山摇·怒，三招均完整命中。只计算这一段火属性贯穿伤害，长线循环需要另选动作。
+    actions:
+      - {technique: 支援突击：昂霄, stage: 合计, count: 1}
+      - {technique: 强化特殊技：地动, stage: 合计, count: 1}
+      - {technique: 强化特殊技：山摇·怒, stage: 合计, count: 1}
+  sheer_from: {attack: 0.30, hp: 0.10}
+  core_window:
+      condition: 发动强化特殊技或支援突击后的30秒
+      rank_bonuses: {2: {critical_damage: 0.15, fire_damage_bonus: 0.15}}
+      default_active: false
+      levels:
+        - {sheer_force: 150, fire_damage_bonus: 0.18, critical_damage: 0.18}
+        - {sheer_force: 175, fire_damage_bonus: 0.21, critical_damage: 0.21}
+        - {sheer_force: 200, fire_damage_bonus: 0.24, critical_damage: 0.24}
+        - {sheer_force: 225, fire_damage_bonus: 0.27, critical_damage: 0.27}
+        - {sheer_force: 250, fire_damage_bonus: 0.30, critical_damage: 0.30}
+        - {sheer_force: 275, fire_damage_bonus: 0.33, critical_damage: 0.33}
+        - {sheer_force: 300, fire_damage_bonus: 0.36, critical_damage: 0.36}
+- name: 艾莲·乔
+  rank_notes:
+    4: "冻结或失衡影响急冻充能和快蓄，回能有十秒间隔。"
+  rotation:
+    name: 急冻修剪接横扫
+    set_triggers:
+      "拂晓生花": {"value":0,"reason":"三段普攻在本段首次强化特殊技之前，假定前二十五秒无强化或终结。"}
+    engine_stacks:
+      "深海访客/普攻命中": {"value":1,"reason":"选此前普通攻击已命中且八秒内完成三段修剪和横扫。"}
+      "深海访客/冰冲刺攻击": {"value":0,"reason":"本段不含冰冲刺，假设前十五秒也没有冰冲刺。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/317/detail
+    reason: 急冻充能充足以打完三段修剪，随后接横扫，四个分段分别计算。
+    actions:
+      - {technique: "普通攻击：急冻修剪法", stage: "一段", count: 1}
+      - {technique: "普通攻击：急冻修剪法", stage: "二段", count: 1}
+      - {technique: "普通攻击：急冻修剪法", stage: "三段", count: 1}
+      - {technique: "强化特殊技：横扫", stage: "合计", count: 1}
+  # public training
+  aliases: ["艾莲"]
+  game_id: 1191
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/317/detail
+  max_potential: 6
+  set_candidates: {"four": ["拂晓生花", "极地重金属"], "two": ["啄木鸟电音", "折枝剑歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1191.json"}
+  specialty: attack
+  self_attribute: ice
+  faction: "维多利亚家政"
+  growth:
+    base: {"hp": 617, "attack": 135, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 8.2578, "defense": 6.6203}
+    promotion: [{}, {"hp": 423, "attack": 48, "defense": 33}, {"hp": 847, "attack": 96, "defense": 67}, {"hp": 1270, "attack": 145, "defense": 100}, {"hp": 1694, "attack": 193, "defense": 134}, {"hp": 2117, "attack": 241, "defense": 167}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {"key":"风暴潮","reason":"冰伤命中后十秒，每次命中叠一层。","default":true,"max_stacks":10}
+    - {"key":"消耗急冻充能","reason":"十五秒内消耗的充能数，各层独立计时。","default":true,"max_stacks":6,"min_rank":1}
+    - {"key":"特殊技现有急冻","reason":"强化特殊技释放时现有的急冻充能，最多计三点。","default":true,"max_stacks":3,"min_rank":2}
+    - {"key":"盛宴穿透","reason":"强化特殊技、连携或快蓄触发后六秒。","min_rank":6}
+    - {"key":"三层盛宴","reason":"持有三层并用冰渊潜袭蓄力剪击消耗。","min_rank":6}
+  combat_effects:
+    - {"name":"凌牙厉齿","target":"self","techniques":["普通攻击：急冻修剪法"],"base":{"skill":"core_skill","levels":[0.5,0.583,0.666,0.75,0.833,0.916,1]},"bonus":{"critical_damage":1}}
+    - {"name":"凌牙厉齿","target":"self","min_potential":1,"techniques":["普通攻击：霜锋","普通攻击：冰刃浪","连携技：雪崩","终结技：永冬狂宴"],"base":{"skill":"core_skill","levels":[0.5,0.583,0.666,0.75,0.833,0.916,1]},"bonus":{"critical_damage":1}}
+    - {"name":"凌牙厉齿蓄力剪击","target":"self","techniques":["冲刺攻击：冰渊潜袭"],"stages":["蓄力剪击"],"base":{"skill":"core_skill","levels":[0.5,0.583,0.666,0.75,0.833,0.916,1]},"bonus":{"critical_damage":1}}
+    - {"name":"风暴潮","target":"self","max_potential":0,"party_any":["same_element","same_faction"],"stack_window":"风暴潮","base":{"flat":0.03},"bonus":{"ice_damage_bonus":1}}
+    - {"name":"风暴潮","target":"self","min_potential":1,"party_any":["same_element","same_faction","stun"],"stack_window":"风暴潮","base":{"flat":0.03},"bonus":{"ice_damage_bonus":1}}
+    - {name: 极冰带暴伤, target: self, min_potential: 2, party_any: [same_element, same_faction, stun], stack_window: 风暴潮, base: {skill: potential, levels: [0, 0.016, 0.024, 0.032, 0.04, 0.048]}, bonus: {critical_damage: 1}}
+    - {name: 极冰带冰抗穿透, target: self, min_potential: 2, party_any: [same_element, same_faction, stun], window: 风暴潮, window_stacks: 10, hit_elements: [ice], base: {skill: potential, levels: [0, 0.033, 0.05, 0.067, 0.083, 0.10]}, bonus: {damage_resistance: -1}}
+    - {"name":"急冻充能暴击","target":"self","min_rank":1,"stack_window":"消耗急冻充能","base":{"flat":0.02},"bonus":{"critical_rate":1}}
+    - {"name":"强化特殊技急冻暴伤","target":"self","min_rank":2,"stack_window":"特殊技现有急冻","moves":["special.ex"],"base":{"flat":0.2},"bonus":{"critical_damage":1}}
+    - {"name":"盛宴穿透","target":"self","min_rank":6,"window":"盛宴穿透","base":{"flat":0.2},"bonus":{"penetration_radio":1}}
+    - {"name":"盛宴蓄力剪击","target":"self","min_rank":6,"window":"三层盛宴","techniques":["冲刺攻击：冰渊潜袭"],"stages":["蓄力剪击"],"base":{"flat":2.5},"bonus":{"common_damage_bonus":1}}
+- name: 苍角
+  rank_notes:
+    1: "展旗增益延长八秒。"
+    2: "旋涡获取和满层后的回能影响下次展旗时机。"
+  rotation:
+    name: 霜染刃旗与鹅鸡斩
+    set_triggers:
+      "月光骑士颂": {"value":0,"reason":"参考没有前置强化或终结，普攻和连携本身不触发月光。"}
+      "摇摆爵士": {"by_action":[0,1],"reason":"普攻前无上个摇摆窗口，第二招发动连携才触发。"}
+    engine_stacks:
+      "好斗的阿炮/队友命中": {"value":1,"reason":"只计本人命中仍在八秒内的一层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/227/detail
+    reason: 消耗涡流获得霜染刃旗，取一次普攻第三段和一次连携技。
+    actions:
+      - {technique: "普通攻击：打年糕（霜染刃旗）", stage: "三段", count: 1}
+      - {technique: "连携技：鹅鸡斩", stage: "合计", count: 1}
+  # public training
+  game_id: 1131
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/227/detail
+  set_candidates: {"four": ["月光骑士颂", "摇摆爵士", "自由蓝调"], "two": ["摇摆爵士", "激素朋克", "法厄同之歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1131.json"}
+  specialty: support
+  self_attribute: ice
+  faction: "对空洞特别行动部第六课"
+  growth:
+    base: {"hp": 645, "attack": 96, "defense": 48, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 93, "anomaly_proficiency": 96, "energy_regen": 1.2}
+    per_level: {"hp": 87.5757, "attack": 5.4887, "defense": 6.5185}
+    promotion: [{}, {"hp": 443, "attack": 34, "defense": 33}, {"hp": 886, "attack": 68, "defense": 66}, {"hp": 1329, "attack": 103, "defense": 99}, {"hp": 1772, "attack": 137, "defense": 132}, {"hp": 2214, "attack": 171, "defense": 165}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 展旗传递, default: true, reason: 展旗后的二十二秒，增益传给响应快速支援或连携的角色，影画一延长八秒。}
+    - {key: 消耗涡流展旗, default: true, reason: 此次展旗消耗三层涡流，攻击力增益和其上限均翻倍。}
+    - {key: 展旗命中, default: true, min_rank: 4, reason: 展旗命中目标后八秒的冰属性减抗。}
+  combat_effects:
+    - {"name":"六画霜染刃旗","target":"self","min_rank":6,"techniques":["普通攻击：打年糕（霜染刃旗）","冲刺攻击：对半分（霜染刃旗）"],"base":{"flat":0.45},"bonus":{"common_damage_bonus":1}}
+    - {name: 刃旗助威, target: team, window: 展旗传递, input_stat: attack, per_unit: {skill: core_skill, levels: [0.10, 0.125, 0.15, 0.17, 0.18, 0.19, 0.20]}, cap: 500, amplifier_window: 消耗涡流展旗, multiplier: 2, bonus: {attack: 1}}
+    - {name: 团膳套餐, target: team, window: 消耗涡流展旗, party_any: [same_element, same_faction], base: {flat: 0.20}, bonus: {ice_damage_bonus: 1}}
+    - {name: 影画四, target: team, min_rank: 4, window: 展旗命中, hit_elements: [ice], base: {flat: 0.10}, bonus: {damage_resistance: -1}}
+- name: 莱特
+  core_hits:
+    - {"name":"影画：火焰冲击","skill":"core_skill","move":"other","element":"fire","min_rank":6,"condition":"指定招式重击命中，每个目标八秒一次；耗尽士气的强力终结一击可额外触发。","rows":[{"name":"单次","damage":[250,250,250,250,250,250,250]}]}
+  rotation:
+    name: 支援突击接日轮升拳
+    set_triggers:
+      "原始朋克": {"value":1,"reason":"在招架支援入场的十秒内完成骸突刺与日轮升拳。"}
+    engine_stacks:
+      "焰心桂冠/支援登场": {"value":1,"reason":"以极限支援入场后的八秒内完成这段为前提。"}
+      "焰心桂冠/萎靡": {"value":0,"reason":"冷启动，支援突击和强化特殊技均不以普通攻击命中触发萎靡。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/950/detail
+    reason: 成功发动骸突刺后用能量释放 V 式日轮升拳，取初段本体与追击各一次。
+    actions:
+      - {technique: "支援突击：骸突-刺", stage: "合计", count: 1}
+      - {technique: "强化特殊技：V式日轮升拳-全冲程", stage: "合计", count: 1}
+      - {technique: "强化特殊技：V式日轮升拳-全冲程", stage: "追击", count: 1}
+  # public training
+  game_id: 1161
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/950/detail
+  set_candidates: {"four": ["山大王", "震星迪斯科"], "two": ["震星迪斯科", "摇摆爵士"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1161.json"}
+  specialty: stun
+  self_attribute: fire
+  faction: "卡吕冬之子"
+  growth:
+    base: {"hp": 677, "attack": 109, "defense": 49, "impact": 119, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 91, "anomaly_proficiency": 90, "energy_regen": 1.2}
+    per_level: {"hp": 91.8185, "attack": 6.3891, "defense": 6.6882}
+    promotion: [{}, {"hp": 432, "attack": 47, "defense": 34}, {"hp": 864, "attack": 95, "defense": 68}, {"hp": 1296, "attack": 142, "defense": 101}, {"hp": 1727, "attack": 190, "defense": 135}, {"hp": 2159, "attack": 237, "defense": 169}]
+    core: [{}, {"impact": 6}, {"impact": 6, "attack": 25}, {"impact": 12, "attack": 25}, {"impact": 12, "attack": 50}, {"impact": 18, "attack": 50}, {"impact": 18, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 士气消耗, max_stacks: 10, default: true, default_stacks: 8, reason: 每十点士气一层，八十点为基本入场门槛，受益冲击持续六秒。}
+    - {key: 昂扬, max_stacks: 20, default: true, default_stacks: 1, reason: 取一次第五段命中作单层对照，按本次刺拳实际命中数调整。持续三十秒，连携刷新。}
+    - {key: 喷发刺拳命中, default: true, reason: 士气喷发轻拳起攻或刺拳连击命中后的三十秒。}
+    - {key: 溃败, default: false, reason: 喷发终结一击命中后，下一次失衡期间生效。}
+    - {key: 位于后场, default: false, reason: 当前由队友在前场战斗。}
+  combat_effects:
+    - {"name":"火焰冲击倍率","target":"self","min_rank":6,"techniques":["影画：火焰冲击"],"combat_input":true,"input_stat":"impact","threshold":170,"step":1,"per_unit":{"flat":0.02},"cap":2,"bonus":{"final_damage_bonus":1}}
+    - {name: 士气喷发, target: self, stack_window: 士气消耗, base: {skill: core_skill, levels: [0.01,0.0117,0.0133,0.015,0.0167,0.0183,0.02]}, bonus: {impact_bonus: 1}}
+    - {name: 助燃剂, target: team, window: 喷发刺拳命中, hit_elements: [ice,fire], base: {flat: 0.15}, bonus: {damage_resistance: -1}}
+    - {name: 昂扬, target: team, max_rank: 1, party_any: [attack,same_faction], stack_window: 昂扬, combat_input: true, input_stat: impact, base: {flat: 0.0125}, threshold: 170, step: 10, per_unit: {flat: 0.0025}, stack_cap: 0.75, bonus: {fire_damage_bonus: 1, ice_damage_bonus: 1}}
+    - {name: 二画昂扬, target: team, min_rank: 2, party_any: [attack,same_faction], stack_window: 昂扬, combat_input: true, input_stat: impact, base: {flat: 0.015}, threshold: 170, step: 10, per_unit: {flat: 0.003}, stack_cap: 0.90, bonus: {fire_damage_bonus: 1, ice_damage_bonus: 1}}
+    - {name: 一画减抗, target: team, min_rank: 1, window: 喷发刺拳命中, hit_elements: [ice,fire], base: {flat: 0.10}, bonus: {damage_resistance: -1}}
+    - {name: 二画溃败, target: team, min_rank: 2, window: 溃败, base: {flat: 0.25}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 四画后场, target: others, min_rank: 4, window: 位于后场, base: {flat: 0.10}, bonus: {energy_regen_bonus: 1}}
+- name: 菲欧妮·蕾法爱菈
+  reaction_events:
+    - {"name":"四画烬火异放","basis":"相对于目标原有的属性异常伤害","trigger":"烬火追魂或焚罪的终结一击命中处于异常状态的目标，每次额外结算一次。","min_rank":4,"reaction":"abloom","rates":{"original":[600]}}
+  core_hits:
+    - name: 核心技：灼蚀
+      skill: core_skill
+      move: special.ex
+      element: fire
+      condition: 在灼蚀状态下每八秒命中一次，享受强化特殊技伤害加成。
+      rows: [{name: 单次, damage: [25, 29, 33, 38, 42, 46, 50]}]
+  combat_windows:
+    - {"key":"灼蚀","reason":"任意队员造成属性异常伤害后的二十秒。异常暴击使用菲欧妮的初始异常掌控。"}
+  combat_effects:
+    - {"name":"核心精通","target":"self","base":{"skill":"core_skill","levels":[43,50,57,64,71,78,85]},"bonus":{"anomaly_proficiency":1}}
+    - {"name":"灼蚀暴击率","target":"team","window":"灼蚀","reactions":["elemental","abloom","wind"],"input_stat":"anomaly_mastery","threshold":155,"per_unit":{"flat":0.007},"cap":1,"base":{"flat":0.3},"bonus":{"anomaly_crit_rate":1}}
+    - {"name":"灼蚀暴伤","target":"team","window":"灼蚀","reactions":["elemental","abloom","wind"],"base":{"skill":"core_skill","levels":[0.125,0.146,0.167,0.188,0.208,0.229,0.25]},"bonus":{"anomaly_crit_damage":1}}
+    - {"name":"黑枝王牌","target":"team","window":"灼蚀","reactions":["elemental","abloom","wind"],"party_any":["anomaly","same_faction"],"base":{"flat":0.15},"bonus":{"anomaly_crit_damage":1}}
+    - {"name":"一画灼蚀暴伤","target":"team","window":"灼蚀","reactions":["elemental","abloom","wind"],"min_rank":1,"base":{"flat":0.25},"bonus":{"anomaly_crit_damage":1}}
+    - {"name":"二画灼蚀增伤","target":"self","window":"灼蚀","min_rank":2,"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
+    - {"name":"六画全抗穿透","target":"self","min_rank":6,"base":{"flat":0.15},"bonus":{"damage_resistance":-1}}
+    - {"name":"六画异放无视防御","target":"self","min_rank":6,"reactions":["abloom"],"base":{"flat":0.4},"bonus":{"defense_reduction":1}}
+  rotation:
+    name: 焚罪与燎斩
+    set_triggers:
+      "自由蓝调": {"by_action":[0,1],"reason":"取未预热时的焚罪及随后燎斩；燎斩命中后进入对同一目标的减积蓄抗性窗口。"}
+      "混沌爵士": {"value":1,"reason":"选从后台切入后五秒内释放燎斩。"}
+    engine_stacks:
+      "涅槃初翎/异常暴击": {"value":0,"reason":"取面对新目标的直伤段，未假设此前二十秒已有异常暴击。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2216/detail
+    reason: 取可触发的一次焚罪与一次燎斩。只计直接火伤，灼蚀及灼烧另外评估。
+    actions:
+      - {technique: "普通攻击：焚罪", stage: "合计", count: 1}
+      - {technique: "强化特殊技：燎斩", stage: "合计", count: 1}
+  # public training
+  aliases: ["菲欧妮"]
+  game_id: 1641
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2216/detail
+  set_candidates: {"four": ["自由蓝调", "混沌爵士"], "two": ["法厄同之歌"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1641.json"}
+  specialty: anomaly
+  self_attribute: fire
+  faction: "坎卜斯黑枝"
+  growth:
+    base: {"hp": 617, "attack": 126, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 116, "anomaly_proficiency": 118, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 7.586, "defense": 6.6882}
+    promotion: [{}, {"hp": 423, "attack": 45, "defense": 34}, {"hp": 847, "attack": 90, "defense": 68}, {"hp": 1270, "attack": 134, "defense": 101}, {"hp": 1694, "attack": 179, "defense": 135}, {"hp": 2117, "attack": 224, "defense": 169}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 蕾米埃尔·丹
+  reaction_events:
+    - {"name":"异化系数","basis":"原异常强度的增幅","trigger":"队友触发异化时按自身精通计算。三异常加 10 个百分点，二画再加 20 个百分点。","rates":{"original":[0.02]},"input":"combat_ap","rank_add":{2: 20},"triple_anomaly_add":10}
+    - {"name":"垂虹・耀变","basis":"最多三个虚曜储存的异常强度之和","trigger":"按本次招式和核心技等级、局内精通计算每次耀变。四画倍率增加 12%。六画这次普攻触发两次耀变。","rates":{"stored":[0.1,0.12,0.14,0.15,0.16,0.18,0.2]},"input":"flare","flare_technique":"普通攻击：垂虹","rank_scale":{4: 1.12},"double_at_rank":6}
+    - {"name":"惊鸿・耀变","basis":"最多三个虚曜储存的异常强度之和","trigger":"按本次招式和核心技等级、局内精通计算每次耀变。四画倍率增加 12%。六画这次普攻触发两次耀变。","rates":{"stored":[0.1,0.12,0.14,0.15,0.16,0.18,0.2]},"input":"flare","flare_technique":"普通攻击：惊鸿","rank_scale":{4: 1.12},"double_at_rank":6}
+    - {"name":"花羽轮舞・耀变","basis":"最多三个虚曜储存的异常强度之和","trigger":"按本次招式和核心技等级、局内精通计算每次耀变。四画倍率增加 12%。","rates":{"stored":[0.1,0.12,0.14,0.15,0.16,0.18,0.2]},"input":"flare","flare_technique":"支援技：花羽轮舞","rank_scale":{4: 1.12}}
+    - {"name":"缭乱终幕・耀变","basis":"最多三个虚曜储存的异常强度之和","trigger":"按本次招式和核心技等级、局内精通计算每次耀变。四画倍率增加 12%。","rates":{"stored":[0.1,0.12,0.14,0.15,0.16,0.18,0.2]},"input":"flare","flare_technique":"终结技：缭乱终幕","rank_scale":{4: 1.12}}
+  combat_windows:
+    - {"key":"相变时流","reason":"按选定的相变时流存续窗口计算。"}
+    - {"key":"幻色","reason":"流明积蓄点存在，或幻色消失后八秒内。"}
+  combat_effects:
+    - {"name":"芳菲之邀·1异常","target":"team","count_specialty":"anomaly","specialty_count":1,"party_any":["anomaly","same_faction"],"input_stat":"attack","per_unit":{"flat":0.06},"cap":1600,"bonus":{"attack":1}}
+    - {"name":"相变时流失衡","target":"self","count_specialty":"anomaly","specialty_count":1,"party_any":["anomaly","same_faction"],"window":"相变时流","base":{"flat":0.06},"bonus":{"daze_bonus":1}}
+    - {"name":"芳菲之邀·2异常","target":"team","count_specialty":"anomaly","specialty_count":2,"party_any":["anomaly","same_faction"],"input_stat":"attack","per_unit":{"flat":0.12},"cap":1600,"bonus":{"attack":1}}
+    - {"name":"相变时流失衡","target":"self","count_specialty":"anomaly","specialty_count":2,"party_any":["anomaly","same_faction"],"window":"相变时流","base":{"flat":0.12},"bonus":{"daze_bonus":1}}
+    - {"name":"芳菲之邀·3异常","target":"team","count_specialty":"anomaly","specialty_count":3,"party_any":["anomaly","same_faction"],"input_stat":"attack","per_unit":{"flat":0.4},"cap":1600,"bonus":{"attack":1}}
+    - {"name":"相变时流失衡","target":"self","count_specialty":"anomaly","specialty_count":3,"party_any":["anomaly","same_faction"],"window":"相变时流","base":{"flat":0.35},"bonus":{"daze_bonus":1}}
+    - {"name":"幻色积蓄","target":"team","window":"幻色","party_any":["anomaly","same_faction"],"base":{"flat":0.15},"bonus":{"buildup_bonus":1}}
+    - {"name":"一画时流队友异常","target":"others","window":"相变时流","min_rank":1,"reactions":["elemental","abloom","wind"],"base":{"flat":0.1},"bonus":{"anomaly_damage_bonus":1}}
+    - {"name":"二画幻色无视防御","target":"team","window":"幻色","min_rank":2,"recipient_specialty":"anomaly","reactions":["elemental","abloom","wind"],"base":{"flat":0.15},"bonus":{"defense_reduction":1}}
+  rotation:
+    name: 垂虹与曙色颂
+    set_triggers:
+      "谶羽之誓": {"value":1,"reason":"以刚切入的十五秒内打完垂虹和曙色颂为前提。"}
+    engine_stacks:
+      "空羽复归之诗/异化反应": {"value":0,"reason":"选当前直接攻击前尚未触发异化的场景；转入异化后台循环后应重设。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2076/detail
+    reason: 能量足够，取垂虹本体和一次曙色颂。本段不计耀变追加、流明异常或队友输出。
+    actions:
+      - {technique: "普通攻击：垂虹", stage: "合计", count: 1}
+      - {technique: "强化特殊技：曙色颂", stage: "合计", count: 1}
+  # public training
+  aliases: ["蕾米埃尔"]
+  game_id: 1581
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2076/detail
+  set_candidates: {"four": ["谶羽之誓"], "two": ["自由蓝调"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1581.json"}
+  specialty: anomaly
+  self_attribute: lumiflux
+  faction: "达识结社"
+  growth:
+    base: {"hp": 602, "attack": 124, "defense": 48, "impact": 83, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 115, "anomaly_proficiency": 116, "energy_regen": 1.2}
+    per_level: {"hp": 81.6391, "attack": 6.8214, "defense": 6.5524}
+    promotion: [{}, {"hp": 413, "attack": 44, "defense": 33}, {"hp": 826, "attack": 89, "defense": 66}, {"hp": 1239, "attack": 133, "defense": 99}, {"hp": 1651, "attack": 177, "defense": 133}, {"hp": 2064, "attack": 222, "defense": 166}]
+    core: [{}, {"anomaly_proficiency": 18}, {"anomaly_proficiency": 18, "attack": 25}, {"anomaly_proficiency": 36, "attack": 25}, {"anomaly_proficiency": 36, "attack": 50}, {"anomaly_proficiency": 54, "attack": 50}, {"anomaly_proficiency": 54, "attack": 75}]
+  # end public training
+- name: 薇薇安·班希
+  reaction_events:
+    - {"name":"落羽生花","basis":"相对于原属性异常伤害","trigger":"落羽生花命中已处于对应异常状态的目标。每 10 点局内精通计算，二画将这部分收益提高至 130%。","rates":{"ether":[3.07,3.59,4.11,4.63,5.15,5.65,6.15],"electric":[1.6,1.86,2.12,2.38,2.64,2.9,3.2],"fire":[4,4.66,5.32,5.98,6.64,7.3,8],"physical":[0.37,0.44,0.51,0.58,0.65,0.7,0.75],"ice":[0.54,0.63,0.72,0.81,0.9,0.99,1.08],"wind":[0.16,0.18,0.21,0.24,0.26,0.29,0.32]},"reaction":"abloom","input":"combat_ap_per_10","rank_scale":{2: 1.3}}
+  core_hits:
+    - name: 核心技：薇薇安的预言
+      skill: core_skill
+      move: other
+      element: ether
+      condition: 特定招式命中异常目标后每 0.55 秒造成一次直接以太伤害，异常状态结束时停止。
+      rows: [{name: 单次, damage: [55, 55, 55, 55, 55, 55, 55]}]
+  combat_windows:
+    - {"key":"薇薇安的预言","reason":"落羽生花等命中异常目标后，持续至异常状态结束。"}
+    - {"key":"紊乱结算侵蚀","reason":"本次紊乱结算之前目标处于侵蚀状态。"}
+    - {"key":"落羽悬落后","reason":"落羽生花或悬落命中后的十二秒。","min_rank":4}
+  combat_effects:
+    - {"name":"预言之泪侵蚀","target":"team","hit_elements":["ether"],"reactions":["elemental"],"party_any":["anomaly","same_element"],"base":{"flat":0.12},"bonus":{"anomaly_damage_bonus":1}}
+    - {"name":"预言之泪紊乱","target":"team","reactions":["disorder"],"party_any":["anomaly","same_element"],"window":"紊乱结算侵蚀","base":{"flat":0.12},"bonus":{"disorder_damage_bonus":1}}
+    - {"name":"一画预言","target":"team","window":"薇薇安的预言","min_rank":1,"base":{"flat":0.16},"bonus":{"anomaly_damage_bonus":1}}
+    - {"name":"二画积蓄","target":"self","hit_elements":["ether"],"min_rank":2,"base":{"flat":0.25},"bonus":{"buildup_bonus":1}}
+    - {"name":"二画异放抗性穿透","target":"self","min_rank":2,"reactions":["abloom"],"base":{"flat":0.15},"bonus":{"damage_resistance":-1}}
+    - {"name":"四画必定暴击","target":"self","min_rank":4,"techniques":["普通攻击：裙裾浮游·悬落","普通攻击：落羽生花"],"base":{"flat":1},"bonus":{"critical_rate":1}}
+    - {"name":"四画命中后攻击","target":"self","min_rank":4,"window":"落羽悬落后","base":{"flat":0.12},"bonus":{"attack_bonus":1}}
+    - {"name":"六画以太伤害","target":"self","min_rank":6,"base":{"flat":0.4},"bonus":{"ether_damage_bonus":1}}
+  rotation:
+    name: 堇花与落羽
+    set_triggers:
+      "法厄同之歌": {"value":1,"reason":"堇花悼亡发动时触发，落羽生花在八秒内衔接。"}
+    engine_stacks:
+      "飞鸟星梦/幽羽": {"value":1,"reason":"参考已有一次独立以太命中在五秒内，未按倍率或段数推断六层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1276/detail
+    reason: 能量足够发动堇花悼亡且有一枚护羽可触发落羽生花，仅取两招直接伤害，异放不并入。
+    actions:
+      - {technique: "强化特殊技：堇花悼亡", stage: "合计", count: 1}
+      - {technique: "普通攻击：落羽生花", stage: "合计", count: 1}
+  # public training
+  aliases: ["薇薇安"]
+  game_id: 1331
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1276/detail
+  max_potential: 6
+  set_candidates: {"four": ["法厄同之歌"], "two": ["自由蓝调"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1331.json"}
+  specialty: anomaly
+  self_attribute: ether
+  faction: "反舌鸟"
+  growth:
+    base: {"hp": 617, "attack": 127, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 108, "anomaly_proficiency": 118, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 7.6728, "defense": 6.6203}
+    promotion: [{}, {"hp": 423, "attack": 45, "defense": 33}, {"hp": 847, "attack": 90, "defense": 67}, {"hp": 1270, "attack": 136, "defense": 100}, {"hp": 1694, "attack": 181, "defense": 134}, {"hp": 2117, "attack": 226, "defense": 167}]
+    core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
+  # end public training
+- name: 诺姆·霍洛维尔
+  rank_notes:
+    4: "触发连携时，本人与对应队友各获得二百喧响。"
+  core_hits:
+    - {"name":"影画：失衡导弹","skill":"core_skill","move":"ultimate","element":"fire","condition":"队伍使敌人失衡后的六秒，每 0.75 秒发射一枚，三十秒最多触发一轮。","min_rank":6,"rows":[{"name":"单发","damage":[200,200,200,200,200,200,200]}]}
+  rotation:
+    name: 技术压制与炮塔射击
+    set_triggers:
+      "山大王": {"by_action":[0,1],"reason":"技术压制后首次发动强化特殊技嗯呢弹幕，无前置山大王状态。"}
+    engine_stacks:
+      "首席跟班/后场": {"value":0,"reason":"取本人入场操作阶段。"}
+      "首席跟班/火伤强化特殊技": {"value":0,"reason":"本段没有约定此前以火伤强化特殊技命中。若实际选择火伤弹头且已命中，可按三十秒窗口补入受益比例。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1962/detail
+    reason: 成功支援突击后，嗯呢弹幕取一次表列射击。破甲与高爆弹头应按本次队友及实际触发另加。
+    actions:
+      - {technique: "支援突击：技术压制", stage: "合计", count: 1}
+      - {technique: "强化特殊技：嗯呢弹幕", stage: "射击", count: 1}
+  combat_windows:
+    - {key: 技术鸿沟, default: true, max_stacks: 10, default_stacks: 1, reason: 本人、造物或战斗邦布命中可叠层，零点五秒至多一层，失衡恢复时清除。}
+    - {key: 嗯呢弹幕, default: true, reason: 当前处于嗯呢弹幕期间。}
+    - {key: 弹头命中, default: true, min_rank: 1, reason: 穿甲弹头或高爆弹头命中目标后的十五秒。}
+  combat_effects:
+    - {name: 精准制导暴伤, target: self, input_stat: critical_rate, threshold: 0.50, step: 0.01, max_units: 50, per_unit: {skill: core_skill, levels: [0.0086, 0.01, 0.0114, 0.0128, 0.0142, 0.0156, 0.017]}, bonus: {critical_damage: 1}}
+    - {name: 精准制导失衡, target: self, moves: [special, ultimate], input_stat: critical_rate, threshold: 0.50, step: 0.01, max_units: 50, per_unit: {skill: core_skill, levels: [0.0044, 0.005, 0.0056, 0.0062, 0.0068, 0.0074, 0.008]}, bonus: {daze_bonus: 1}}
+    - {name: 贯穿力转攻击, target: self, combat_input: true, input_stat: sheer_force, per_unit: {flat: 1.25}, cap: 1200, bonus: {attack: 1}}
+    - {name: 技术鸿沟, target: team, max_rank: 1, party_any: [attack, rupture, same_faction], stack_window: 技术鸿沟, base: {flat: 0.03}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 二画技术鸿沟, target: team, min_rank: 2, party_any: [attack, rupture, same_faction], stack_window: 技术鸿沟, base: {flat: 0.06}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 嗯呢弹幕攻击, target: self, window: 嗯呢弹幕, party_any: [attack, rupture, same_faction], input_stat: level, per_unit: {flat: 14}, base: {flat: 30}, cap: 870, bonus: {attack: 1}}
+    - {name: 嗯呢弹幕增伤, target: team, window: 嗯呢弹幕, party_any: [attack, rupture, same_faction], base: {flat: 0.20}, bonus: {common_damage_bonus: 1}}
+    - {name: 一画弹头, target: team, min_rank: 1, window: 弹头命中, base: {flat: 0.15}, bonus: {damage_resistance: -1}}
+  # public training
+  aliases: ["诺姆"]
+  game_id: 1571
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1962/detail
+  set_candidates: {"four": ["山大王"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1571.json"}
+  specialty: stun
+  self_attribute: fire
+  faction: "罗斯凯利法"
+  growth:
+    base: {"hp": 627, "attack": 110, "defense": 47, "impact": 106, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 99, "anomaly_proficiency": 98, "energy_regen": 1.2}
+    per_level: {"hp": 85.1001, "attack": 6.4646, "defense": 6.3487}
+    promotion: [{}, {"hp": 430, "attack": 39, "defense": 32}, {"hp": 861, "attack": 78, "defense": 64}, {"hp": 1291, "attack": 117, "defense": 96}, {"hp": 1721, "attack": 156, "defense": 128}, {"hp": 2152, "attack": 196, "defense": 161}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+- name: 赛斯·洛威尔
+  rank_notes:
+    1: "护盾与上限提高 30%，异常精通的保留时间延长十秒。"
+  core_hits:
+    - {"name":"影画：感电终结一击","skill":"core_skill","move":"basic","element":"electric","condition":"雷霆击-感电的终结一击命中时，按攻击力额外结算一次。","min_rank":6,"rows":[{"name":"附加","damage":[500,500,500,500,500,500,500]}]}
+  rotation:
+    name: 盾冲接雷霆击
+    set_triggers:
+      "雪兔梦游仙境": {"value":1,"reason":"参考雷霆击释放后得到一层，选择二十五秒内的盾冲衔接段。"}
+      "原始朋克": {"value":0,"reason":"本段未计队友招架或回避支援，取无十秒前置状态。"}
+    engine_stacks:
+      "维序者-特化型/持有护盾": {"value":1,"reason":"选电光盾冲和雷霆击期间仍持有护盾的参考情景。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/758/detail
+    reason: 强化特殊技能量和意气足够，取蓄力盾冲与雷霆击终结一击各一次。
+    actions:
+      - {technique: "强化特殊技：电光盾冲-高伏特", stage: "（蓄力）", count: 1}
+      - {technique: "普通攻击：雷霆击-感电", stage: "终结一击", count: 1}
+  # public training
+  aliases: ["赛斯"]
+  game_id: 1271
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/758/detail
+  set_candidates: {"four": ["雪兔梦游仙境", "原始朋克"], "two": ["原始朋克", "激素朋克"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1271.json"}
+  specialty: defense
+  self_attribute: electric
+  faction: "治安局"
+  growth:
+    base: {"hp": 699, "attack": 93, "defense": 60, "impact": 94, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 86, "anomaly_proficiency": 90, "energy_regen": 1.2}
+    per_level: {"hp": 94.9375, "attack": 5.2593, "defense": 8.1379}
+    promotion: [{}, {"hp": 480, "attack": 33, "defense": 41}, {"hp": 960, "attack": 66, "defense": 82}, {"hp": 1440, "attack": 99, "defense": 123}, {"hp": 1920, "attack": 132, "defense": 165}, {"hp": 2401, "attack": 165, "defense": 206}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 匪石之盾, default: true, reason: 受益角色持盾或处于影画一的十秒延续期。队友须响应赛斯触发的支援。}
+    - {key: 感电终结一击, default: true, reason: 连携技或雷霆击的终结一击命中后二十秒。}
+  combat_effects:
+    - {"name":"感电异常积蓄","target":"self","min_rank":2,"techniques":["普通攻击：雷霆击-感电"],"base":{"flat":0.35},"bonus":{"buildup_bonus":1}}
+    - {"name":"迅雷盾失衡","target":"self","min_rank":4,"techniques":["招架支援：迅雷盾"],"base":{"flat":0.25},"bonus":{"daze_bonus":1}}
+    - {name: 感电终结暴击, target: self, min_rank: 6, techniques: [普通攻击：雷霆击-感电], stages: [终结一击], base: {flat: 1}, bonus: {critical_rate: 1, critical_damage: 0.6}}
+    - {name: 感电附加暴击, target: self, min_rank: 6, techniques: [影画：感电终结一击], base: {flat: 1}, bonus: {critical_rate: 1, critical_damage: 0.6}}
+    - {name: 守望者, target: team, window: 匪石之盾, base: {skill: core_skill, levels: [50, 62, 75, 85, 90, 95, 100]}, bonus: {anomaly_proficiency: 1}}
+    - {name: 意气风发, target: team, window: 感电终结一击, party_any: [same_element, same_faction], base: {flat: 0.20}, bonus: {buildup_resistance_reduction: 1}}
+- name: 零号·安比
+  core_hits:
+    - {"name":"影画：电磁涡流","skill":"core_skill","move":"follow_up","element":"electric","min_rank":6,"condition":"累计六次白雷额外伤害后命中，按实际涡流次数添加。","rows":[{"name":"单次","damage":[1000,1000,1000,1000,1000,1000,1000]}]}
+  aftershocks:
+    - {"techniques":["特殊技：苍光"],"stages":["[白雷]"]}
+    - {"techniques":["特殊技：雷殛"]}
+    - {"techniques":["特殊技：苍光·临界"],"min_potential":1}
+    - {"techniques":["连携技：疾跃落雷","终结技：斩空掠电"],"min_potential":1,"party_any":["stun","support"]}
+  combat_windows:
+    - {"key":"银星","reason":"本次命中带有银星标记的目标。"}
+    - {"key":"零号安比站场","reason":"当前前台为零号·安比。"}
+  combat_effects:
+    - {"name":"电位差","target":"self","window":"银星","base":{"skill":"core_skill","levels":[0.125,0.145,0.165,0.188,0.208,0.23,0.25]},"bonus":{"common_damage_bonus":1}}
+    - {"name":"银星追加暴伤","target":"team","window":"银星","moves":["follow_up"],"input_stat":"critical_damage","combat_input":true,"per_unit":{"skill":"core_skill","levels":[0.15,0.175,0.2,0.225,0.25,0.275,0.3]},"bonus":{"critical_damage":1}}
+    - {"name":"觉醒银星暴伤","target":"team","window":"银星","moves":["follow_up"],"min_potential":1,"input_stat":"critical_damage","combat_input":true,"per_unit":{"flat":0.05},"bonus":{"critical_damage":1}}
+    - {"name":"电极化暴击","target":"self","party_any":["stun","support"],"base":{"flat":0.1},"bonus":{"critical_rate":1}}
+    - {"name":"电极化追加伤害","target":"team","window":"银星","moves":["follow_up"],"also_window":"零号安比站场","party_any":["stun","support"],"base":{"flat":0.25},"bonus":{"common_damage_bonus":1}}
+    - {name: 电脉冲追加伤害, target: team, window: 银星, moves: [follow_up], also_window: 零号安比站场, party_any: [stun, support], min_potential: 2, base: {skill: potential, levels: [0, 0.09, 0.13, 0.17, 0.21, 0.25]}, bonus: {common_damage_bonus: 1}}
+    - {"name":"二画暴击","target":"self","min_rank":2,"base":{"flat":0.12},"bonus":{"critical_rate":1}}
+    - {"name":"银星电抗穿透","target":"self","window":"银星","min_rank":4,"hit_elements":["electric"],"base":{"flat":0.12},"bonus":{"damage_resistance":-1}}
+  rotation:
+    name: 极雷断空接斩空掠电
+    set_triggers:
+      "如影相随": {"value":0,"reason":"从零层开始，前置强化特殊技本体不视作追加。终结技是否算追加由实际队友决定。"}
+    engine_stacks:
+      "牺牲洁纯/三种攻击": {"value":1,"reason":"此前仅有特殊技命中，三十秒内保持一种攻击的层数，未预设普攻命中。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1190/detail
+    reason: 能量与喧响值充足，取强化特殊技和终结技各一次。不把队友追加攻击算入。
+    actions:
+      - {technique: "强化特殊技：极雷断空", stage: "合计", count: 1}
+      - {technique: "终结技：斩空掠电", stage: "合计", count: 1}
+  # public training
+  game_id: 1381
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1190/detail
+  max_potential: 6
+  set_candidates: {"four": ["如影相随"], "two": ["啄木鸟电音"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1381.json"}
+  specialty: attack
+  self_attribute: electric
+  faction: "防卫军"
+  growth:
+    base: {"hp": 617, "attack": 134, "defense": 49, "impact": 93, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 83.7238, "attack": 8.1654, "defense": 6.6882}
+    promotion: [{}, {"hp": 423, "attack": 48, "defense": 34}, {"hp": 847, "attack": 95, "defense": 68}, {"hp": 1270, "attack": 143, "defense": 101}, {"hp": 1694, "attack": 191, "defense": 135}, {"hp": 2117, "attack": 239, "defense": 169}]
+    core: [{}, {"critical_rate": 0.048}, {"critical_rate": 0.048, "attack": 25}, {"critical_rate": 0.096, "attack": 25}, {"critical_rate": 0.096, "attack": 50}, {"critical_rate": 0.144, "attack": 50}, {"critical_rate": 0.144, "attack": 75}]
+  # end public training
+- name: 露西亚娜·德·蒙特夫
+  core_hits:
+    - {"name":"影画：亲卫队落地爆炸","skill":"core_skill","move":"other","element":"fire","min_rank":6,"condition":"加油状态下的队友强化特殊技命中，召唤一只亲卫队小猪落地，随后衔接回旋挥击。","rows":[{"name":"单次","summon":[300,300,300,300,300,300,300]}]}
+  summon:
+    name: 赤鬣亲卫队
+    attack_buff: 加油
+    buff_scale: [1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0]
+    crit_party: [same_element, same_faction, rupture]
+  rank_notes:
+    6: "小猪落地按小猪攻击力的 300% 造成火伤。小猪继承露西属性，加油增益对小猪另有倍率；整场估算需实测队友强化特殊技的命中次数。"
+  rotation:
+    name: 支援突击接高飞球
+    set_triggers:
+      "月光骑士颂": {"by_action":[0,1],"reason":"从无月光状态开始，支援突击不触发，高飞球发动时开始二十五秒窗口。"}
+      "摇摆爵士": {"value":0,"reason":"两招内没有连携或终结，前十二秒无前置触发。"}
+    engine_stacks:
+      "含羞恶面/强化特殊技": {"by_action":[0,1],"reason":"从零层起步，本段只有高飞球发动一次，十二秒内提供一层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/493/detail
+    reason: 成功发动支援突击后有足够能量打出一次高飞球。亲卫队的后台攻击另算。
+    actions:
+      - {technique: "支援突击：触垒得分！", stage: "合计", count: 1}
+      - {technique: "强化特殊技：全垒打！", stage: "高飞球", count: 1}
+  # public training
+  aliases: ["露西"]
+  game_id: 1151
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/493/detail
+  set_candidates: {"four": ["月光骑士颂", "摇摆爵士"], "two": ["静听嘉音", "激素朋克"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1151.json"}
+  specialty: support
+  self_attribute: fire
+  faction: "卡吕冬之子"
+  growth:
+    base: {"hp": 645, "attack": 95, "defense": 49, "impact": 86, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 87.5757, "attack": 5.423, "defense": 6.6882}
+    promotion: [{}, {"hp": 443, "attack": 34, "defense": 34}, {"hp": 886, "attack": 68, "defense": 68}, {"hp": 1329, "attack": 102, "defense": 101}, {"hp": 1772, "attack": 135, "defense": 135}, {"hp": 2214, "attack": 169, "defense": 169}]
+    core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 加油, default: true, reason: 小猪落地爆炸后进入加油状态，平直球持续十秒，高飞球十五秒。}
+  combat_effects:
+    - {name: 加油, target: team, window: 加油, input_stat: attack, base: {skill: special_attack, levels: [44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 92, 96, 100, 104]}, per_unit: {skill: special_attack, levels: [0.138, 0.146, 0.154, 0.162, 0.17, 0.178, 0.186, 0.194, 0.202, 0.21, 0.218, 0.226, 0.234, 0.242, 0.25, 0.258]}, cap: 600, bonus: {attack: 1}}
+    - {name: 影画四, target: team, min_rank: 4, window: 加油, base: {flat: 0.10}, bonus: {critical_damage: 1}}
+- name: 青衣
+  rank_notes:
+    4: "闪络护盾取生命上限的 10%，仍有盾时可回能，冷却十秒。"
+  rotation:
+    name: 月云转收尾接月上海棠
+    set_triggers:
+      "山大王": {"by_action":[0,1],"reason":"从未触发山大王的终结一击开始，随后释放月上海棠进入十五秒窗口。"}
+    engine_stacks:
+      "玉壶青冰/茶劲": {"value":1,"reason":"选择仅有一次前置普通攻击命中尚在八秒内的低层对照。终结一击的段数不能直接当作层数。"}
+      "玉壶青冰/十五层": {"value":0,"reason":"参考此前十秒未达到十五层。"}
+    opt_in: true
+    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/680/detail
+    reason: 达到发动醉花月云转的条件，取一次终结一击及随后的强化特殊技，不推定突进次数。
+    actions:
+      - {technique: "普通攻击：醉花月云转", stage: "终结一击", count: 1}
+      - {technique: "强化特殊技：月上海棠", stage: "合计", count: 1}
+  # public training
+  game_id: 1251
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/680/detail
+  set_candidates: {"four": ["山大王", "震星迪斯科"], "two": ["震星迪斯科", "雷暴重金属"], "basis": "游戏推荐配装", "source": "https://github.com/genshin-optimizer/zzz-hakushin-data/blob/497b67493ea746b76c2c370394cd170c4cfa72c9/character/1251.json"}
+  specialty: stun
+  self_attribute: electric
+  faction: "治安局"
+  growth:
+    base: {"hp": 663, "attack": 109, "defense": 49, "impact": 118, "critical_rate": 0.05, "critical_damage": 0.5, "anomaly_mastery": 94, "anomaly_proficiency": 93, "energy_regen": 1.2}
+    per_level: {"hp": 90.0269, "attack": 6.4272, "defense": 6.6882}
+    promotion: [{}, {"hp": 455, "attack": 39, "defense": 34}, {"hp": 911, "attack": 78, "defense": 68}, {"hp": 1366, "attack": 117, "defense": 101}, {"hp": 1821, "attack": 156, "defense": 135}, {"hp": 2276, "attack": 195, "defense": 169}]
+    core: [{}, {"impact": 6}, {"impact": 6, "attack": 25}, {"impact": 12, "attack": 25}, {"impact": 12, "attack": 50}, {"impact": 18, "attack": 50}, {"impact": 18, "attack": 75}]
+  # end public training
+  combat_windows:
+    - {key: 羁服, default: true, max_stacks: 20, default_stacks: 5, reason: 按一次未经突进强化的终结一击命中首领取五层。按突进次数、极限闪避和敌人类型调整，失衡结束清除。}
+    - {key: 满电压终结, min_rank: 1, default: false, reason: 满电压使用醉花月云转后的十五秒。}
+    - {key: 六画月云转命中, default: true, min_rank: 6, reason: 醉花月云转命中后的十五秒。}
+  combat_effects:
+    - {name: 千秋岁, target: team, max_rank: 1, stack_window: 羁服, base: {skill: core_skill, levels: [0.020, 0.024, 0.027, 0.030, 0.034, 0.037, 0.040]}, bonus: {stun_damage_multiplier: 1}}
+    - {name: 千秋岁, target: team, min_rank: 2, stack_window: 羁服, base: {skill: core_skill, levels: [0.020, 0.024, 0.027, 0.030, 0.034, 0.037, 0.040]}, bonus: {stun_damage_multiplier: 1.35}}
+    - {name: 阳关三叠, target: self, party_any: [attack, same_faction], input_stat: impact, threshold: 120, step: 1, per_unit: {flat: 6}, cap: 600, bonus: {attack: 1}}
+    - {name: 阳关三叠普攻, target: self, party_any: [attack, same_faction], moves: [basic], base: {flat: 0.20}, bonus: {daze_bonus: 1}}
+    - {name: 影画一减防, target: team, min_rank: 1, window: 满电压终结, base: {flat: 0.15}, bonus: {defense_reduction: 1}}
+    - {name: 影画一暴击, target: self, min_rank: 1, window: 满电压终结, base: {flat: 0.20}, bonus: {critical_rate: 1}}
+    - {name: 影画六, target: team, min_rank: 6, window: 六画月云转命中, base: {flat: 0.20}, bonus: {damage_resistance: -1}}

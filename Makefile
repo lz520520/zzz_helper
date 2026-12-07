@@ -1,27 +1,21 @@
+.PHONY: dev frontend build test sign
 
-
-sign:
-	mkdir -p "out"
-	go build -ldflags "-s -w"  -o ./out/ ./cmd/sign
-
-parser:
-	mkdir -p "out"
-	go build -ldflags "-s -w"  -o ./out/ ./cmd/parser
-
-
+RELEASE_DIR ?= out
+WEB_DIST = $(abspath frontend/dist)
 
 dev:
-	wails dev -s -skipbindings -extensions refresh -tags "debug"
+	go run .
 
+frontend:
+	npm --prefix frontend ci
+	npm --prefix frontend run build -- --outDir "$(WEB_DIST)"
 
-generate:
-	wails generate module
+build: WEB_DIST = $(abspath $(RELEASE_DIR)/frontend/dist)
+build: frontend
+	go build -o "$(RELEASE_DIR)/" .
 
-.PHONY: build
-build:
-	cp res/favicon.ico build/windows/icon.ico
-	cp res/favicon.ico build/darwin/icon.ico
-	cp res/appicon.png build/appicon.png
-	cp res/favicon.ico frontend/public/favicon.ico
+test:
+	go test ./...
 
-	wails build -s  -trimpath -webview2 embed   -ldflags "-checklinkname=0"
+sign:
+	go build -o out/ ./cmd/sign

@@ -1,53 +1,278 @@
+- name: 雪兔梦游仙境
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1907/detail
+  buff_specialty: defense
+  piece2: {out_game: {hp_bonus: 0.10}}
+  four_trigger:
+      label: 防护佩戴者发动强化特殊技或队友发动招架、回避支援，25秒逐层衰减
+      specialty: defense
+      team: true
+      max: 3
+      in_game: {common_damage_bonus: 0.06}
+      default: {value: 3, reason: 按先叠足三层、输出段每25秒内续层的持续支援场景。起手和长空窗可下调层数。}
+- name: 星之碑
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2347/detail
+  piece2: {out_game: {defense_bonus: 0.16}}
+  piece4: {in_game: {critical_rate: 0.12, fire_sharp_ignore: 0.20}}
+- name: 拂晓生花
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1552/detail
+  four_trigger:
+      label: 强攻发动强化特殊技或终结技后25秒
+      specialty: attack
+      max: 1
+      moves: [basic]
+      bonus: 0.20
+      default: {value: 1, reason: 通用强攻循环假设先发动强化特殊技或终结技，接下来的普攻均落在25秒内。起手或长时间断档时可下调。}
+  scoped:
+    - {pieces: 2, moves: [basic], bonus: 0.15}
+    - {pieces: 4, moves: [basic], bonus: 0.20}
+- name: 如影相随
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1193/detail
+  scoped: [{pieces: 2, moves: [follow_up, dash], bonus: 0.15}]
+  four_trigger:
+      label: 同属性追加攻击或冲刺攻击命中，每个招式可叠一次，持续15秒
+      max: 3
+      in_game: {attack_bonus: 0.04, critical_rate: 0.04}
 - name: 极地重金属
-  piece2:
-      out_game:
-          ice_damage_bonus: 0.1
-  piece4:
-      in_game:
-          common_damage_bonus: 0.2 # 增伤0.2, 碎冰0.2
+  piece2: {out_game: {ice_damage_bonus: 0.10}}
+  scoped: [{pieces: 4, moves: [basic, dash], bonus: 0.20}]
 - name: 河豚电音
-  piece2:
-      out_game:
-          penetration_radio: 0.08
-  piece4:
-      in_game:
-#          common_damage_bonus: 0.2 # 终结技增伤
-#          attack_bonus: 0.15 # 终结技触发攻击力加成12秒
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/193/detail
+  four_trigger:
+      label: 发动终结技后12秒
+      max: 1
+      in_game: {attack_bonus: 0.15}
+      default: {value: 0.4, reason: 通用参考假设每30秒释放一次终结技且伤害均匀分布，12秒攻击加成覆盖约40%的伤害。终结技本身的增伤另算。}
+  piece2: {out_game: {penetration_radio: 0.08}}
+  scoped: [{pieces: 4, moves: [ultimate], bonus: 0.20}]
 - name: 折枝剑歌
-  piece2:
-      out_game:
-          critical_damage: 0.16
-  piece4:
-      in_game:
-          critical_damage: 0.3
-          critical_rate: 0.12
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1000/detail
+  piece2: {out_game: {critical_damage: 0.16}}
+  panel_bonuses: [{stat: anomaly_mastery, at_least: 115, in_game: {critical_damage: 0.30}}]
+  four_trigger:
+      label: 任意队员施加冻结或触发碎冰后15秒
+      max: 1
+      in_game: {critical_rate: 0.12}
+      default: {value: 0, reason: 未指定冻结或碎冰窗口。异常掌控达到115时的暴伤单独按面板结算。}
 - name: 啄木鸟电音
-  piece2:
-      out_game:
-          critical_rate: 0.08
-  piece4:
-      in_game:
-          attack_bonus: 0.18 # 普攻、闪避反击、强化特殊技分别增加9%攻击力，6秒独立计算时间,稳定只有2层可以吃到
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/232/detail
+  piece2: {out_game: {critical_rate: 0.08}}
+  four_trigger:
+      label: 普攻、闪避反击、强化特殊技暴击后各维持6秒
+      max: 3
+      in_game: {attack_bonus: 0.09}
+      default: {value: 1, reason: 通用参考假设主要输出时维持一类招式的暴击层数。速切空窗或多类招式连续暴击时可调整。}
+- name: 雷暴重金属
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/153/detail
+  piece2: {out_game: {electric_damage_bonus: 0.10}}
+  four_trigger:
+      label: 场上存在感电敌人
+      max: 1
+      in_game: {attack_bonus: 0.28}
+      default: {value: 0, reason: 通用参考按敌人未感电计算。队伍能挂感电时，可填入感电期间打出的伤害占比。}
+- name: 激素朋克
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/151/detail
+  piece2: {out_game: {attack_bonus: 0.10}}
+  four_trigger:
+      label: 战斗中切入后10秒，每20秒最多一次
+      max: 1
+      in_game: {attack_bonus: 0.25}
+      default: {value: 0.5, reason: 通用参考假设每20秒触发一次且伤害均匀分布，10秒窗口覆盖约50%的伤害。爆发集中在切入后时可高于50%。}
 - name: 云岿如我
-  piece2:
-      out_game:
-          hp_bonus: 0.1
-  piece4:
-      in_game:
-          critical_rate: 0.12 # 发动[强化特殊技]、[连携技]、[终结技]时，暴击率提升4%，最多叠加3层，持续15秒
-          common_sheer_damage_bonus: 0.10 # 拥有3层效果时，造成的贯穿伤害提升10%
-- name: 静听佳音
-  piece2:
-      out_game:
-          attack_bonus: 0.1
-  piece4:
-      in_game:
-          common_damage_bonus: 0.24 # 队伍中任意角色通过[快速支援]入场时，全队角色获得1层[嘉音]，最多叠加3层，持续15秒，重复触发时刷新持续时间， 每拥有1层[嘉音]，通过[快速支援]入场的角色造成的伤害提升8%，该效果全队唯一。
-      buff:
-          common_damage_bonus: 0.24
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1347/detail
+  piece2: {out_game: {hp_bonus: 0.10}}
+  four_trigger:
+      label: 强化特殊技、连携技或终结技叠层，持续15秒
+      max: 3
+      in_game: {critical_rate: 0.04}
+  additional_triggers:
+    - key: 满层贯穿
+      label: 在三层同时生效时造成的贯穿伤害占比
+      max: 1
+      in_game: {common_sheer_damage_bonus: 0.10}
+  note: 平均层数和满三层时打出的贯穿伤害占比取决于出招时序，分别填写。
+- name: 静听嘉音
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1001/detail
+  piece2: {out_game: {attack_bonus: 0.10}}
+  four_trigger:
+      label: 快速支援入场者输出时具有的嘉音层数，每层持续15秒
+      max: 3
+      team: true
+      in_game: {common_damage_bonus: 0.08}
+      default: {value: 0, reason: 未指定主输出通过快速支援入场，按其未获得加成计算。确认入场手法后填受益层数。}
 - name: 山大王
-  piece4:
-      in_game:
-          critical_damage: 0.3
-      buff:
-          critical_damage: 0.3
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1346/detail
+  piece2: {in_game: {daze_bonus: 0.06}}
+  buff_specialty: stun
+  four_trigger:
+      label: 击破佩戴者发动强化特殊技或连携技后15秒
+      max: 1
+      specialty: stun
+      team: true
+      in_game: {critical_damage: 0.15}
+      wearer_crit_threshold: 0.50
+      default: {value: 0, reason: 未指定击破角色出招窗口。确认输出落在窗口后可调高；佩戴者暴击率达50%时增益翻倍。}
+  note: 两件增加攻击打出的失衡值。四件检查佩戴者的暴击率。
+- name: 原始朋克
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/798/detail
+  piece2: {in_game: {shield_bonus: 0.15}}
+  four_trigger:
+      label: 任意队员发动招架支援或回避支援后10秒，队伍同名唯一
+      max: 1
+      team: true
+      in_game: {common_damage_bonus: 0.15}
+      default: {value: 0, reason: 未指定支援事件时按未触发处理。}
+  note: 两件影响佩戴者施加的护盾量。
+- name: 呼啸沙龙
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2038/detail
+  piece2: {out_game: {wind_damage_bonus: 0.10}}
+  four_trigger:
+      label: 强化特殊技叠层，持续40秒
+      max: 2
+      in_game: {anomaly_proficiency: 25}
+  additional_triggers:
+    - key: 风化
+      label: 佩戴者触发风化后40秒
+      max: 1
+      in_game: {common_damage_bonus: 0.18}
+      default: {value: 0, reason: 未指定佩戴者触发风化。}
+- name: 囚徒手记
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1906/detail
+  piece2: {out_game: {ice_damage_bonus: 0.10}}
+  four_trigger:
+      label: 佩戴者触发异放后30秒
+      max: 1
+      in_game: {anomaly_proficiency: 48}
+      default: {value: 0, reason: 未指定佩戴者触发异放。}
+  additional_triggers:
+    - key: 冻结
+      label: 佩戴者触发冻结后30秒内的异常或紊乱伤害
+      max: 1
+      in_game: {anomaly_damage_bonus: 0.16}
+      default: {value: 0, reason: 未指定佩戴者触发冻结。}
+- name: 拂晓行纪
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2029/detail
+  piece2: {out_game: {ether_damage_bonus: 0.10}}
+  panel_bonuses: [{element: ether, in_game: {critical_damage: 0.30}}]
+  four_trigger:
+      label: 佩戴者发动强化特殊技或终结技后30秒
+      max: 1
+      in_game: {attack_bonus: 0.10}
+      default: {value: 1, reason: 参考窗口假设先放强化特殊技或终结技，随后30秒内输出；提前出手或断档需下调。}
+- name: 摇摆爵士
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/231/detail
+  piece2: {out_game: {energy_regen_bonus: 0.20}}
+  four_trigger:
+      label: 佩戴者发动连携技或终结技后12秒，队伍同名唯一
+      max: 1
+      team: true
+      in_game: {common_damage_bonus: 0.15}
+      default: {value: 0, reason: 未指定连携技或终结技后的输出窗口。}
+- name: 月光骑士颂
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1551/detail
+  piece2: {out_game: {energy_regen_bonus: 0.20}}
+  buff_specialty: support
+  four_trigger:
+      label: 支援佩戴者发动强化特殊技或终结技后25秒，队伍同名唯一
+      max: 1
+      specialty: support
+      team: true
+      in_game: {common_damage_bonus: 0.18}
+      default: {value: 0, reason: 未指定支援切入和出招时点，窗口比例可按主输出手法调整。}
+- name: 沧浪行歌
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1754/detail
+  piece2: {out_game: {physical_damage_bonus: 0.10}}
+  four_trigger:
+      label: 处于以太帷幕内及离开后15秒
+      max: 1
+      in_game: {critical_rate: 0.10}
+      default: {value: 0, reason: 未指定队伍开启以太帷幕。}
+  additional_triggers:
+    - key: 帷幕延展
+      label: 强攻佩戴者开启或延长以太帷幕后30秒
+      max: 1
+      specialty: attack
+      in_game: {critical_rate: 0.10, attack_bonus: 0.10}
+      default: {value: 0, reason: 未指定佩戴者开启或延长帷幕。}
+- name: 法厄同之歌
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1194/detail
+  piece2: {out_game: {anomaly_mastery_bonus: 0.08}}
+  four_trigger:
+      label: 任意队员发动强化特殊技后8秒
+      max: 1
+      in_game: {anomaly_proficiency: 45}
+  additional_triggers:
+    - key: 队友强化特殊技
+      label: 由另一名队员发动强化特殊技后的以太伤害窗口
+      max: 1
+      in_game: {ether_damage_bonus: 0.25}
+      default: {value: 0, reason: 没有指定队友的强化特殊技时点。}
+- name: 流光咏叹
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1750/detail
+  piece2: {out_game: {ether_damage_bonus: 0.10}}
+  four_trigger:
+      label: 普攻命中后8秒
+      max: 1
+      in_game: {anomaly_proficiency: 36}
+  additional_triggers:
+    - key: 失衡
+      label: 场上敌人进入失衡后18秒
+      max: 1
+      in_game: {common_damage_bonus: 0.25}
+      default: {value: 0, reason: 未指定敌人进入失衡的时点。}
+- name: 混沌爵士
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/800/detail
+  piece2: {out_game: {anomaly_proficiency: 30}}
+  piece4: {in_game: {fire_damage_bonus: 0.15, electric_damage_bonus: 0.15}}
+  four_trigger:
+      label: 后场以及切入后5秒的强化特殊技和支援攻击，保留效果冷却7.5秒
+      max: 1
+      moves: [special.ex, assist]
+      bonus: 0.20
+- name: 炎狱重金属
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/192/detail
+  piece2: {out_game: {fire_damage_bonus: 0.10}}
+  four_trigger:
+      label: 攻击命中灼烧目标后8秒
+      max: 1
+      in_game: {critical_rate: 0.28}
+      default: {value: 0, reason: 未指定目标灼烧，按没有触发计算。}
+- name: 獠牙重金属
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/104/detail
+  piece2: {out_game: {physical_damage_bonus: 0.10}}
+  four_trigger:
+      label: 任一队员向该目标施加强击后12秒
+      max: 1
+      in_game: {common_damage_bonus: 0.35}
+      default: {value: 0, reason: 未指定目标受到强击的时点。}
+- name: 自由蓝调
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/191/detail
+  piece2: {out_game: {anomaly_proficiency: 30}}
+  four_trigger:
+      label: 强化特殊技命中后8秒内，对该目标积累佩戴者对应属性异常，同属性唯一
+      team: true
+      same_element: true
+      max: 1
+      in_game: {buildup_resistance_reduction: 0.20}
+      default: {value: 0, reason: 未指定目标的异常积蓄窗口。}
+  note: 四件影响积蓄速度；单次伤害指标只计直接影响单次伤害的效果。
+- name: 荆棘玫瑰
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2121/detail
+  piece2: {out_game: {defense_bonus: 0.16}}
+  piece4: {in_game: {common_damage_bonus: 0.15}}
+  panel_bonuses:
+    - {stat: initial_defense, at_least: 1000, in_game: {critical_rate: 0.08}}
+    - {stat: initial_defense, at_least: 1800, in_game: {critical_rate: 0.08}}
+- name: 谶羽之誓
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/2116/detail
+  piece2: {out_game: {anomaly_proficiency: 30}}
+  four_trigger:
+      label: 进场或切入后15秒、以及在后场的输出
+      max: 1
+      in_game: {anomaly_proficiency: 50}
+      element_effect: {element: lumiflux, in_game: {anomaly_damage_bonus: 0.15}}
+  note: 流明佩戴者在同一窗口获得额外异常伤害。
+- name: 震星迪斯科
+  source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/152/detail
+  piece2: {out_game: {impact_bonus: 0.06}}
+  daze: [{pieces: 4, moves: [basic, dash, dodge], bonus: 0.20}]
+  note: 四件提高普攻、冲刺攻击、闪避反击对主要目标打出的失衡值。

@@ -1,9 +1,9 @@
 package res
 
-import _ "embed"
+import "embed"
 
-//go:embed VERSION.txt
-var VERSION string
+//go:embed agents.yml engines.yml driver.yml agent_skills.json
+var Catalog embed.FS
 
-//go:embed TITLE.txt
-var TITLE string
+//go:embed web_api_version.txt
+var WebAPIVersion string

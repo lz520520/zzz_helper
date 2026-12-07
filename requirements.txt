@@ -1,0 +1,6 @@
+rapidocr==3.10.0
+onnxruntime==1.32.0
+Pillow==12.3.0
+windows-capture==2.0.1; sys_platform == "win32"
+genshin==1.7.32
+aiohttp==3.14.5

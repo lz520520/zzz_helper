@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>米游社本人验证</title>
+<style>body{font:16px system-ui,sans-serif;text-align:center;margin:2rem 1rem;color:#283839}</style>
+<p id="status" role="status">正在加载米游社验证组件…</p>
+<script>
+  // The opaque iframe receives only public challenge parameters from the app.
+  window.addEventListener('message', function init(event) {
+    if (parent === window || event.source !== parent || event.origin !== new URL(location.href).origin) return
+    const {type, id, captchaId, riskType} = event.data || {}
+    if (type !== 'zzz-record-init' || !id || !captchaId) return
+    window.removeEventListener('message', init)
+    const target = event.origin
+    let finished = false
+    function finish(result) {
+      if (finished) return
+      finished = true
+      clearTimeout(timeout)
+      parent.postMessage({type:'zzz-record-result', id, ...result}, target)
+    }
+    const timeout = setTimeout(() => finish({error:true}), 25000)
+    const script = document.createElement('script')
+    script.src = 'https://act.mihoyo.com/common/event/libs/geetest-sdk/gt4.js'
+    script.onerror = () => finish({error:true})
+    script.onload = () => {
+      if (typeof window.initGeetest4 !== 'function') return finish({error:true})
+      try {
+        window.initGeetest4({captchaId, ...(riskType && {riskType}), language:'zho', product:'bind', protocol:'https://'}, widget => {
+          widget.onReady(() => {
+            clearTimeout(timeout)
+            document.getElementById('status').textContent = '请按米游社提示完成验证'
+            widget.showCaptcha()
+          }).onClose(() => finish({})).onError(() => finish({error:true})).onSuccess(() => {
+            const v = widget.getValidate()
+            if (!v?.lot_number || !v.captcha_output || !v.pass_token || !v.gen_time) return finish({error:true})
+            finish({proof:{lot_number:v.lot_number, captcha_output:v.captcha_output, pass_token:v.pass_token, gen_time:String(v.gen_time)}})
+          })
+        })
+      } catch (_) { finish({error:true}) }
+    }
+    document.head.appendChild(script)
+  })
+</script>
+</html>

@@ -1,14 +1,19 @@
 package models
 
+import "reflect"
+
 const (
 	AttrIce      = "ice"
 	AttrElectric = "electric"
 	AttrPhysical = "physical"
 	AttrFire     = "fire"
 	AttrEther    = "ether"
+	AttrWind     = "wind"
+	AttrLumiflux = "lumiflux"
 )
 
 const (
+	SpecialtyArmorer = "armorer" // 锋御
 	SpecialtyAttack  = "attack"  // 强攻
 	SpecialtyRupture = "rupture" // 命破
 	SpecialtyAnomaly = "anomaly" // 异常
@@ -36,27 +41,54 @@ type Damage struct {
 
 }
 type AgentAttribute struct {
-	HP                 float64 `yaml:"hp,omitempty" json:"hp,omitempty"`                                   // 生命值
-	Attack             float64 `yaml:"attack,omitempty" json:"attack,omitempty"`                           // 攻击力
-	Defense            float64 `yaml:"defense,omitempty" json:"defense,omitempty"`                         // 防御值
-	Impact             float64 `yaml:"impact,omitempty" json:"impact,omitempty"`                           // 冲击力
-	CriticalRate       float64 `yaml:"critical_rate,omitempty" json:"critical_rate,omitempty"`             // 暴击率
-	CriticalDamage     float64 `yaml:"critical_damage,omitempty" json:"critical_damage,omitempty"`         // 暴击伤害
-	AnomalyMastery     float64 `yaml:"anomaly_mastery,omitempty" json:"anomaly_mastery,omitempty"`         // 异常掌控
-	AnomalyProficiency float64 `yaml:"anomaly_proficiency,omitempty" json:"anomaly_proficiency,omitempty"` // 异常精通
-	PenetrationRadio   float64 `yaml:"penetration_radio,omitempty" json:"penetration_radio,omitempty"`     // 穿透率
-	Penetration        float64 `yaml:"penetration,omitempty" json:"penetration,omitempty"`                 // 穿透值
-	EnergyRegen        float64 `yaml:"energy_regen,omitempty" json:"energy_regen,omitempty"`               // 能量回复
-	SheerForce         float64 `yaml:"sheer_force,omitempty" json:"sheer_force,omitempty"`                 // 贯穿力
+	FinalDamageBonus           float64 `yaml:"final_damage_bonus,omitempty" json:"final_damage_bonus,omitempty"`
+	DamageTakenBonus           float64 `yaml:"damage_taken_bonus,omitempty" json:"damage_taken_bonus,omitempty"`
+	UnstunnedStunBonus         float64 `yaml:"unstunned_stun_bonus,omitempty" json:"unstunned_stun_bonus,omitempty"`
+	VeilVulnerabilityCap       float64 `yaml:"veil_vulnerability_cap,omitempty" json:"veil_vulnerability_cap,omitempty"`
+	BuildupBonus               float64 `yaml:"buildup_bonus,omitempty" json:"buildup_bonus,omitempty"`
+	DisorderDamageBonus        float64 `yaml:"disorder_damage_bonus,omitempty" json:"disorder_damage_bonus,omitempty"`
+	AbloomDamageBonus          float64 `yaml:"abloom_damage_bonus,omitempty" json:"abloom_damage_bonus,omitempty"`
+	WindReactionBonus          float64 `yaml:"wind_reaction_bonus,omitempty" json:"wind_reaction_bonus,omitempty"`
+	ElectricSharpBonus         float64 `yaml:"electric_sharp_bonus,omitempty" json:"electric_sharp_bonus,omitempty"`
+	EnergyPerTrigger           float64 `yaml:"energy_per_trigger,omitempty" json:"energy_per_trigger,omitempty"`
+	AdrenalineRegen            float64 `yaml:"adrenaline_regen,omitempty" json:"adrenaline_regen,omitempty"`
+	SharpEnergyRegen           float64 `yaml:"sharp_energy_regen,omitempty" json:"sharp_energy_regen,omitempty"`
+	ShieldBonus                float64 `yaml:"shield_bonus,omitempty" json:"shield_bonus,omitempty"`
+	DazeBonus                  float64 `yaml:"daze_bonus,omitempty" json:"daze_bonus,omitempty"`
+	AnomalyDamageBonus         float64 `yaml:"anomaly_damage_bonus,omitempty" json:"anomaly_damage_bonus,omitempty"`
+	AnomalyCritRate            float64 `yaml:"anomaly_crit_rate,omitempty" json:"anomaly_crit_rate,omitempty"`
+	ReactionCoefficientAdd     float64 `yaml:"reaction_coefficient_add,omitempty" json:"reaction_coefficient_add,omitempty"`
+	AnomalyCritDamage          float64 `yaml:"anomaly_crit_damage,omitempty" json:"anomaly_crit_damage,omitempty"`
+	EnergyGainBonus            float64 `yaml:"energy_gain_bonus,omitempty" json:"energy_gain_bonus,omitempty"`
+	BuildupResistanceReduction float64 `yaml:"buildup_resistance_reduction,omitempty" json:"buildup_resistance_reduction,omitempty"`
+	SharpCritDamage            float64 `yaml:"sharp_crit_damage,omitempty" json:"sharp_crit_damage,omitempty"`
+	FireSharpBonus             float64 `yaml:"fire_sharp_bonus,omitempty" json:"fire_sharp_bonus,omitempty"`
+	FireSharpIgnore            float64 `yaml:"fire_sharp_ignore,omitempty" json:"fire_sharp_ignore,omitempty"`
+	HP                         float64 `yaml:"hp,omitempty" json:"hp,omitempty"`                                   // 生命值
+	Attack                     float64 `yaml:"attack,omitempty" json:"attack,omitempty"`                           // 攻击力
+	Defense                    float64 `yaml:"defense,omitempty" json:"defense,omitempty"`                         // 防御值
+	Impact                     float64 `yaml:"impact,omitempty" json:"impact,omitempty"`                           // 冲击力
+	CriticalRate               float64 `yaml:"critical_rate,omitempty" json:"critical_rate,omitempty"`             // 暴击率
+	CriticalDamage             float64 `yaml:"critical_damage,omitempty" json:"critical_damage,omitempty"`         // 暴击伤害
+	AnomalyMastery             float64 `yaml:"anomaly_mastery,omitempty" json:"anomaly_mastery,omitempty"`         // 异常掌控
+	AnomalyProficiency         float64 `yaml:"anomaly_proficiency,omitempty" json:"anomaly_proficiency,omitempty"` // 异常精通
+	PenetrationRadio           float64 `yaml:"penetration_radio,omitempty" json:"penetration_radio,omitempty"`     // 穿透率
+	Penetration                float64 `yaml:"penetration,omitempty" json:"penetration,omitempty"`                 // 穿透值
+	EnergyRegen                float64 `yaml:"energy_regen,omitempty" json:"energy_regen,omitempty"`               // 能量回复
+	SheerForce                 float64 `yaml:"sheer_force,omitempty" json:"sheer_force,omitempty"`                 // 贯穿力
 
 	// 偏局内加成
+	ImpactBonus         float64 `yaml:"impact_bonus,omitempty" json:"impact_bonus,omitempty"`
+	EnergyRegenBonus    float64 `yaml:"energy_regen_bonus,omitempty" json:"energy_regen_bonus,omitempty"`
 	HPBonus             float64 `yaml:"hp_bonus,omitempty" json:"hp_bonus,omitempty"`                           // 生命值加成
 	DefenseBonus        float64 `yaml:"defense_bonus,omitempty" json:"defense_bonus,omitempty"`                 // 防御力加成
 	AttackBonus         float64 `yaml:"attack_bonus,omitempty" json:"attack_bonus,omitempty"`                   // 局内攻击加成
 	AnomalyMasteryBonus float64 `yaml:"anomaly_mastery_bonus,omitempty" json:"anomaly_mastery_bonus,omitempty"` // 异常掌控加成
 
-	CommonDamageBonus   float64 `yaml:"common_damage_bonus,omitempty" json:"common_damage_bonus,omitempty"`     // 通用伤害加成
-	IceDamageBonus      float64 `yaml:"ice_damage_bonus,omitempty" json:"ice_damage_bonus,omitempty"`           // 冰属性伤害加成
+	CommonDamageBonus   float64 `yaml:"common_damage_bonus,omitempty" json:"common_damage_bonus,omitempty"` // 通用伤害加成
+	IceDamageBonus      float64 `yaml:"ice_damage_bonus,omitempty" json:"ice_damage_bonus,omitempty"`       // 冰属性伤害加成
+	WindDamageBonus     float64 `yaml:"wind_damage_bonus,omitempty" json:"wind_damage_bonus,omitempty"`
+	LumifluxDamageBonus float64 `yaml:"lumiflux_damage_bonus,omitempty" json:"lumiflux_damage_bonus,omitempty"`
 	ElectricDamageBonus float64 `yaml:"electric_damage_bonus,omitempty" json:"electric_damage_bonus,omitempty"` // 电属性伤害加成
 	PhysicalDamageBonus float64 `yaml:"physical_damage_bonus,omitempty" json:"physical_damage_bonus,omitempty"` // 物理属性伤害加成
 	FireDamageBonus     float64 `yaml:"fire_damage_bonus,omitempty" json:"fire_damage_bonus,omitempty"`         // 火属性伤害加成
@@ -78,6 +110,8 @@ type AgentAttribute struct {
 func (a *AgentAttribute) Add(other AgentAttribute) {
 	a.AddWithoutBonus(other)
 
+	a.ImpactBonus += other.ImpactBonus
+	a.EnergyRegenBonus += other.EnergyRegenBonus
 	a.HPBonus += other.HPBonus
 	a.AttackBonus += other.AttackBonus
 	a.DefenseBonus += other.DefenseBonus
@@ -86,6 +120,30 @@ func (a *AgentAttribute) Add(other AgentAttribute) {
 }
 
 func (a *AgentAttribute) AddWithoutBonus(other AgentAttribute) {
+	a.FinalDamageBonus += other.FinalDamageBonus
+	a.DamageTakenBonus += other.DamageTakenBonus
+	a.UnstunnedStunBonus += other.UnstunnedStunBonus
+	a.VeilVulnerabilityCap += other.VeilVulnerabilityCap
+	a.BuildupBonus += other.BuildupBonus
+	a.DisorderDamageBonus += other.DisorderDamageBonus
+	a.AbloomDamageBonus += other.AbloomDamageBonus
+	a.WindReactionBonus += other.WindReactionBonus
+	a.ElectricSharpBonus += other.ElectricSharpBonus
+	a.EnergyPerTrigger += other.EnergyPerTrigger
+	a.AdrenalineRegen += other.AdrenalineRegen
+	a.SharpEnergyRegen += other.SharpEnergyRegen
+	a.ShieldBonus += other.ShieldBonus
+	a.DazeBonus += other.DazeBonus
+	a.AnomalyDamageBonus += other.AnomalyDamageBonus
+	a.AnomalyCritRate += other.AnomalyCritRate
+	a.ReactionCoefficientAdd += other.ReactionCoefficientAdd
+	a.AnomalyCritDamage += other.AnomalyCritDamage
+	a.EnergyGainBonus += other.EnergyGainBonus
+	a.BuildupResistanceReduction += other.BuildupResistanceReduction
+	a.SharpCritDamage += other.SharpCritDamage
+	a.SheerForce += other.SheerForce
+	a.FireSharpBonus += other.FireSharpBonus
+	a.FireSharpIgnore += other.FireSharpIgnore
 	a.HP += other.HP
 	a.Attack += other.Attack
 	a.Defense += other.Defense
@@ -101,6 +159,8 @@ func (a *AgentAttribute) AddWithoutBonus(other AgentAttribute) {
 
 	a.CommonDamageBonus += other.CommonDamageBonus
 	a.IceDamageBonus += other.IceDamageBonus
+	a.WindDamageBonus += other.WindDamageBonus
+	a.LumifluxDamageBonus += other.LumifluxDamageBonus
 	a.ElectricDamageBonus += other.ElectricDamageBonus
 	a.PhysicalDamageBonus += other.PhysicalDamageBonus
 	a.FireDamageBonus += other.FireDamageBonus
@@ -119,11 +179,29 @@ func (a *AgentAttribute) AddWithoutBonus(other AgentAttribute) {
 
 }
 
+// Scaled is used when resolving the effective layers of a preset, before
+// enumerating loadouts. Every field of AgentAttribute is an additive float.
+func (a AgentAttribute) Scaled(factor float64) AgentAttribute {
+	if factor == 0 {
+		return AgentAttribute{}
+	}
+	if factor == 1 {
+		return a
+	}
+	v := reflect.ValueOf(&a).Elem()
+	for i := 0; i < v.NumField(); i++ {
+		f := v.Field(i)
+		f.SetFloat(f.Float() * factor)
+	}
+	return a
+}
+
 func (this *AgentAttribute) AddDisk(set DriverDiskStat) {
 	this.CommonDamageBonus += set.Main.CommonDamageBonus
 	this.IceDamageBonus += set.Main.IceDamageBonus
 	this.FireDamageBonus += set.Main.FireDamageBonus
 	this.PhysicalDamageBonus += set.Main.PhysicalDamageBonus
+	this.WindDamageBonus += set.Main.WindDamageBonus
 	this.ElectricDamageBonus += set.Main.ElectricDamageBonus
 	this.EtherDamageBonus += set.Main.EtherDamageBonus
 
@@ -154,13 +232,19 @@ func (this *AgentAttribute) AddDisk(set DriverDiskStat) {
 	this.AnomalyMastery += set.Sub.AnomalyMastery
 	this.AnomalyMasteryBonus += set.Main.AnomalyMasteryBonus + set.Sub.AnomalyMasteryBonus
 
-	this.EnergyRegen += set.Main.EnergyRegen
+	this.EnergyRegenBonus += set.Main.EnergyRegen
+	this.ImpactBonus += set.Main.Impact
 }
 
-func (a *AgentAttribute) Fix() {
-	if a.CriticalRate > 1 {
-		a.CriticalRate = 1
+func CriticalRateCap(specialty string) float64 {
+	if specialty == SpecialtyArmorer {
+		return 2
 	}
+	return 1
+}
+
+func (a *AgentAttribute) Fix(critCap float64) {
+	a.CriticalRate = max(0, min(critCap, a.CriticalRate))
 	if a.PenetrationRadio > 1 {
 		a.PenetrationRadio = 1
 	}
@@ -177,17 +261,76 @@ type CommonAttribute struct {
 }
 
 type AgentInfo struct {
-	Name          string          `yaml:"name"` // 角色名称
-	SelfAttribute string          `yaml:"self_attribute"`
-	Specialty     string          `yaml:"specialty"`
-	Star          int             `yaml:"-"`
-	Stars         []AgentStar     `yaml:"stars"`
-	Attribute     AgentAttribute  `yaml:"attribute,omitempty"`
-	CorePassive   CommonAttribute `yaml:"core_passive,omitempty"`
-	Buff          AgentAttribute  `yaml:"buff,omitempty"`
+	StoredDamage          *StoredDamageRule          `yaml:"stored_damage,omitempty"`
+	RankNotes             map[int]string             `yaml:"rank_notes,omitempty"`
+	UnrevealedRanks       []int                      `yaml:"unrevealed_ranks,omitempty"`
+	Summon                *SummonRule                `yaml:"summon,omitempty"`
+	ReactionEvents        []ReactionEventRule        `yaml:"reaction_events,omitempty"`
+	Aftershocks           []AftershockRule           `yaml:"aftershocks,omitempty"`
+	SetCandidates         *SetCandidates             `yaml:"set_candidates,omitempty"`
+	CombatWindows         []CombatWindow             `yaml:"combat_windows,omitempty"`
+	CombatEffects         []CombatEffect             `yaml:"combat_effects,omitempty"`
+	Techniques            []SkillTechnique           `yaml:"core_hits,omitempty"`
+	SupportEngineTriggers map[string]TriggerEstimate `yaml:"support_engine_triggers,omitempty"`
+	SheerFrom             *SheerConversion           `yaml:"sheer_from,omitempty"`
+	InitialCritFromDamage float64                    `yaml:"initial_crit_from_damage,omitempty"`
+	CoreWindow            *CoreWindow                `yaml:"core_window,omitempty"`
+	GameID                int                        `yaml:"game_id,omitempty"`
+	Aliases               []string                   `yaml:"aliases,omitempty"`
+	Faction               string                     `yaml:"faction,omitempty"`
+	MaxPotential          int                        `yaml:"max_potential,omitempty"`
+	PotentialPanel        []AgentAttribute           `yaml:"potential_panel,omitempty"` // Cumulative permanent stats, locked through final stage.
+	Source                string                     `yaml:"source,omitempty"`
+	Growth                *AgentGrowth               `yaml:"growth,omitempty"`
+	MoveEffects           []MoveEffect               `yaml:"move_effects,omitempty"`
+	AttackAllyCore        []AgentAttribute           `yaml:"attack_ally_core,omitempty"` // Starting skill level, then A through F.
+	Rotation              *RotationPreset            `yaml:"rotation,omitempty"`
+	DamageModel           string                     `yaml:"damage_model,omitempty"`
+	Name                  string                     `yaml:"name"` // 角色名称
+	SelfAttribute         string                     `yaml:"self_attribute"`
+	Specialty             string                     `yaml:"specialty"`
+	Star                  int                        `yaml:"-"`
+	Stars                 []AgentStar                `yaml:"stars"`
+	Attribute             AgentAttribute             `yaml:"attribute,omitempty"`
+	CorePassive           CommonAttribute            `yaml:"core_passive,omitempty"`
+	Buff                  AgentAttribute             `yaml:"buff,omitempty"`
 
 	Features AgentFeatures `yaml:"-"` // 代理人特性
 
+}
+
+type SetCandidates struct {
+	Four   []string `yaml:"four" json:"four"`
+	Two    []string `yaml:"two" json:"two"`
+	Basis  string   `yaml:"basis" json:"basis"`
+	Source string   `yaml:"source" json:"source"`
+}
+
+// RotationPreset describes this agent's reference rotation before move-specific damage bonuses.
+type RotationPreset struct {
+	OptIn        bool                       `yaml:"opt_in,omitempty"`
+	Name         string                     `yaml:"name"`
+	Source       string                     `yaml:"source"`
+	Actions      []RotationAction           `yaml:"actions"`
+	AttackAlly   bool                       `yaml:"attack_ally,omitempty"`
+	MaxRank      *int                       `yaml:"max_rank,omitempty"`
+	Reason       string                     `yaml:"reason"`
+	SetTriggers  map[string]TriggerEstimate `yaml:"set_triggers,omitempty"`
+	EngineStacks map[string]TriggerEstimate `yaml:"engine_stacks,omitempty"`
+}
+
+// Multipliers lists the damage coefficient of one use at each effective skill level, starting at one.
+type RotationAction struct {
+	TechniqueRule *SkillTechnique `yaml:"-" json:"-"`
+	RateRow       *SkillRateRow   `yaml:"-" json:"-"`
+	Element       string          `yaml:"element,omitempty"`
+	Technique     string          `yaml:"technique,omitempty"`
+	Stage         string          `yaml:"stage,omitempty"`
+	Name          string          `yaml:"name"`
+	Move          string          `yaml:"move"`
+	Skill         string          `yaml:"skill"`
+	Count         int             `yaml:"count"`
+	Multipliers   []float64       `yaml:"multipliers"`
 }
 
 type AgentStar struct {
@@ -197,19 +340,29 @@ type AgentStar struct {
 	Buff    AgentAttribute `yaml:"buff,omitempty"`
 }
 type DamageParam struct {
-	AgentInfo    AgentInfo
-	DriverDisks  DriverDiskSet
-	WeaponEngine WeaponEngine
+	TeamThresholds []PanelBonus
+	HitScaleStat   string
+	CombatEffects  []ActiveCombatEffect
+	HitMove        string
+	Aftershock     bool
+	AgentInfo      AgentInfo
+	DriverDisks    DriverDiskSet
+	WeaponEngine   WeaponEngine
 
-	Attribute string // 属性
-	Improve   bool   // 提升
-	Stun      bool   // 失衡状态
+	Attribute  string // Wearer's attribute, used by equipment eligibility.
+	HitElement string // Selected stage's damage element. Empty follows the wearer.
+	Improve    bool   // 提升
+	Stun       bool   // 失衡状态
 
 	TestData TestData
 }
 type TestData struct {
-	LevelBase          float64 `json:"level_base"`           // 等级基数
-	MonsterBaseDefense float64 `json:"monster_base_defense"` // 怪物基础防御
+	AgentLevel          int      `json:"agent_level,omitempty"`
+	AnomalyReaction     string   `json:"anomaly_reaction,omitempty"`
+	ReactionCoefficient *float64 `json:"reaction_coefficient,omitempty"`
+	MonsterLevel        int      `json:"monster_level"`
+	LevelBase           float64  `json:"level_base"`           // 等级基数
+	MonsterBaseDefense  float64  `json:"monster_base_defense"` // 怪物基础防御
 
 	DamageMultiplier float64         `json:"damage_multiplier"` // 技能伤害倍率
 	Disk             DriverDiskStat  `json:"-"`
@@ -217,17 +370,31 @@ type TestData struct {
 }
 
 type WeaponEngineInfo struct {
-	Name  string         `yaml:"name"`
-	Star  int            `yaml:"-"`
-	Stars []WeaponEngine `yaml:"stars"`
+	Conditions   []EngineCondition `yaml:"conditions,omitempty" json:"conditions,omitempty"`
+	GameID       int               `yaml:"game_id,omitempty" json:"gameId,omitempty"`
+	Aliases      []string          `yaml:"aliases,omitempty" json:"aliases,omitempty"`
+	Source       string            `yaml:"source,omitempty" json:"source,omitempty"`
+	Growth       *EngineGrowth     `yaml:"growth,omitempty" json:"growth,omitempty"`
+	StackDefault *TriggerEstimate  `yaml:"stack_default,omitempty" json:"stackDefault,omitempty"`
+	Name         string            `yaml:"name" json:"name"`
+	Specialty    string            `yaml:"specialty,omitempty" json:"specialty,omitempty"`
+	Star         int               `yaml:"-" json:"-"`
+	Stars        []WeaponEngine    `yaml:"stars" json:"stars"`
 }
 type WeaponEngine struct {
-	Level   int            `yaml:"level"`
-	OutGame AgentAttribute `yaml:"out_game,omitempty"`
-	InGame  AgentAttribute `yaml:"in_game,omitempty"`
-	Buff    AgentAttribute `yaml:"buff,omitempty"`
+	Thresholds     []PanelBonus   `yaml:"-" json:"-"`
+	PassiveOutGame AgentAttribute `yaml:"passive_out_game,omitempty" json:"passiveOutGame,omitempty"`
+	Stacks         *EngineStacks  `yaml:"stacks,omitempty" json:"stacks,omitempty"`
+	UniqueBuff     bool           `yaml:"unique_buff,omitempty" json:"uniqueBuff,omitempty"`
+	Trigger        string         `yaml:"trigger,omitempty" json:"trigger,omitempty"`
+	TriggeredBuff  AgentAttribute `yaml:"triggered_buff,omitempty" json:"triggeredBuff,omitempty"`
+	Level          int            `yaml:"level" json:"rank"`
+	OutGame        AgentAttribute `yaml:"out_game,omitempty" json:"outGame"`
+	InGame         AgentAttribute `yaml:"in_game,omitempty" json:"inGame"`
+	Buff           AgentAttribute `yaml:"buff,omitempty" json:"buff"`
 }
 
 type AgentFeatures struct {
-	Attribute2Sheer func(attr AgentAttribute) float64 `yaml:"-"`
+	CritDamageToRate float64                           `yaml:"-"`
+	Attribute2Sheer  func(attr AgentAttribute) float64 `yaml:"-"`
 }
