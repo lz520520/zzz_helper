@@ -85,19 +85,24 @@ def observe(base, config):
             "sets": triggers, "engine": [engine["value"], engine["source"]] if engine else None}
 
 
-@contextmanager
 def isolated_server(app, destination, web=None):
+    tmp = destination.parent.resolve() / ("run-" + uuid.uuid4().hex)
+    tmp.mkdir(parents=True)
+    flags = ["-db", str(tmp / "isolated.db"), "-conf", str(tmp / "empty")]
+    if web is not None:
+        flags.extend(["-web", str(web.resolve())])
+    return server_in(app, tmp, flags)
+
+
+@contextmanager
+def server_in(app, directory, flags=()):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}"
-    tmp = destination.parent.resolve() / ("run-" + uuid.uuid4().hex)
-    tmp.mkdir(parents=True)
-    with (tmp / "server.log").open("wb") as log:
-        args = [str(app.resolve()), "-listen", f"127.0.0.1:{port}", "-db", str(tmp / "isolated.db"), "-conf", str(tmp / "empty")]
-        if web is not None:
-            args.extend(["-web", str(web.resolve())])
-        proc = subprocess.Popen(args, stdout=log, stderr=log, cwd=tmp,
+    with (directory / "server.log").open("wb") as log:
+        args = [str(app.resolve()), "-listen", f"127.0.0.1:{port}", *flags]
+        proc = subprocess.Popen(args, stdout=log, stderr=log, cwd=directory,
                                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         try:
             for _ in range(80):
@@ -106,7 +111,7 @@ def isolated_server(app, destination, web=None):
                     break
                 except OSError:
                     if proc.poll() is not None:
-                        raise RuntimeError(f"Isolated application exited during startup. See {tmp / 'server.log'}")
+                        raise RuntimeError(f"Isolated application exited during startup, code {proc.returncode}. See {log.name}")
                     time.sleep(.1)
             else:
                 raise TimeoutError("Local application did not start within eight seconds")

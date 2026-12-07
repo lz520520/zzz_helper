@@ -1,0 +1,103 @@
+name: CI and Release
+
+on:
+  push:
+    branches: [master]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and package Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      CGO_ENABLED: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          install: make mingw-w64-ucrt-x86_64-gcc
+
+      - name: Install OCR and battle record dependencies
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python -m pip install -r requirements.txt
+      - name: Test battle record sync
+        run: .\.venv\Scripts\python internal/lab/roster_test.py
+      - name: Run Go tests including screenshot OCR
+        shell: msys2 {0}
+        run: go test -count=1 ./...
+      - name: Build the application and matching web assets
+        shell: msys2 {0}
+        run: make build RELEASE_DIR=out/package
+      - name: Package Windows x64
+        working-directory: out/package
+        run: |
+          Copy-Item ../../requirements.txt, ../../readme.md -Destination .
+          New-Item -ItemType Directory -Path docs | Out-Null
+          Copy-Item ../../docs/team-rotation-modeling.md -Destination docs
+          Compress-Archive -LiteralPath zzz_helper.exe, frontend, docs, readme.md, requirements.txt -DestinationPath ../zzz_helper-windows-amd64.zip
+      - name: Start and verify the archived application
+        run: python test/model_audit/release_smoke.py out/zzz_helper-windows-amd64.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-amd64
+          path: out/zzz_helper-windows-amd64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: release-${{ github.ref }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-amd64
+      - name: Publish the tested ZIP and SHA-256 checksum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          archive=zzz_helper-windows-amd64.zip
+          if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+            gh release create "$TAG" --verify-tag --draft --title "$TAG" --generate-notes
+          elif [[ "$draft" == false ]]; then
+            gh release download "$TAG" --pattern "$archive" --pattern SHA256SUMS.txt --dir published
+            (cd published && sha256sum --check SHA256SUMS.txt)
+            exit 0
+          fi
+          sha256sum "$archive" > SHA256SUMS.txt
+          gh release upload "$TAG" "$archive" SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --draft=false

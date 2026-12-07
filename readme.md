@@ -2,7 +2,18 @@
 
 在游戏主机上运行 Go 服务。浏览器和 MCP 客户端共用一份 SQLite 库存、截图、配装计算和结果历史。Windows 支持游戏窗口采集。其他系统可以上传截图、同步国服战绩及运行模拟。
 
-## 启动
+## 下载 Windows 版
+
+从 [GitHub Releases](https://github.com/lz520520/zzz_helper/releases) 下载对应版本的 `zzz_helper-windows-amd64.zip`，解压到可写目录，在该目录运行 `.\zzz_helper.exe`，再打开[本机研究室](http://127.0.0.1:34119/)。程序已内置代理人、驱动盘和音擎模型，网页随包提供。可用 `Get-FileHash .\zzz_helper-windows-amd64.zip -Algorithm SHA256` 对照 Release 附件 `SHA256SUMS.txt`。
+
+截图识别和米游社同步还需要 64 位 Python 3.13。首次使用这两项功能时，在解压目录执行以下命令，然后启动或重启程序。
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+## 从源码启动
 
 需要 Go 1.25 或更高版本、可用于 CGO 的 C 编译器（Windows 可用 MinGW-w64）、Node.js 22.12 或更高版本，以及 Python 3.13。以下命令在项目根目录的 PowerShell 中执行。
 
@@ -17,6 +28,17 @@ go run .
 打开 [本机研究室](http://127.0.0.1:34119/)。开发时也可以运行 `npm --prefix frontend run dev`，Vite 将 API 请求转发给同机 Go 服务。OCR 模型随 Python 依赖安装，截图在本地识别。[RapidOCR 项目](https://github.com/RapidAI/RapidOCR)
 
 发布时用 `make build RELEASE_DIR=out/release-1` 将 Go 程序和对应网页构建到同一目录。在项目根目录运行 `.\out\release-1\zzz_helper.exe -web out/release-1/frontend/dist`，可通过 `-db`、`-conf`、`-python` 指向已有库存和配置。更新时构建到新的发布目录，再切换进程。Web 接口有不兼容的改动时，一并更新 `res/web_api_version.txt`。
+
+### 自动发布
+
+推送到 `master` 或向它提交拉取请求时，[GitHub Actions](https://github.com/lz520520/zzz_helper/actions/workflows/ci.yml) 会在 Windows x64 上运行 Go 测试、截图 OCR 和战绩同步测试，构建网页及程序，并启动解压后的成品验证。通过后可在该次运行的 Artifacts 中下载测试包。
+
+发布时，在要发布的提交上创建新的 `v主版本.次版本.修订号` 标签并推送。例如，选择 `v0.0.2` 时运行以下命令。该标签的测试通过后，GitHub 会生成发布说明，并把同一份 ZIP 和 SHA-256 校验文件附到 Release。
+
+```sh
+git tag -a v0.0.2 -m "v0.0.2"
+git push origin refs/tags/v0.0.2
+```
 
 ## 用自己的库存计算
 

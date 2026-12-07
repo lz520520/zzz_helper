@@ -5,13 +5,13 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
 import uuid
 
-from seed import HTTP, SEED, isolated_server, mcp, op, save
+from release_smoke import check_web_assets
+from seed import SEED, isolated_server, mcp, op, save
 from skills import ROOT
 from training_catalog import read
 
@@ -42,13 +42,7 @@ def release(app, web, scope, receipt):
             assert set(scope[key]) <= present
         assert set(scope["sets"]) <= set(ws["sets"])
         assert set(scope["engines"]) <= {e["name"] for e in ws["engineRules"]}
-        with HTTP.open(url+"/",timeout=10) as response:
-            html=response.read().decode()
-        assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"',html)
-        assert any(a.endswith(".js") for a in assets) and any(a.endswith(".css") for a in assets)
-        for asset in assets:
-            with HTTP.open(url+asset,timeout=10) as response:
-                assert response.status == 200 and len(response.read())>100
+        assets = check_web_assets(url)
         names = []
         for name in scope["agents"]:
             result=mcp(url,"training_preview",{"agent":name,"training":{"level":1,"core":0,"skills":{"basic_attack":1}}})
