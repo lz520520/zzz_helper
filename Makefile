@@ -1,21 +1,28 @@
-.PHONY: dev frontend build test sign
+.PHONY: dev frontend prepare build test sign
+.DEFAULT_GOAL := dev
 
 RELEASE_DIR ?= out
-WEB_DIST = $(abspath frontend/dist)
+export CGO_ENABLED := 0
+OCR_TARGET := $(shell go env GOOS)-$(shell go env GOARCH)
+OCR_BUNDLE := internal/ocr/assets/$(OCR_TARGET).zip
 
-dev:
-	go run .
+$(OCR_BUNDLE): cmd/prepare-ocr/main.go
+	go run ./cmd/prepare-ocr
 
 frontend:
 	npm --prefix frontend ci
-	npm --prefix frontend run build -- --outDir "$(WEB_DIST)"
+	npm --prefix frontend run build
 
-build: WEB_DIST = $(abspath $(RELEASE_DIR)/frontend/dist)
-build: frontend
-	go build -o "$(RELEASE_DIR)/" .
+prepare: frontend $(OCR_BUNDLE)
 
-test:
-	go test ./...
+dev: prepare
+	go run .
+
+build: prepare
+	go build -trimpath -ldflags="-s -w" -o "$(RELEASE_DIR)/" .
+
+test: prepare
+	go test -count=1 ./...
 
 sign:
 	go build -o out/ ./cmd/sign

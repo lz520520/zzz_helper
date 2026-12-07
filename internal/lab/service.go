@@ -1,39 +1,20 @@
 package lab
 
 import (
-	"bytes"
 	"context"
 	"database/sql"
-	_ "embed"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"runtime"
 	"sync"
 	"time"
 	"zzz_helper/modules/zzz/models"
 )
-
-//go:embed vision.py
-var visionWorker string
-
-//go:embed roster.py
-var rosterWorker string
-
-// Send the embedded source before the request. Passing an entire worker to -c
-// exceeds the Windows command-line limit as the vision rules grow.
-const pythonBootstrap = "import json,sys;exec(compile(json.loads(sys.stdin.readline()),'<zzz-helper>','exec'))"
 
 type Service struct {
 	plans       planWorker
 	Store       *Store
 	profileID   string
 	Catalog     *Catalog
-	python      string
 	ocrSlot     chan struct{}
 	gameMu      sync.Mutex
 	watchMu     sync.Mutex
@@ -42,78 +23,18 @@ type Service struct {
 	account     accountSession
 }
 
-func NewService(s *Store, c *Catalog, python string) *Service {
-	if python == "" {
-		relative := ".venv/bin/python"
-		if runtime.GOOS == "windows" {
-			relative = ".venv/Scripts/python.exe"
-		}
-		if p, e := filepath.Abs(relative); e == nil {
-			if _, err := os.Stat(p); err == nil {
-				python = p
-			}
-		}
-		if python == "" {
-			python = "python"
-		}
-	}
-	return &Service{Store: s, Catalog: c, python: python, ocrSlot: make(chan struct{}, 1)}
+func NewService(s *Store, c *Catalog) *Service {
+	return &Service{Store: s, Catalog: c, ocrSlot: make(chan struct{}, 1)}
 }
 func (s *Service) helper(ctx context.Context, op string, in, out any) error {
-	source := visionWorker
-	timeout := time.Minute
-	if op == "inventory_filter" || op == "inventory_slot" {
-		timeout = 3 * time.Minute
-	}
 	if op == "roster" || op == "account_profile" {
-		source = rosterWorker
-		timeout = 5 * time.Minute
+		ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+		defer cancel()
+		return s.recordCall(ctx, op, in.(map[string]any), out)
 	}
-	if op == "ocr" {
-		select {
-		case s.ocrSlot <- struct{}{}:
-			defer func() { <-s.ocrSlot }()
-		case <-ctx.Done():
-			return ctx.Err()
-		}
-	}
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	body, err := json.Marshal(in)
-	if err != nil {
-		return err
-	}
-	cmd := exec.CommandContext(ctx, s.python, "-X", "utf8", "-c", pythonBootstrap, op)
-	header, _ := json.Marshal(source)
-	cmd.Stdin = io.MultiReader(bytes.NewReader(header), bytes.NewReader([]byte{'\n'}), bytes.NewReader(body))
-	if op == "roster" {
-		cmd.Stderr = &progressWriter{publish: s.setRosterProgress}
-	}
-	raw, err := cmd.Output()
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	if err != nil {
-		return fmt.Errorf("本地 %s 组件启动失败，请按 requirements.txt 安装依赖并核对 Python 路径：%w", op, err)
-	}
-	return decodeHelperReply(op, raw, out)
-}
-
-func decodeHelperReply(op string, raw []byte, out any) error {
-	var status struct {
-		Error        string `json:"error"`
-		LoginExpired bool   `json:"loginExpired"`
-	}
-	if err := json.Unmarshal(raw, &status); err != nil {
-		return fmt.Errorf("本地 %s 返回了无效数据", op)
-	}
-	if (op == "roster" || op == "account_profile") && status.LoginExpired {
-		return errLoginExpired
-	}
-	if status.Error != "" {
-		return fmt.Errorf("%s", status.Error)
-	}
-	return json.Unmarshal(raw, out)
+	b := visionBatch{service: s}
+	defer b.close()
+	return b.call(ctx, op, in, out)
 }
 
 type Workspace struct {

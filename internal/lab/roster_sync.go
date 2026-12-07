@@ -1,7 +1,6 @@
 package lab
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -42,31 +41,6 @@ func (s *Service) setRosterProgress(p RosterProgress) {
 	s.account.mu.Lock()
 	s.account.progress = p
 	s.account.mu.Unlock()
-}
-
-// os/exec can split or combine worker lines in a single Write.
-type progressWriter struct {
-	line    bytes.Buffer
-	publish func(RosterProgress)
-}
-
-func (w *progressWriter) Write(data []byte) (int, error) {
-	n := len(data)
-	for len(data) > 0 {
-		line, rest, end := bytes.Cut(data, []byte{'\n'})
-		if w.line.Len()+len(line) <= 8192 {
-			w.line.Write(line)
-		}
-		if end {
-			var p RosterProgress
-			if json.Unmarshal(w.line.Bytes(), &p) == nil && (p.Stage == "account" || p.Stage == "list" || p.Stage == "details") && p.Completed >= 0 && p.Completed <= p.Total {
-				w.publish(p)
-			}
-			w.line.Reset()
-		}
-		data = rest
-	}
-	return n, nil
 }
 
 type RosterAction struct {
@@ -203,9 +177,7 @@ func (s *Service) syncRoster(ctx context.Context, in RosterSyncInput, worker fun
 		a.setPending(&pendingRoster{uid: p.uid, progress: p.progress, audit: audit})
 		verify := map[string]any{"cookies": cookies, "device": login.Device, "path": p.path, "trace": p.trace,
 			"proof": map[string]string{"lot_number": proof.Lot, "captcha_output": proof.Output, "pass_token": proof.Pass, "gen_time": proof.Time}}
-		var receipt struct {
-			Approved string `json:"approved"`
-		}
+		var receipt recordReceipt
 		if err := call(verify, &receipt); err != nil {
 			return RosterSyncResult{}, err
 		}
@@ -228,15 +200,7 @@ func (s *Service) syncRoster(ctx context.Context, in RosterSyncInput, worker fun
 	}
 	args["approved"] = a.approved
 	args["approvedUID"] = a.approvedUID
-	var reply struct {
-		Roster
-		Action     *RosterAction   `json:"action"`
-		Path       string          `json:"path"`
-		Trace      string          `json:"trace"`
-		Progress   json.RawMessage `json:"progress"`
-		Audit      RosterAudit     `json:"audit"`
-		RetryError string          `json:"retryError"`
-	}
+	var reply recordReply
 	if err := call(args, &reply); err != nil {
 		return RosterSyncResult{}, err
 	}

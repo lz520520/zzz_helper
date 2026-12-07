@@ -8,11 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/netip"
 	"net/url"
-	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -122,7 +122,7 @@ func directServiceHost(authority string, local netip.Addr) bool {
 	return ip.IsLoopback() || ip == local
 }
 
-func New(profiles *lab.Profiles, frontend string, access Access) http.Handler {
+func New(profiles *lab.Profiles, frontend fs.FS, access Access) http.Handler {
 	var mu sync.Mutex
 	handlers := map[*lab.Service]http.Handler{}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -154,7 +154,7 @@ func New(profiles *lab.Profiles, frontend string, access Access) http.Handler {
 	})
 }
 
-func profileHandler(profiles *lab.Profiles, svc *lab.Service, id, frontend, token string) http.Handler {
+func profileHandler(profiles *lab.Profiles, svc *lab.Service, id string, frontend fs.FS, token string) http.Handler {
 	s := &Server{rest: http.NewServeMux(), mcp: mcp.NewServer(&mcp.Implementation{Name: "zzz-drive-lab", Version: "1.0.0"}, &mcp.ServerOptions{Instructions: "先读取 workspace。截图工具返回可供视觉分析的 PNG。优先复核低置信度记录，词条百分比用小数。evaluate 和 optimize 按代理人和场景取招式占比与套装触发估算。有循环依据时可用 weights_save 和 set_trigger_save 分别缓存。计算不会改动实际佩戴。"})}
 	s.profiles, s.svc = profiles, svc
 	operation(s, "profile_list", "列出本机独立的账号库存与当前选择。", func(ctx context.Context, _ empty) ([]lab.Profile, error) { return profiles.List(ctx) })
@@ -283,7 +283,7 @@ func profileHandler(profiles *lab.Profiles, svc *lab.Service, id, frontend, toke
 		}
 		fail(w, http.StatusNotFound, fmt.Errorf("当前服务没有此操作接口，请核对网页与 Go 服务版本"))
 	})
-	files := http.FileServer(http.Dir(frontend))
+	files := http.FileServerFS(frontend)
 	s.rest.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
@@ -292,8 +292,8 @@ func profileHandler(profiles *lab.Profiles, svc *lab.Service, id, frontend, toke
 		}
 		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
 			w.Header().Set("Cache-Control", "no-cache")
-			if _, err := os.Stat(frontend + "/index.html"); err != nil {
-				http.Error(w, "请先在 frontend 执行 npm ci 和 npm run build", 503)
+			if _, err := fs.Stat(frontend, "index.html"); err != nil {
+				http.Error(w, "找不到网页入口 index.html", http.StatusServiceUnavailable)
 				return
 			}
 		}

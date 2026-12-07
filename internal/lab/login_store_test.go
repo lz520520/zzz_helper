@@ -56,7 +56,7 @@ func TestLoginAcrossRestarts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := NewService(db, c, "")
+	s := NewService(db, c)
 	ctx := context.Background()
 	const token = "dummy-account-token-for-restart-test"
 	deviceFile := filepath.Join(dir, "expected-device-hash")

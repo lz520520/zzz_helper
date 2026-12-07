@@ -5,13 +5,13 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import uuid
 
-from release_smoke import check_web_assets
-from seed import SEED, isolated_server, mcp, op, save
+from seed import HTTP, SEED, isolated_server, mcp, op, save
 from skills import ROOT
 from training_catalog import read
 
@@ -26,13 +26,22 @@ def digest(path):
         return hashlib.file_digest(stream,"sha256").hexdigest()
 
 
-def release(app, web, scope, receipt):
+def check_web_assets(url):
+    with HTTP.open(url + "/", timeout=10) as response:
+        assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', response.read().decode())
+    assert any(path.endswith(".js") for path in assets) and any(path.endswith(".css") for path in assets)
+    for asset in assets:
+        with HTTP.open(url + asset, timeout=10) as response:
+            assert response.status == 200 and len(response.read()) > 100, asset
+    return assets
+
+
+def release(app, scope, receipt):
     bundle = receipt.parent/("release-"+uuid.uuid4().hex[:12])
     bundle.mkdir()
     built = bundle/app.name
     shutil.copy2(app,built)
-    shutil.copytree(web,bundle/"frontend"/"dist")
-    with isolated_server(built, receipt, bundle/"frontend"/"dist") as url:
+    with isolated_server(built, receipt) as url:
         ws = op(url,"workspace",{})
         assert not ws["agents"] and not ws["discs"]
         models = op(url,"model_catalog",{})
@@ -52,9 +61,9 @@ def release(app, web, scope, receipt):
                   "engines":sorted(scope["engines"]),"startingAgents":0,"startingDiscs":0})
 
 
-def fingerprint(app,web,directory):
+def fingerprint(app,directory):
     inputs={"application":digest(app),"inventory":digest(directory/"inventory.json")}
-    for folder,prefix in ((web,"web"),(directory/"public","public"),(directory/"wiki","wiki"),(ROOT/"res","catalog"),(HERE,"checks")):
+    for folder,prefix in ((directory/"public","public"),(directory/"wiki","wiki"),(ROOT/"res","catalog"),(HERE,"checks")):
         for path in sorted(folder.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and (prefix!="checks" or path.suffix==".py"):
                 inputs[prefix+"/"+path.relative_to(folder).as_posix()]=digest(path)
@@ -181,14 +190,13 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for key in ("directory","app","output"):
         p.add_argument("--"+key,type=Path,required=True)
-    p.add_argument("--web",type=Path,default=ROOT/"frontend"/"dist")
     p.add_argument("--resume",action="store_true",help="Reuse successful receipts only for exactly these inputs and scripts")
     a=p.parse_args()
-    directory,app,web,out=(getattr(a,k).resolve() for k in ("directory","app","web","output"))
+    directory,app,out=(getattr(a,k).resolve() for k in ("directory","app","output"))
     out.mkdir(parents=True,exist_ok=True)
     scope=directory/"wiki"/"scope.json"
     snapshot=directory/"inventory.json"
-    key=fingerprint(app,web,directory)
+    key=fingerprint(app,directory)
     checkpoint=out/"stages.json"
     status=read(checkpoint) if a.resume and checkpoint.exists() else {}
     if status.get("fingerprint")!=key:
@@ -199,7 +207,7 @@ def main():
             continue
         print(f"[{name}]",flush=True)
         if name=="release":
-            release(app,web,read(scope),receipt)
+            release(app,read(scope),receipt)
         else:
             script="inventory" if name=="inventory-reference" else name
             args=[sys.executable,"-X","utf8",str(HERE/(script+".py")),"--app",str(app),"--receipt",str(receipt)]

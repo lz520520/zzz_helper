@@ -4,36 +4,33 @@
 
 ## 下载 Windows 版
 
-从 [GitHub Releases](https://github.com/lz520520/zzz_helper/releases) 下载对应版本的 `zzz_helper-windows-amd64.zip`，解压到可写目录，在该目录运行 `.\zzz_helper.exe`，再打开[本机研究室](http://127.0.0.1:34119/)。程序已内置代理人、驱动盘和音擎模型，网页随包提供。可用 `Get-FileHash .\zzz_helper-windows-amd64.zip -Algorithm SHA256` 对照 Release 附件 `SHA256SUMS.txt`。
+1. 在 [GitHub Releases](https://github.com/lz520520/zzz_helper/releases) 下载单文件版 `zzz_helper-windows-amd64.exe`，放进可写目录。可用 `Get-FileHash .\zzz_helper-windows-amd64.exe -Algorithm SHA256` 对照同一 Release 的 `SHA256SUMS.txt`。
+2. 双击 EXE，或在该目录的 PowerShell 运行 `.\zzz_helper-windows-amd64.exe`。控制台会显示服务地址。
+3. 打开[本机研究室](http://127.0.0.1:34119/)。可以直接上传第一张驱动盘截图，或进入「米游社账号」导入战绩。默认库存位于工作目录的 `db/cache.db`。更新程序时先关闭旧服务，再从同一目录运行新 EXE。
 
-截图识别和米游社同步还需要 64 位 Python 3.13。首次使用这两项功能时，在解压目录执行以下命令，然后启动或重启程序。
+Windows x64 成品内置网页、建模数据、SQLite、PP-OCRv6 small 检测与识别模型、ONNX Runtime CPU 推理库及其运行库。首次识别时会在 `%LOCALAPPDATA%\zzz_helper\ocr` 下创建按版本隔离的缓存，断网也能识别本地截图。运行程序无需安装 Python、Node.js、Go 或单独配置 OCR。Go 主程序以 `CGO_ENABLED=0` 构建，通过原生接口调用随包的 ONNX Runtime。
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-```
+## 从源码构建
 
-## 从源码启动
-
-需要 Go 1.25 或更高版本、可用于 CGO 的 C 编译器（Windows 可用 MinGW-w64）、Node.js 22.12 或更高版本，以及 Python 3.13。以下命令在项目根目录的 PowerShell 中执行。
+在仓库根目录的 PowerShell 中执行以下命令。需要 Go 1.25 或更高版本及 Node.js 22.12 或更高版本。构建 Windows 包时，资源准备工具会从 Visual Studio 的 C++ 工具集查找目标架构的可再发行 DLL。使用自定义目录时可向 `prepare-ocr` 传入 `-crt <Microsoft.VC*.CRT目录>`。[Microsoft 可再发行文件说明](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
 
 ```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
+$env:CGO_ENABLED = '0'
 npm --prefix frontend ci
 npm --prefix frontend run build
-go run .
+go run ./cmd/prepare-ocr
+go test ./...
+go build -trimpath -ldflags="-s -w" -o out/zzz_helper-windows-amd64.exe .
+.\out\zzz_helper-windows-amd64.exe
 ```
 
-打开 [本机研究室](http://127.0.0.1:34119/)。开发时也可以运行 `npm --prefix frontend run dev`，Vite 将 API 请求转发给同机 Go 服务。OCR 模型随 Python 依赖安装，截图在本地识别。[RapidOCR 项目](https://github.com/RapidAI/RapidOCR)
-
-发布时用 `make build RELEASE_DIR=out/release-1` 将 Go 程序和对应网页构建到同一目录。在项目根目录运行 `.\out\release-1\zzz_helper.exe -web out/release-1/frontend/dist`，可通过 `-db`、`-conf`、`-python` 指向已有库存和配置。更新时构建到新的发布目录，再切换进程。Web 接口有不兼容的改动时，一并更新 `res/web_api_version.txt`。
+资源准备工具从固定版本的上游发行包读取模型与推理库并校验 SHA-256。构建工具安装了 Make 时也可以运行 `make build`，Windows 默认生成 `out/zzz_helper.exe`。开发时可执行 `go run .`，并按需运行 `npm --prefix frontend run dev`。可通过 `-db` 和 `-conf` 指向已有库存和配置，`-web` 可指定开发网页目录。Web 接口有不兼容改动时，一并更新 `res/web_api_version.txt`。
 
 ### 自动发布
 
-推送到 `master` 或向它提交拉取请求时，[GitHub Actions](https://github.com/lz520520/zzz_helper/actions/workflows/ci.yml) 会在 Windows x64 上运行 Go 测试、截图 OCR 和战绩同步测试，构建网页及程序，并启动解压后的成品验证。通过后可在该次运行的 Artifacts 中下载测试包。
+推送到 `master` 或向它提交拉取请求时，GitHub Actions 会在 Windows x64 上运行 Go 测试，构建单个 EXE，并在空目录用成品验证网页、SQLite、回环监听与截图 OCR。可以在该次运行的 Artifacts 下载成品。[CI 工作流](https://github.com/lz520520/zzz_helper/actions/workflows/ci.yml)
 
-发布时，在要发布的提交上创建新的 `v主版本.次版本.修订号` 标签并推送。例如，选择 `v0.0.2` 时运行以下命令。该标签的测试通过后，GitHub 会生成发布说明，并把同一份 ZIP 和 SHA-256 校验文件附到 Release。
+发布时给目标提交推送一个新的 `v主版本.次版本.修订号` 标签。以下以 `v0.0.2` 为例。该标签通过测试后，GitHub Release 会附上同一份 EXE 和 SHA-256 校验文件。
 
 ```sh
 git tag -a v0.0.2 -m "v0.0.2"
@@ -63,10 +60,10 @@ git push origin refs/tags/v0.0.2
 本机客户端连接 `http://127.0.0.1:34119/mcp`，传输方式为 Streamable HTTP。网页和 MCP 默认免令牌，仅接受游戏主机自身的连接。要让另一台电脑也能直接访问，在游戏主机启动时填入那台电脑的 IP。可重复使用 `-allow-client` 指定多台电脑。
 
 ```powershell
-go run . -listen 0.0.0.0:34119 -allow-client 192.168.1.20
+.\zzz_helper-windows-amd64.exe -listen 192.168.1.10:34119 -allow-client 192.168.1.20
 ```
 
-将示例中的 `192.168.1.20` 换成客户端地址。浏览器打开 `http://<游戏主机IP>:34119/`，MCP 客户端连接同一地址下的 `/mcp`。获准的设备可以读写库存、采集截图和操作游戏窗口。若选用令牌认证，在启动服务前设置 `ZZZ_MCP_TOKEN`，网页会提示输入令牌，MCP 客户端通过 `Authorization: Bearer <令牌>` 发送。跨公网部署时使用 HTTPS 反向代理。服务使用 [官方 MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk)。
+示例中的 `192.168.1.10` 是游戏主机上要监听的网卡，`192.168.1.20` 是获准访问的客户端。默认只监听 `127.0.0.1`，程序拒绝 `0.0.0.0`、`[::]` 和省略主机名的监听地址。浏览器打开 `http://<游戏主机IP>:34119/`，MCP 客户端连接同一地址下的 `/mcp`。获准的设备可以读写库存、采集截图和操作游戏窗口。若选用令牌认证，在启动服务前设置 `ZZZ_MCP_TOKEN`，网页会提示输入令牌，MCP 客户端通过 `Authorization: Bearer <令牌>` 发送。跨公网部署时使用 HTTPS 反向代理。服务使用 [官方 MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk)。
 
 | 工作 | 工具 |
 | --- | --- |
@@ -99,10 +96,4 @@ go run . -listen 0.0.0.0:34119 -allow-client 192.168.1.20
 
 Windows 使用当前用户的 DPAPI 保护登录数据。Linux 和 macOS 使用 AES-GCM，密钥保存在当前用户配置目录下的 `zzz-drive-lab/miyoushe.key`，仅该系统用户可读写。登录二维码和本人验证结果只在本次操作中使用。[Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)
 
-```powershell
-go test ./...
-.\.venv\Scripts\python internal/lab/roster_test.py
-npm --prefix frontend run build
-```
-
-安装项目虚拟环境后，Go 测试还会调用实际 OCR，逐项核对仓库截图。独立的米游社签到命令仍可用 `go run ./cmd/sign` 启动，沿用 `conf/config.yml` 中的签到配置。
+如需在成品上复验，先按上文构建 EXE，再运行 `pwsh -File test/model_audit/release_smoke.ps1 -Executable out/zzz_helper-windows-amd64.exe`。测试会在临时目录验证从启动、截图入库到重启读取的完整过程。离线模型研究脚本的单独依赖见[本地模型验收](test/model_audit/README.md)。独立的米游社签到命令可用 `go run ./cmd/sign` 启动，沿用 `conf/config.yml` 的配置。

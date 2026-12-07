@@ -4,13 +4,15 @@
 
 ```powershell
 $auditDir = '.cache/model-audit-20261205'
+$env:CGO_ENABLED = '0'
+go run ./cmd/prepare-ocr
 npm --prefix frontend run build
 go test ./...
 go build -o "$auditDir/zzz-audited.exe" .
 python -X utf8 test/model_audit/verify.py --directory $auditDir --app "$auditDir/zzz-audited.exe" --output "$auditDir/final" --resume
 ```
 
-验证器将程序和 Web 静态资源复制到独立目录，以空数据库和空配置启动。先从 MCP 读取内置规则，再由后续各阶段在独立的临时账号中导入库存副本。所有请求均发送到回环地址。每个阶段通过后保存回执，程序、Web 资源、规则、来源、快照或验收脚本发生变化时会重新核验。
+模型审查脚本使用 Python 和 PyYAML。验证器将单个 EXE 复制到独立目录，以空数据库和空配置启动。先从 MCP 读取内置规则，再由后续各阶段在独立的临时账号中导入库存副本。所有请求均发送到回环地址。每个阶段通过后保存回执，程序、规则、来源、快照或验收脚本发生变化时会重新核验。单文件发布验收可单独执行 `pwsh -File test/model_audit/release_smoke.ps1 -Executable out/zzz_helper-windows-amd64.exe`。
 
 部署后用 `node test/model_audit/analysis_preview.cjs http://127.0.0.1:34119` 在实际访问的端口验证配装分析。脚本使用 Playwright，从菲欧妮详情进入页面，读取并调整技能等级、勾选四件和两件套、改变敌人等级，并检查面板内错误。可通过第二个参数指定已导入且记录了五项技能的代理人。`PLAYWRIGHT_MODULE` 和 `CHROME_PATH` 可分别指向已有的 Playwright 模块与 Chrome。
 

@@ -137,7 +137,7 @@ func TestInterruptedProofKeepsCheckpointAndLogin(t *testing.T) {
 	if _, err = s.syncRoster(ctx, RosterSyncInput{UID: "123"}, worker); err != nil || stage != 6 {
 		t.Fatal("duplicate challenge")
 	}
-	restored := NewService(s.Store, s.Catalog, s.python)
+	restored := NewService(s.Store, s.Catalog)
 	if !restored.accountState(ctx).Connected || restored.account.approved != "" || restored.account.pending != nil {
 		t.Fatal("restart credential scope")
 	}

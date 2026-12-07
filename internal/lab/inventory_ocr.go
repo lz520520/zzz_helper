@@ -17,7 +17,8 @@ type inventoryReading struct {
 	BadgeBounds []int `json:"badgeBounds"`
 }
 
-var visionRevision = fmt.Sprintf("%x", sha256.Sum256([]byte(visionWorker)))
+// Bump when recognition, normalization or row validation changes.
+const visionRevision = "ppocr-v6-small-go-1"
 
 func (s *Service) inventoryOCR(ctx context.Context, call visionCall, imageID string, scope ScanRangeInput, sets []string, request map[string]any) (Scan, error) {
 	sorted := slices.Clone(sets)

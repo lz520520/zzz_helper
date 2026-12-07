@@ -78,19 +78,11 @@ func TestDiscFreeRoundTripAndReplacement(t *testing.T) {
 	closeTo(t, again.Panel.Attack, b.Panel.Attack)
 }
 
-func TestSkillTextAndChunkedProgress(t *testing.T) {
+func TestSkillText(t *testing.T) {
 	old := []Skill{{Details: []string{"普通攻击：热身 点按 <IconMap:Icon_Normal> 发动：\\n<color=#FF5521>火属性伤害</color>{LAYOUT_CONSOLECONTROLLER#操作杆}{LAYOUT_FALLBACK#摇杆}<span style=\"color: #fff\">[状态]</span></Term>"}}}
 	formatSkills(old, true)
 	if len(old[0].Items) != 1 || old[0].Items[0].Title != "普通攻击：热身" || old[0].Items[0].Text != "点按 〔普攻〕 发动：\n火属性伤害摇杆[状态]" || strings.Contains(old[0].Details[0], "IconMap") {
 		t.Fatal(old)
-	}
-	var events []RosterProgress
-	w := progressWriter{publish: func(p RosterProgress) { events = append(events, p) }}
-	for _, part := range []string{"noise\n{\"stage\":\"details\",\"completed\":", "1,\"total\":2,\"current\":\"代理人\"}\n{\"stage\":\"details\",\"completed\":2,\"total\":2}\n"} {
-		_, _ = w.Write([]byte(part))
-	}
-	if len(events) != 2 || events[0].Current != "代理人" || events[1].Completed != 2 {
-		t.Fatal(events)
 	}
 }
 

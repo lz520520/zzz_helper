@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -46,7 +47,7 @@ func TestWebOperationContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := New(testProfiles(t, lab.NewService(store, catalog, "")), t.TempDir(), Access{})
+	handler := New(testProfiles(t, lab.NewService(store, catalog)), os.DirFS(t.TempDir()), Access{})
 	version := strings.TrimSpace(res.WebAPIVersion)
 	for _, test := range []struct {
 		method, operation, version string
@@ -93,7 +94,7 @@ func TestAuthenticatedMCPBehindProxy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(New(testProfiles(t, lab.NewService(store, c, "")), t.TempDir(), Access{Token: "test-token"}))
+	srv := httptest.NewServer(New(testProfiles(t, lab.NewService(store, c)), os.DirFS(t.TempDir()), Access{Token: "test-token"}))
 	defer srv.Close()
 	for _, token := range []string{"wrong-token", "test-token"} {
 		client := mcp.NewClient(&mcp.Implementation{Name: "remote", Version: "1"}, nil)
@@ -126,9 +127,9 @@ func TestMCPAndWebShareState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc := lab.NewService(store, c, "")
+	svc := lab.NewService(store, c)
 	profiles := testProfiles(t, svc)
-	handler := New(profiles, t.TempDir(), Access{})
+	handler := New(profiles, os.DirFS(t.TempDir()), Access{})
 	srv := httptest.NewServer(handler)
 	defer srv.Close()
 	resp, err := http.Post(srv.URL+"/api/op/agent_save", "application/json", bytes.NewBufferString(`{"name":"星见雅","rank":2}`))
@@ -204,7 +205,7 @@ func TestMCPAndWebShareState(t *testing.T) {
 			req.Header.Set("X-Forwarded-For", test.trusted)
 		}
 		w := httptest.NewRecorder()
-		New(profiles, t.TempDir(), access).ServeHTTP(w, req)
+		New(profiles, os.DirFS(t.TempDir()), access).ServeHTTP(w, req)
 		if w.Code != test.code {
 			t.Errorf("host %s at %s for peer %s, origin %q: got %d, want %d", test.host, test.localIP, test.peer, test.origin, w.Code, test.code)
 		}

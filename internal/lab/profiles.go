@@ -67,7 +67,7 @@ func (p *Profiles) open(id string) (*Service, error) {
 		return nil, err
 	}
 	store.userConfigDir = p.root.Store.userConfigDir
-	s := NewService(store, p.root.Catalog, p.root.python)
+	s := NewService(store, p.root.Catalog)
 	s.profileID = id
 	p.opened[id] = s
 	return s, nil

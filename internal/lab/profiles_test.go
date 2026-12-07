@@ -36,7 +36,7 @@ func TestProfileIsolationAndRestore(t *testing.T) {
 	saveAgent(t, s, "独立档案")
 	p.Close()
 	// A fresh service finds the last selected inventory and its own login.
-	p, err = OpenProfiles(NewService(root.Store, root.Catalog, ""))
+	p, err = OpenProfiles(NewService(root.Store, root.Catalog))
 	if err != nil {
 		t.Fatal(err)
 	}

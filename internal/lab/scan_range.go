@@ -67,16 +67,8 @@ func (s *Service) scanRange(ctx context.Context, in ScanRangeInput, call visionC
 	}
 	var levels []int
 	var stamps []string
-	type cell struct {
-		Count         int
-		Data          []byte
-		Levels        []int
-		Stamps        []string
-		PinnedOutside bool
-		ReadingKey    string
-	}
-	read := func(i, expected int, firstInSlot bool) (cell, error) {
-		var r cell
+	read := func(i, expected int, firstInSlot bool) (inventoryCell, error) {
+		var r inventoryCell
 		args := map[string]any{"mode": in.Mode, "index": i, "levels": i == 0, "slot": in.Slot}
 		if firstInSlot && in.strict {
 			args["pinnedScope"] = map[string]any{"slot": in.Slot, "sets": in.Sets}
@@ -154,10 +146,7 @@ func (s *Service) scanRange(ctx context.Context, in ScanRangeInput, call visionC
 		if !in.AllPages || in.Last > 0 && next > in.Last || ctx.Err() != nil {
 			break
 		}
-		var page struct {
-			Moved          bool
-			Advance, Count int
-		}
+		var page inventoryPage
 		if err := call(ctx, "inventory_page", map[string]string{"mode": in.Mode}, &page); err != nil {
 			out.Stopped = err.Error()
 			break

@@ -24,7 +24,7 @@ func testLab(t *testing.T) *Service {
 	}
 	t.Cleanup(func() { db.Close() })
 	db.userConfigDir = t.TempDir()
-	return NewService(db, c, "")
+	return NewService(db, c)
 }
 func saveAgent(t *testing.T, s *Service, name string) {
 	t.Helper()
@@ -164,14 +164,6 @@ func TestRosterReconcileAtomicAndCalibrate(t *testing.T) {
 }
 func TestRealScreenshots(t *testing.T) {
 	s := testLab(t)
-	py := filepath.Join("..", "..", ".venv", "Scripts", "python.exe")
-	if _, err := os.Stat(py); err != nil {
-		py = filepath.Join("..", "..", ".venv", "bin", "python")
-		if _, err = os.Stat(py); err != nil {
-			t.Skip("install project OCR dependencies for fixture test")
-		}
-	}
-	s.python = py
 	batch := visionBatch{service: s}
 	defer batch.close()
 	for i, test := range []struct {
@@ -212,7 +204,7 @@ func TestRealScreenshots(t *testing.T) {
 }
 func TestLegacyMigrationIsIdempotent(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "cache.db")
-	db, err := sql.Open("sqlite3", path)
+	db, err := sql.Open("sqlite", path)
 	if err != nil {
 		t.Fatal(err)
 	}

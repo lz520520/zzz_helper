@@ -14,6 +14,7 @@ import (
 	_ "image/png"
 	"slices"
 	"time"
+	"zzz_helper/internal/gamewindow"
 )
 
 const MaxImage = 12 << 20
@@ -44,18 +45,8 @@ type ScanInput struct {
 	Data       []byte `json:"data,omitempty" jsonschema:"base64 PNG or JPEG"`
 	Owner      string `json:"owner,omitempty" jsonschema:"only set when the pictured owner is known"`
 }
-type Window struct {
-	Running   bool `json:"running"`
-	Minimized bool `json:"minimized"`
-	Width     int  `json:"width"`
-	Height    int  `json:"height"`
-}
-type Action struct {
-	Key  string   `json:"key" jsonschema:"up, down, left, right, enter, escape, inventory, click, discs_next or discs_previous"`
-	Mode string   `json:"mode,omitempty" jsonschema:"background for game window messages; foreground for input verified on the game window"`
-	X    *float64 `json:"x,omitempty"`
-	Y    *float64 `json:"y,omitempty"`
-}
+type Window = gamewindow.Window
+type Action = gamewindow.Action
 
 func imageInfo(b []byte) (Image, error) {
 	if len(b) == 0 || len(b) > MaxImage {
