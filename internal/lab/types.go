@@ -111,17 +111,22 @@ type Agent struct {
 }
 
 type Weights struct {
-	triggerStep int                // One-based position when evaluating a single reference action.
-	OptIn       bool               `json:"optIn,omitempty"`
-	Sequence    *RotationSequence  `json:"sequence,omitempty"`
-	Reference   string             `json:"reference,omitempty"`
-	AttackAlly  bool               `json:"attackAlly,omitempty"`
-	Agent       string             `json:"agent"`
-	Scenario    string             `json:"scenario"`
-	Shares      map[string]float64 `json:"shares"`
-	Source      string             `json:"source,omitempty"`
-	Reason      string             `json:"reason"`
-	Updated     string             `json:"updated,omitempty"`
+	models.RotationConditions
+	Contextual       bool               `json:"contextual,omitempty"`       // Match these conditions independently of the account's free-text scenario label.
+	MatchedReference string             `json:"matchedReference,omitempty"` // Eligible hand beneath a saved general override.
+	ForReference     string             `json:"forReference,omitempty" jsonschema:"limit this saved damage mix to the named eligible reference rotation"`
+	triggerStep      int                // One-based position when evaluating a single reference action.
+	OptIn            bool               `json:"optIn,omitempty"`
+	Sequence         *RotationSequence  `json:"sequence,omitempty"`
+	WindowSteps      map[string][]int   `json:"windowSteps,omitempty" jsonschema:"active stacks at each step of the selected preset, excluding manually overridden windows"`
+	Reference        string             `json:"reference,omitempty"`
+	AttackAlly       bool               `json:"attackAlly,omitempty"`
+	Agent            string             `json:"agent"`
+	Scenario         string             `json:"scenario"`
+	Shares           map[string]float64 `json:"shares"`
+	Source           string             `json:"source,omitempty"`
+	Reason           string             `json:"reason"`
+	Updated          string             `json:"updated,omitempty"`
 }
 
 var Moves = []string{"basic", "dash", "dodge", "special", "special.ex", "chain", "ultimate", "assist", "assist.followup", "follow_up", "other"}
@@ -223,9 +228,9 @@ func LoadCatalog(dir string) (*Catalog, error) {
 		if err := agent.ValidateCombat(); err != nil {
 			return nil, err
 		}
-		if agent.Rotation != nil {
-			for j := range agent.Rotation.Actions {
-				action := &agent.Rotation.Actions[j]
+		for _, preset := range agent.Rotation.Presets() {
+			for j := range preset.Actions {
+				action := &preset.Actions[j]
 				if action.Technique == "" {
 					continue
 				}
@@ -267,8 +272,13 @@ func LoadCatalog(dir string) (*Catalog, error) {
 				return nil, fmt.Errorf("agents.yml · %s 的待公开影画需要唯一的 1 至 6 阶编号及对应的影画说明", agent.Name)
 			}
 		}
-		for key, estimate := range agent.SupportEngineTriggers {
-			if err := c.validateTriggerEstimate(EquipmentTriggerKey{Engine: key}, estimate); err != nil {
+		for key, trigger := range agent.SupportEngineTriggers {
+			if err := c.validateTriggerEstimate(EquipmentTriggerKey{Engine: key}, trigger.TriggerEstimate); err != nil {
+				return nil, fmt.Errorf("agents.yml · %s: %w", agent.Name, err)
+			}
+		}
+		for key, trigger := range agent.SupportSetTriggers {
+			if err := c.validateTriggerEstimate(EquipmentTriggerKey{Set: key}, trigger.TriggerEstimate); err != nil {
 				return nil, fmt.Errorf("agents.yml · %s: %w", agent.Name, err)
 			}
 		}
@@ -282,7 +292,21 @@ func LoadCatalog(dir string) (*Catalog, error) {
 				}
 			}
 		}
-		if preset := agent.Rotation; preset != nil {
+		names := map[string]bool{}
+		for _, preset := range agent.Rotation.Presets() {
+			if names[preset.Name] {
+				return nil, fmt.Errorf("%s 的参考手法重名：%s", agent.Name, preset.Name)
+			}
+			names[preset.Name] = true
+			if preset.MinPotential > agent.MaxPotential || preset.MaxPotential != nil && *preset.MaxPotential > agent.MaxPotential {
+				return nil, fmt.Errorf("%s 的 %s 超出已知潜能范围", agent.Name, preset.Name)
+			}
+			for j, name := range preset.Teammates {
+				ally, err := c.Agents.GetInfo(name)
+				if err != nil || ally.Name != name || name == agent.Name || slices.Contains(preset.Teammates[:j], name) {
+					return nil, fmt.Errorf("%s 的 %s 含无效队友 %q", agent.Name, preset.Name, name)
+				}
+			}
 			if err := validatePreset(agent.Name, preset); err != nil {
 				return nil, fmt.Errorf("agents.yml · %s: %w", agent.Name, err)
 			}
@@ -321,6 +345,9 @@ func LoadCatalog(dir string) (*Catalog, error) {
 				return nil, fmt.Errorf("driver.yml · %s 的触发名称重复或无效", key)
 			}
 			keys[key] = true
+			if t.AtMaxStacks && (t.Key == "" || set.FourTrigger == nil || set.FourTrigger.Max <= 1 || t.Max != 1 || t.Team) {
+				return nil, fmt.Errorf("driver.yml · %s 的满层效果须关联可叠层的自身四件套", key)
+			}
 			if t.Default != nil {
 				if err := c.validateTriggerEstimate(EquipmentTriggerKey{Set: key}, *t.Default); err != nil {
 					return nil, fmt.Errorf("driver.yml: %w", err)

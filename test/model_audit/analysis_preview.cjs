@@ -71,6 +71,47 @@ async function check(page) {
   const two = sets.getByRole('article', { name: '法厄同之歌收益' })
   await four.getByText('四件合计', { exact: true }).waitFor()
   await two.getByText('两件收益', { exact: true }).waitFor()
+  const main = page.locator('.main-stat-panel')
+  assert.equal(await main.evaluate(el => el.open), false)
+  await openPanel(page, /^主属性对比/)
+  const reference = main.getByRole('combobox', { name: '参照主属性' })
+  const target = main.getByRole('combobox', { name: '对比主属性' })
+  const currentKey = await reference.inputValue(), otherKey = await target.inputValue()
+  assert.notEqual(currentKey, otherKey)
+  if (currentKey !== 'penetration_radio') assert.equal(otherKey, 'penetration_radio')
+  const gains = main.locator('.main-stat-gain strong')
+  const initialGain = await gains.innerText()
+  const rank = page.getByRole('spinbutton', { name: '影画', exact: true })
+  const alternateRank = training.rank === 2 ? 0 : 2
+  const simulated = await previewAfter(page, 'set_preview', x => x.training?.rank === alternateRank,
+    () => rank.fill(String(alternateRank)))
+  assert.equal(simulated.rank, alternateRank)
+  await main.locator('summary').filter({hasText: '模拟 ' + alternateRank + ' 影 · 单人'}).waitFor()
+  await main.getByRole('button', {name:'局内面板'}).click()
+  await main.getByRole('checkbox', {name:'显示相同属性'}).check()
+  assert.ok(await main.getByRole('cell', {name:'相同', exact:true}).count() > 0)
+  const reset = await previewAfter(page, 'set_preview', x => x.training?.rank == null, () => rank.fill(''))
+  assert.equal(reset.rank, training.rank)
+  await main.locator('summary').filter({hasText: '战绩 ' + training.rank + ' 影 · 单人'}).waitFor()
+  assert.equal(await gains.innerText(), initialGain)
+  const reversed = await previewAfter(page, 'set_preview', x => x.mainStatComparison?.reference === otherKey,
+    () => reference.selectOption(otherKey))
+  const current = reversed.mainStatComparison.rows.find(row => row.key === currentKey)
+  const other = reversed.mainStatComparison.rows.find(row => row.key === otherKey)
+  assert.equal(reversed.mainStatComparison.equipped, currentKey)
+  assert.equal(Number.parseFloat(initialGain), Number(((other.score / current.score - 1) * 100).toFixed(2)))
+  await main.locator('section[aria-busy="false"]').waitFor()
+  assert.equal(await target.inputValue(), currentKey)
+  assert.equal(Number.parseFloat(await gains.innerText()), Number(current.relativeGain.toFixed(2)))
+  for (const slot of [4, 6, 5]) {
+    const preview = await previewAfter(page, 'set_preview', x => x.mainStatComparison?.slot === slot,
+      () => main.getByRole('button', { name: slot + ' 号位', exact: true }).click())
+    assert.equal(preview.mainStatComparison.reference, preview.mainStatComparison.equipped)
+    assert.equal(preview.mainStatComparison.rows.length, slot === 5 ? 10 : 6)
+    await main.locator('section[aria-busy="false"]').waitFor()
+  }
+  assert.equal(await gains.innerText(), initialGain)
+  assert.equal(await sets.getByRole('button', { name: '局内面板', exact: true }).getAttribute('aria-pressed'), 'true')
   await openPanel(page, /^单盘替换与战斗条件/)
   const enemy = page.getByRole('spinbutton', { name: '敌人等级' })
   const estimates = await previewAfter(page, 'set_preview', x => x.monsterLevel === 50 &&
@@ -83,7 +124,7 @@ async function check(page) {
   assert.deepEqual(failures, [])
   console.log(base.origin, agent, '技能', Object.keys(labels).map(k => training.skills[k]).join('/'),
     '普攻', training.skills.basic_attack, '→', override, '→', restored.skills.basic_attack,
-    '四件与两件预览可见，敌人等级 60 → 50 → 60')
+    '四件与两件预览可见，主属性双向对比，槽位 5 → 4 → 6 → 5，敌人等级 60 → 50 → 60')
 }
 
 async function main() {

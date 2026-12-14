@@ -289,7 +289,7 @@ func discRecognition(ctx context.Context, raw []byte, sets []string, detail bool
 	var result inventoryReading
 	normalized := false
 	if detail {
-		if clean := inventoryText(img); clean != nil {
+		if clean, _ := inventoryText(img); clean != nil {
 			result, err = parse(clean, false, nil)
 			if err != nil {
 				return result, err
@@ -370,12 +370,12 @@ func readDiscValue(e *ocr.Engine, p *image.NRGBA, y, h int) (string, float64) {
 	return first, confidence
 }
 
-// Keep the solid headings and glyphs only. Color/background animation does not
-// identify a physical disc. The cache gets a fresh occupancy check every time.
-func inventoryText(p *image.NRGBA) *image.NRGBA {
+// Report when both attribute headings are opaque. Small windows can still be
+// read by OCR, but their glyphs have too few pixels for a reliable cache key.
+func inventoryText(p *image.NRGBA) (*image.NRGBA, bool) {
 	w, h := p.Rect.Dx(), p.Rect.Dy()
-	if w < 220 || math.Abs(float64(w)/float64(h)-.488) > .014 {
-		return nil
+	if w == 0 || h == 0 || math.Abs(float64(w)/float64(h)-.488) > .014 {
+		return nil, false
 	}
 	round := func(v float64, n int) int { return int(math.RoundToEven(v * float64(n))) }
 	out := image.NewNRGBA(image.Rect(0, 0, w, round(.60, h)))
@@ -412,8 +412,8 @@ func inventoryText(p *image.NRGBA) *image.NRGBA {
 				}
 			}
 		}
-		if float64(counts[best]) < .03*float64(r.Dx()*r.Dy()) {
-			return nil
+		if r.Empty() || float64(counts[best]) < .03*float64(r.Dx()*r.Dy()) {
+			return nil, false
 		}
 		width := max(1, int(math.RoundToEven(float64(h)/535)))
 		for y := r.Min.Y; y < r.Max.Y; y++ {
@@ -428,11 +428,14 @@ func inventoryText(p *image.NRGBA) *image.NRGBA {
 			}
 		}
 	}
+	if w < 220 {
+		return nil, true
+	}
 	drawMask(region(.076, .21, .955, .265), 150)
 	for _, top := range []float64{.327, .392, .457, .522} {
 		drawMask(region(.076, top, .955, top+.055), 150)
 	}
-	return out
+	return out, true
 }
 
 func assignReading(r inventoryReading, out any) error {

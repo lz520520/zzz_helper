@@ -16,7 +16,11 @@ python -X utf8 test/model_audit/verify.py --directory $auditDir --app "$auditDir
 
 部署后用 `node test/model_audit/analysis_preview.cjs http://127.0.0.1:34119` 在实际访问的端口验证配装分析。脚本使用 Playwright，从菲欧妮详情进入页面，读取并调整技能等级、勾选四件和两件套、改变敌人等级，并检查面板内错误。可通过第二个参数指定已导入且记录了五项技能的代理人。`PLAYWRIGHT_MODULE` 和 `CHROME_PATH` 可分别指向已有的 Playwright 模块与 Chrome。
 
+用 `node test/model_audit/history_replay.cjs http://127.0.0.1:34119 <报告ID>` 验证「继续测试」。选择一条在当前测试库存中可复现、填写了本段能量且有可换单盘的六盘搜索记录。脚本从详情恢复配队和筛选，重复搜索，再修改能量和候选盘做单盘评估。原配队有两位队友时，还会验证只保留第二位的情况。两次计算各保存一条新记录，脚本最后从列表重新打开并核对原报告。
+
 ## 查看结果
+
+对能持续数秒的库存搜索记录，运行 `node test/model_audit/search_progress.cjs http://127.0.0.1:34119 <报告ID>`。浏览器先在进度条推进后取消，再搜索到完成，对照已评估数、推荐六盘和最终得分。完成的那次搜索会保存一条新记录。
 
 Web 顶部的「建模状态」展示当前程序加载的通用规则和已知缺口。可按名称、状态和当前账号的等级范围筛选。MCP 的 `model_catalog` 提供同一份项目目录，下列回执记录各项实际跑过的对照。
 

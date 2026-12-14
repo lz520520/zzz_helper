@@ -33,7 +33,10 @@ export const triggerSources = {
 }
 export function weightsFor(profiles, agent, scenario) {
   const scene = scenario.trim() || '默认'
-  return profiles.find(w => w.agent === agent && (w.scenario === scene || w.source === 'preset' && (scene === '默认' && !w.optIn || scene === w.reference)))
+  const mine = profiles.filter(w => w.agent === agent)
+  return mine.find(w => w.source !== 'preset' && !w.forReference && w.scenario === scene)
+    || mine.find(w => w.source === 'preset' && w.reference === scene)
+    || (scene === '默认' && mine.find(w => w.source === 'preset' && !w.optIn && !w.teammates?.length && !w.attackAlly && !w.stun && w.sequence))
 }
 export const num = (n) =>
   Number(n).toLocaleString('zh-CN', { maximumFractionDigits: 2 })
@@ -74,13 +77,41 @@ function accessHeaders() {
 function apiError(status, message) {
   return Object.assign(new Error(message), { status })
 }
-export async function api(op, data = {}, signal) {
+async function readSearchStream(response, onProgress) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let fragments = []
+  try {
+    while (true) {
+      const {value, done} = await reader.read()
+      if (done) throw new Error('搜索连接已中断，未收到完整的计算报告')
+      let start = 0
+      for (let end = value.indexOf('\n'); end !== -1; end = value.indexOf('\n', start)) {
+        fragments.push(value.slice(start, end))
+        const event = JSON.parse(fragments.join(''))
+        fragments = []
+        if (event.error) throw new Error(event.error)
+        if (event.result) return event.result
+        if (event.progress) onProgress(event.progress)
+        start = end + 1
+      }
+      if (start < value.length) fragments.push(value.slice(start))
+    }
+  } catch (err) {
+    reader.cancel().catch(() => {})
+    throw err
+  } finally {
+    reader.releaseLock()
+  }
+}
+
+export async function api(op, data = {}, signal, onProgress) {
   const res = await fetch('/api/op/' + op, {
     method: 'POST',
     signal,
     headers: {
       'Content-Type': 'application/json',
       'X-ZZZ-Web-API': webApiVersion.trim(),
+      ...(onProgress && {Accept: 'application/x-ndjson'}),
       ...(op !== 'workspace' && sessionStorage.getItem('zzz-profile')
         ? { 'X-ZZZ-Profile': sessionStorage.getItem('zzz-profile') }
         : {}),
@@ -88,6 +119,12 @@ export async function api(op, data = {}, signal) {
     },
     body: JSON.stringify(data),
   })
+  if (res.ok && onProgress) {
+    if (!res.headers.get('Content-Type')?.startsWith('application/x-ndjson')) {
+      throw apiError(res.status, '服务未返回搜索进度，请刷新页面核对版本')
+    }
+    return readSearchStream(res, onProgress)
+  }
   if (!res.headers.get('Content-Type')?.toLowerCase().includes('application/json')) {
     throw apiError(res.status, `接口 ${op} 返回了非 JSON 响应（HTTP ${res.status}）。请核对研究室地址和服务版本。`)
   }

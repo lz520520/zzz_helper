@@ -128,13 +128,17 @@ func skillRankBonus(rank int) int {
 }
 
 func teammateTraining(a Agent, s Support) TrainingOverride {
-	t := TrainingOverride{Potential: s.Potential}
+	t := TrainingOverride{Rank: s.RankOverride, Potential: s.Potential}
 	if s.Mode == "max" {
 		level, core := 60, 6
 		t.Level, t.Core = &level, &core
+		rank := a.Rank
+		if t.Rank != nil {
+			rank = *t.Rank
+		}
 		t.Skills = map[string]int{}
 		for _, kind := range []string{"basic_attack", "dodge", "assist", "special_attack", "chain_attack"} {
-			t.Skills[kind] = 12 + skillRankBonus(a.Rank)
+			t.Skills[kind] = 12 + skillRankBonus(rank)
 		}
 	}
 	return t
@@ -248,7 +252,15 @@ func (c *Catalog) trainedAgent(a Agent, t TrainingOverride) (Agent, error) {
 			return a, err
 		}
 	}
-	if engineChanged || a.Level != prior.Level || a.Rank != prior.Rank || coreEnhancement(a) != coreEnhancement(prior) || stageChanged(a.Promotion, prior.Promotion) || stageChanged(a.Potential, prior.Potential) {
+	panelChanged := engineChanged || a.Level != prior.Level || coreEnhancement(a) != coreEnhancement(prior) || stageChanged(a.Promotion, prior.Promotion) || stageChanged(a.Potential, prior.Potential)
+	if a.Rank != prior.Rank {
+		// A combat-only mindscape keeps the measured initial panel for HP and other scaling buffs.
+		info, _ := c.Agents.GetInfo(a.Name)
+		panelChanged = panelChanged || slices.ContainsFunc(info.Stars, func(star models.AgentStar) bool {
+			return (a.Rank >= star.Level) != (prior.Rank >= star.Level) && star.OutGame != (models.AgentAttribute{})
+		})
+	}
+	if panelChanged {
 		rule, err := c.Agents.GetInfo(a.Name)
 		if err != nil || rule.Growth == nil {
 			return a, fmt.Errorf("「%s」缺少重建局外面板所需的角色成长数据", a.Name)

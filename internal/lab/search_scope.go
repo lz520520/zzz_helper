@@ -9,9 +9,11 @@ import (
 	"zzz_helper/modules/zzz/models"
 )
 
-func (in AnalysisInput) validateScope() error {
-	if _, err := in.setChoices(); err != nil {
-		return err
+func (in AnalysisInput) validateScope(search bool) error {
+	if search {
+		if _, err := in.setChoices(); err != nil {
+			return err
+		}
 	}
 	if in.MinLevel < 0 || in.MinLevel > 15 || !slices.Contains([]string{"", "S", "A", "B"}, in.Rarity) {
 		return fmt.Errorf("请核对等级范围 0–15 和驱动盘稀有度")

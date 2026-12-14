@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api, Field, pct } from './shared'
 import { Analysis } from './analysis'
-import { ReportView } from './report'
+import { searchBusyLabel } from './search-progress'
+import { editableReportInput, ReportView } from './report'
 import { Inventory } from './inventory'
 import { Agents } from './agents'
 import { ModelCatalog } from './model-catalog'
@@ -56,6 +57,49 @@ function NavIcon({ name }) {
     </svg>
   )
 }
+function SavedReportPage({ page, ...props }) {
+  const { ws, item, setAgent, go, act, busy } = props
+  const [record, setRecord] = useState(null)
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [openedAgent, setOpenedAgent] = useState('')
+  useEffect(() => {
+    const request = new AbortController()
+    api('history_read', { id: item }, request.signal).then(data => {
+      if (request.signal.aborted) return
+      setRecord(data)
+    }).catch(err => {
+      if (!request.signal.aborted) setError(err.message)
+    })
+    return () => request.abort()
+  }, [item, attempt])
+  const input = record?.result?.input
+  const available = input && ws.agents.some(a => a.name === input.agent)
+  const sourceAgent = page === 'analysis' && available ? input.agent : ''
+  useEffect(() => {
+    if (sourceAgent === openedAgent) return
+    if (sourceAgent) setAgent(sourceAgent)
+    setOpenedAgent(sourceAgent)
+  }, [sourceAgent, openedAgent, setAgent])
+  if (sourceAgent && openedAgent === sourceAgent) {
+    return <Analysis {...props} initialInput={editableReportInput(record.result)} sourceReport={record} />
+  }
+  return <>
+    <div className="page-title">
+      <h1>{page === 'history' ? '配装报告' : '配装分析'}</h1>
+      <div className="actions">
+        <button className="quiet" onClick={() => go('history')}>← 返回计算记录</button>
+        {page === 'history' && available && <button className="primary" onClick={() => go('analysis', item)}>继续测试 ↗</button>}
+      </div>
+    </div>
+    {error ? <div role="alert" className="notice">{error}<button onClick={() => {setError('');setAttempt(n => n+1)}}>重新读取</button></div>
+      : !record && <p role="status">正在读取配装报告…</p>}
+    {record && !available && <p className="hint">{input ? '当前账号需要导入'+input.agent+'才能继续测试。' : '旧版记录仅保存了报告文本。'}</p>}
+    {page === 'history' && record?.result && <ReportView result={record.result} {...{ ws, go, act, busy }} />}
+    {record?.legacyResult && <pre>{record.legacyParams}{'\n'}{record.legacyResult}</pre>}
+  </>
+}
+
 function App() {
   const [{ page, item }, setRoute] = useState(readRoute)
   const [latestProgress, setProgress] = useState(null)
@@ -68,8 +112,7 @@ function App() {
   const [auth, setAuth] = useState(false),
     [token, setToken] = useState(''),
     [offline, setOffline] = useState(false),
-    [versionMismatch, setVersionMismatch] = useState(false),
-    [historical, setHistorical] = useState(null)
+    [versionMismatch, setVersionMismatch] = useState(false)
   const serial = useRef(0),
     running = useRef(false)
   const refresh = useCallback(async () => {
@@ -78,7 +121,6 @@ function App() {
       const data = await api('workspace')
       if (n !== serial.current) return
       if (sessionStorage.getItem('zzz-profile') !== data.profileId) {
-        setHistorical(null)
         setProgress(null)
       }
       sessionStorage.setItem('zzz-profile', data.profileId)
@@ -138,17 +180,6 @@ function App() {
     setNotice('')
     window.scrollTo(0, 0)
   }
-  useEffect(() => {
-    setHistorical(null)
-    if (page !== 'history' || !item || !ws?.profileId) return
-    const request = new AbortController()
-    api('history_read', { id: item }, request.signal)
-      .then(setHistorical)
-      .catch((err) => {
-        if (!request.signal.aborted) setNotice(err.message)
-      })
-    return () => request.abort()
-  }, [page, item, ws?.profileId])
   const syncBusy = ['同步战绩', '验证并继续同步', '重新获取验证'].includes(busy)
   const serverStage = ws?.account.syncStatus?.stage
   const progress = latestProgress || ws?.account.syncStatus
@@ -271,7 +302,7 @@ function App() {
               <button onClick={() => go('accounts')}>前往账号页</button>
             </div>
           )}
-          {busy && !syncBusy && (
+          {busy && !syncBusy && busy !== searchBusyLabel && (
             <div className="busy" role="status">
               {busy}…
             </div>
@@ -304,30 +335,20 @@ function App() {
             </section>
           ) : (
             <React.Fragment key={ws.profileId}>
-              {page === 'analysis' && <Analysis {...props} />}
+              {page === 'analysis' && !item && <Analysis {...props} />}
+              {item && (page === 'history' || page === 'analysis') &&
+                <SavedReportPage key={page+'/'+item} page={page} {...props} />}
               {page === 'inventory' && <Inventory {...props} />}
               {page === 'agents' && <Agents {...props} />}
               {page === 'models' && <ModelCatalog key={item} ws={ws} initialName={item} />}
               {page === 'accounts' && <Accounts {...props} />}
               {page === 'capture' && <Capture {...props} />}
-              {page === 'history' && (
+              {page === 'history' && !item && (
                 <>
                   <div className="page-title">
-                    <h1>{item ? '配装报告' : '计算记录'}</h1>
-                    {item && <button className="quiet" onClick={() => go('history')}>← 返回计算记录</button>}
+                    <h1>计算记录</h1>
                   </div>
-                  {item && !notice && historical?.id !== item && <p role="status">正在读取配装报告…</p>}
-                  {historical?.id === item && historical?.result && (
-                    <ReportView key={historical.id} result={historical.result} {...{ ws, go, act, busy }} />
-                  )}
-                  {historical?.id === item && historical?.legacyResult && (
-                    <pre>
-                      {historical.legacyParams}
-                      {'\n'}
-                      {historical.legacyResult}
-                    </pre>
-                  )}
-                  {!item && <div className="panel">
+                  <div className="panel">
                     <div className="table-wrap">
                       <table>
                         <thead>
@@ -336,7 +357,7 @@ function App() {
                             <th>计算类型</th>
                             <th>时间</th>
                             <th>相对收益</th>
-                            <th />
+                            <th>操作</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -346,11 +367,13 @@ function App() {
                               <td>{h.kind}</td>
                               <td>{new Date(h.at).toLocaleString()}</td>
                               <td>{pct(h.gainPct)}</td>
-                              <td>
+                              <td><div className="history-actions">
                                 <button onClick={() => go('history', h.id)}>
                                   查看
                                 </button>
-                              </td>
+                                {h.kind !== '旧版配装' && ws.agents.some(a => a.name === h.agent) &&
+                                  <button onClick={() => go('analysis', h.id)}>继续测试</button>}
+                              </div></td>
                             </tr>
                           ))}
                         </tbody>
@@ -361,7 +384,7 @@ function App() {
                         完成配装评估后，参数和结果会保存在这里。
                       </p>
                     )}
-                  </div>}
+                  </div>
                 </>
               )}
             </React.Fragment>

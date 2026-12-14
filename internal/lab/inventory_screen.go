@@ -401,13 +401,46 @@ func (b *visionBatch) cell(ctx context.Context, args map[string]any) (inventoryC
 			return r, errors.New("选盘后游戏槽位已变化")
 		}
 	}
+	// The selection outline appears before the right-hand panel finishes fading in.
+	// Both attribute headings must be opaque in the frame used for OCR and caching.
+	detailRegion := (screenRegion{.309, .097, .513, .84}).rect(p)
+	detail := ocr.Crop(p, detailRegion)
+	normalized, ready := inventoryText(detail)
+	for _, delay := range []time.Duration{120, 200, 320, 480, 700} {
+		if ready {
+			break
+		}
+		if err = after(ctx, delay*time.Millisecond); err != nil {
+			return r, err
+		}
+		next, err := b.frame(ctx)
+		if err != nil {
+			return r, err
+		}
+		if next.Rect != p.Rect {
+			return r, errors.New("等待词条显示时游戏窗口大小已改变")
+		}
+		active, err := selectedSocket(next)
+		if err != nil || active != slot {
+			return r, errors.New("等待词条显示时游戏槽位已变化")
+		}
+		grid, marked, err := inventoryGrid(next)
+		if err != nil || len(grid) != r.Count || !hasCell(target, marked) {
+			return r, errors.New("等待词条显示时所选驱动盘已变化")
+		}
+		p = next
+		detail = ocr.Crop(p, detailRegion)
+		normalized, ready = inventoryText(detail)
+	}
+	if !ready {
+		return r, errors.New("主、副属性栏未完整显示，已停在当前盘")
+	}
 	if scope, ok := args["pinnedScope"].(map[string]any); i == 1 && ok {
 		r.PinnedOutside, err = b.pinned(ctx, p, scope)
 		if err != nil || r.PinnedOutside {
 			return r, err
 		}
 	}
-	detail := ocr.Crop(p, (screenRegion{.309, .097, .513, .84}).rect(p))
 	var data bytes.Buffer
 	if err = png.Encode(&data, detail); err != nil {
 		return r, err
@@ -415,7 +448,7 @@ func (b *visionBatch) cell(ctx context.Context, args map[string]any) (inventoryC
 	r.Data = data.Bytes()
 	b.detailID = fmt.Sprintf("%x", sha256.Sum256(r.Data))
 	b.detail, b.detailPNG = detail, r.Data
-	if normalized := inventoryText(detail); normalized != nil {
+	if normalized != nil {
 		h := sha256.New()
 		fmt.Fprintf(h, "%dx%d:", normalized.Rect.Dx(), normalized.Rect.Dy())
 		h.Write(normalized.Pix)
@@ -428,7 +461,7 @@ type inventoryPage struct {
 	Moved          bool
 	Advance, Count int
 }
-type pageLayout struct{ top, bottom, rows, columns, count int }
+type pageLayout struct{ top, bottom, rows, columns, count, selected int }
 
 func (b *visionBatch) layout(ctx context.Context) (pageLayout, error) {
 	var l pageLayout
@@ -439,11 +472,20 @@ func (b *visionBatch) layout(ctx context.Context) (pageLayout, error) {
 	if _, err = selectedSocket(p); err != nil {
 		return l, err
 	}
-	cells, _, err := inventoryGrid(p)
+	cells, marked, err := inventoryGrid(p)
 	if err != nil {
 		return l, err
 	}
 	l.count = len(cells)
+	l.selected = -1
+	if len(marked) == 1 {
+		for i, cell := range cells {
+			if hasCell(cell, marked) {
+				l.selected = i
+				break
+			}
+		}
+	}
 	thumb := ocr.Resize(p, 1120, 630)
 	start := -1
 	for y := 78; y <= 551; y++ {
@@ -487,11 +529,19 @@ func (b *visionBatch) page(ctx context.Context, mode string, forward bool) (inve
 	if forward && l.bottom >= 542 || !forward && l.top <= 87 {
 		return out, nil
 	}
-	y := l.top - 6
-	if forward {
-		y = l.bottom + 6
+	// A track click in a long inventory advances a full screen. The foreground
+	// wheel moves a few rows, leaving a visible card as an overlap anchor.
+	if forward && mode == "foreground" && l.rows >= 4 {
+		x, y := .19, .53
+		err = gamewindow.Input(ctx, Action{Key: "scroll_list", Mode: mode, X: &x, Y: &y})
+	} else {
+		y := l.top - 6
+		if forward {
+			y = l.bottom + 6
+		}
+		err = clickGame(ctx, mode, position{32.5 / 1120, float64(y) / 630})
 	}
-	if err = clickGame(ctx, mode, position{32.5 / 1120, float64(y) / 630}); err != nil {
+	if err != nil {
 		return out, err
 	}
 	if err = after(ctx, 1300*time.Millisecond); err != nil {
@@ -506,8 +556,18 @@ func (b *visionBatch) page(ctx context.Context, mode string, forward bool) (inve
 			if absInt((n.bottom-n.top)-(l.bottom-l.top)) > 2 {
 				return out, errors.New("翻页时筛选列表发生变化")
 			}
+			if l.selected >= 0 && n.selected >= 0 {
+				advance := l.selected - n.selected
+				if !forward {
+					advance = -advance
+				}
+				if advance > 0 && advance < l.count && advance%l.columns == 0 {
+					return inventoryPage{true, advance, n.count}, nil
+				}
+			}
 			rows := int(math.RoundToEven(float64(l.rows*absInt(n.top-l.top)) / float64(l.bottom-l.top+1)))
-			if rows < 1 || rows >= l.rows {
+			// Rewinding only needs verified movement towards the first page.
+			if rows < 1 || forward && rows >= l.rows {
 				return out, errors.New("无法确认两页重叠的盘位")
 			}
 			return inventoryPage{true, rows * l.columns, n.count}, nil

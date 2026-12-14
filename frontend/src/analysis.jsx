@@ -3,11 +3,13 @@ import { AgentOverview, useAgentOverview } from './agent-overview'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ReportView } from './report'
 import { AgentPicker, TeamConfig, useTeamPreview } from './team-config'
+import { searchBusyLabel, SearchProgress, useDiscCalculation } from './search-progress'
 import { ExtraStats } from './phase-stats'
 import { Training } from './training'
 import './analysis.css'
 import { SetFilterSummary, SetPicker, setChoices } from './set-picker'
 import { EquipmentTriggerField, SetComparisonPanel, useSetPreview } from './set-triggers'
+import { MainStatComparisonPanel } from './main-stat-comparison'
 import { RuleEditor } from './rules'
 import {
   api,
@@ -27,7 +29,7 @@ import {
 export function WeightEditor({ ws, agent, scenario, act, busy, notify, collapsible = false,
   current = weightsFor(ws.weights, agent, scenario), apply, children }) {
   return (
-    <Panel title="招式伤害占比" collapsible={collapsible} side={<small>{sources[current?.source || 'default']}</small>}>
+    <Panel title="招式伤害占比" collapsible={collapsible} side={<small>{[current?.forReference || current?.reference, sources[current?.source || 'default']].filter(Boolean).join(' · ')}</small>}>
       {children}
       <WeightForm key={JSON.stringify([agent, scenario.trim(), current])}
         {...{ ws, agent, scenario, act, busy, notify, current, apply }} />
@@ -43,6 +45,8 @@ function WeightForm({ ws, agent, scenario, act, busy, notify, current, apply }) 
     return Object.fromEntries(availableMoves.map(move => [move, Number(((initial[move] || 0) * 100).toFixed(4))]))
   })
   const [reason, setReason] = useState(current?.source === 'user' ? current.reason : '')
+  const reference = current?.forReference || current?.reference || current?.matchedReference
+  const [onlyThisHand, setOnlyThisHand] = useState(current?.source === 'user' ? !!current.forReference : !!reference)
   const total = Object.values(shares).reduce((a, b) => a + Number(b), 0)
   const fractions = () => Object.fromEntries(Object.entries(shares).map(([k, v]) => [k, Number(v) / 100]))
   return (
@@ -75,6 +79,8 @@ function WeightForm({ ws, agent, scenario, act, busy, notify, current, apply }) 
           placeholder="例如：冰队常用循环，普攻约占六成"
         />
       </Field>
+      {reference && <label className="check"><input type="checkbox" checked={onlyThisHand} onChange={e=>setOnlyThisHand(e.target.checked)} />
+        仅在「{reference}」手法下使用此人工占比</label>}
       <div className="actions">
         <span className={Math.abs(total - 100) > 0.0001 ? 'negative' : 'muted'}>
           合计 {num(total)}%
@@ -88,6 +94,7 @@ function WeightForm({ ws, agent, scenario, act, busy, notify, current, apply }) 
               await api('weights_save', {
                 agent,
                 scenario,
+                ...(onlyThisHand && reference && {forReference:reference}),
                 reason,
                 shares: fractions(),
               })
@@ -99,7 +106,7 @@ function WeightForm({ ws, agent, scenario, act, busy, notify, current, apply }) 
         </button>
         {current?.source === 'user' && <button disabled={!!busy} onClick={() =>
           act('撤销人工占比', async () => {
-            await api('weights_reset', { agent, scenario })
+            await api('weights_reset', { agent, scenario, ...(current.forReference && {forReference:current.forReference}) })
             notify('已撤销当前场景的人工占比')
           })}
         >撤销人工占比</button>}
@@ -134,41 +141,44 @@ function CurrentDiscs({ equipped, ws, agent }) {
   )
 }
 
-export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
+function analysisForm(i = {minLevel: 15}) {
+  const team = Array.from({length: 2}, () => ({name: '', mode: 'imported'}))
+  for (const [index, {position, ...member}] of (i.team || []).entries()) {
+    team[(position || index + 1) - 1] = member
+  }
+  return {
+    training: i.training || {}, coreActive: i.coreActive ?? null,
+    role: {combatWindows: i.combatWindows || {}, combatStacks: i.combatStacks || {}},
+    candidate: i.candidate || '', include: !!i.includeOccupied,
+    scenario: i.scenario || '默认', referenceRotation: i.referenceRotation || '',
+    rotationEnergy: i.rotationEnergy ?? '', moveShares: i.moveShares || null,
+    actionSequence: i.actionSequence || [], model: i.model || '',
+    four: setChoices(i, 'fourPiece'), two: setChoices(i, 'twoPiece'),
+    sets: (i.sets || []).join('，'), ids: (i.ids || []).join('，'),
+    keepSets: !!i.matchEquippedSets, minLevel: i.minLevel ?? 0, rarity: i.rarity || '',
+    slots: i.slots ?? [1, 2, 3, 4, 5, 6], fullCrit: !!i.fullCrit,
+    team, buff: i.buff || {}, outside: i.outGameBuff || {},
+    stun: !!i.stun, setTriggers: i.setTriggers || {}, engineStacks: i.engineStacks ?? null,
+    engineConditions: i.engineConditions || {}, monsterLevel: i.monsterLevel || 60,
+    enemy: i.monsterDefense || 60, reaction: i.anomalyReaction || '',
+    reactionEvent: i.reactionEvent || '',
+    reactionCoefficient: i.reactionCoefficient == null ? '' : String(i.reactionCoefficient * 100),
+  }
+}
+
+export function Analysis({ ws, agent, setAgent, go, act, busy, notify, initialInput, sourceReport }) {
   const activeAgent = ws.agents.find((a) => a.name === agent)
-  const [training,setTraining]=useState({}), [coreActive,setCoreActive]=useState(null)
-  const [role,setRole]=useState({})
   const overview = useAgentOverview(activeAgent, ws.rules)
-  const [candidate, setCandidate] = useState(''),
-    [discQuery, setDiscQuery] = useState(''),
-    [include, setInclude] = useState(false),
-    [scenario, setScenario] = useState('默认'),
-    [referenceRotation, setReferenceRotation] = useState(''),
-    [moveShares, setMoveShares] = useState(null),
-    [actionSequence, setActionSequence] = useState([]),
-    [model, setModel] = useState('')
-  const [four, setFour] = useState([]),
-    [two, setTwo] = useState([]),
+  const [form, setForm] = useState(() => analysisForm(initialInput))
+  const {training, coreActive, role, candidate, include, scenario, referenceRotation, rotationEnergy,
+    moveShares, actionSequence, model, four, two, sets, ids, buff, outside, team, keepSets,
+    minLevel, rarity, slots, fullCrit, stun, setTriggers, engineStacks, engineConditions,
+    monsterLevel, reaction, reactionEvent, reactionCoefficient, enemy} = form
+  const change = patch => setForm(prev => ({...prev, ...patch}))
+  const setTeam = update => setForm(prev => ({...prev, team: update(prev.team)}))
+  const [discQuery, setDiscQuery] = useState(''),
     [setComparison, setSetComparison] = useState({}),
-    [sets, setSets] = useState(''),
-    [ids, setIDs] = useState(''),
-    [buff, setBuff] = useState({}),
-    [outside, setOutside] = useState({}),
-    [team, setTeam] = useState([]),
-    [keepSets, setKeepSets] = useState(false),
-    [minLevel, setMinLevel] = useState(15),
-    [rarity, setRarity] = useState(''),
-    [slots, setSlots] = useState([1, 2, 3, 4, 5, 6]),
-    [fullCrit, setFullCrit] = useState(false),
-    [stun, setStun] = useState(false),
-    [setTriggers, setTriggerValues] = useState({}),
-    [engineStacks, setEngineStacks] = useState(null),
-    [engineConditions, setEngineConditions] = useState({}),
-    [monsterLevel,setMonsterLevel] = useState(60),
-    [reaction,setReaction] = useState(''),
-    [reactionEvent,setReactionEvent] = useState(''),
-    [reactionCoefficient,setReactionCoefficient] = useState(''),
-    [enemy, setEnemy] = useState(60),
+    [mainStatComparison, setMainStatComparison] = useState({slot:5}),
     [result, setResult] = useState(null),
     [resultConfig, setResultConfig] = useState(null)
   const [planName, setPlanName] = useState('毕业配装'),
@@ -185,36 +195,37 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
   ]), [ws])
   const equipped=ws.discs.filter(d=>d.owner===agent && agent)
   const scene = scenario.trim() || '默认'
-  const rotation = weightsFor(ws.weights, agent, scene)
-  const preset = ws.weights.find(w => w.agent === agent && w.source === 'preset')
-  const triggerSettings = (ws.triggerSettings || []).filter(s => s.agent === agent && (s.scenario === scene || s.source === 'preset' && rotation?.source === 'preset'))
+  const weights = ws.weights.filter(w => w.agent === agent)
+  const presets = weights.filter(w => w.source === 'preset')
+  const triggerSettings = (ws.triggerSettings || []).filter(s => s.agent === agent)
   const selectedEngine=training.engine?.name ?? activeAgent?.engine
   const stackRule = ws.engineRules?.find(e => e.name === selectedEngine && (!e.specialty || e.specialty===activeAgent?.specialty))?.stars?.find(s => s.rank === (training.engine?.rank ?? activeAgent?.engineRank ?? 1))?.stacks
   const wornSetCounts = Object.entries(equipped.reduce((counts, disc) => {
     counts[disc.set] = (counts[disc.set] || 0) + 1
     return counts
   }, {})).map(([name, count]) => `${name} × ${count}`).join('、')
-  const config=JSON.stringify([agent,training,coreActive,role,team,buff,outside,candidate,scenario,referenceRotation,moveShares,actionSequence,rotation,model,include,keepSets,four,two,sets,ids,minLevel,rarity,slots,fullCrit,enemy,monsterLevel,reaction,reactionEvent,reactionCoefficient,stun,setTriggers,triggerSettings,engineStacks,engineConditions])
+  const config=JSON.stringify([agent, form, weights, triggerSettings])
+  const {progress: searchStatus, run: runCalculation, cancel: cancelSearch, reset: resetSearch} = useDiscCalculation()
+  const previousAgent = useRef(agent)
   useEffect(() => {
-    setCandidate('')
-    setTraining({})
-    setReactionEvent('')
-    setCoreActive(null)
-    setRole({})
+    if (previousAgent.current === agent) return
+    previousAgent.current = agent
+    setForm(prev => ({...prev, candidate: '', training: {}, reactionEvent: '', coreActive: null,
+      role: {}, engineStacks: null, engineConditions: {}, referenceRotation: '', rotationEnergy: '',
+      moveShares: null, actionSequence: [], setTriggers: {},
+      team: prev.team.map(t => t.name === agent ? {name:'', mode:'imported'} : t)}))
     setResult(null)
     setPlanID('')
-    setEngineStacks(null)
-    setEngineConditions({})
-    setReferenceRotation('')
-    setMoveShares(null)
-    setActionSequence([])
-    setTriggerValues({})
     setSetComparison({})
+    setMainStatComparison({slot:5})
     setProgress(null)
-    setTeam((prev) => prev.map((t) => t.name === agent ? {name:'', mode:'imported'} : t))
-  }, [agent])
-  const activeRequest = useRef(null)
-  useEffect(() => () => activeRequest.current?.abort(), [])
+    resetSearch()
+  }, [agent, resetSearch])
+  const selectedTeam = []
+  team.forEach((member, index) => {
+    if (!member.name && member.mode) return
+    selectedTeam.push(index === selectedTeam.length ? member : {...member, position: index + 1})
+  })
   const combatOptions = {
       agent,
       ...role,
@@ -222,6 +233,7 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
       ...(coreActive!=null ? {coreActive}:{}),
       scenario: scene,
       ...(referenceRotation && {referenceRotation}),
+      ...(rotationEnergy !== '' && {rotationEnergy:Number(rotationEnergy)}),
       ...(actionSequence.length ? {actionSequence} : moveShares && {moveShares}),
       model,
       includeOccupied: include,
@@ -231,7 +243,7 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
       anomalyReaction: reaction,
       reactionEvent: reactionEvent || undefined,
       reactionCoefficient: reactionCoefficient === '' ? undefined : Number(reactionCoefficient)/100,
-      team: team.filter((t) => t.name),
+      team: selectedTeam,
       buff,
       outGameBuff: outside,
       setTriggers,
@@ -243,63 +255,35 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
   const reserved=new Set(preview?.members?.flatMap(m=>m.discs.filter(Boolean).map(d=>d.id)))
   const available=ws.discs.filter(d=>!reserved.has(d.id) && (include || !d.unverified && (!d.owner || d.owner===agent ||
     preview?.members?.some(m=>m.name===d.owner && !m.discs.some(x=>x?.id===d.id)))))
-  useEffect(()=>{
-    if (candidate && preview?.members?.some(m=>m.discs.some(d=>d?.id===candidate))) setCandidate('')
-  },[preview,candidate])
+  const singleDiscs = available.filter(d => d.owner !== agent && [d.set, d.owner, d.id, d.slot+'号位'].some(s => s?.includes(discQuery.trim())))
+  const missingCandidate = candidate && !singleDiscs.some(d => d.id === candidate)
   const filterOptions = {matchEquippedSets: keepSets, fourPieceSets: four, twoPieceSets: two, sets: splitNames(sets), ids: splitNames(ids)}
-  const setPreview = useSetPreview({...combatOptions, ...filterOptions, candidate, comparison:setComparison}, ws.profileId, previewRevision)
+  const setPreview = useSetPreview({...combatOptions, ...filterOptions, candidate, comparison:setComparison, mainStatComparison}, ws.profileId, previewRevision)
   const reactionChoices = Object.entries(setPreview.data?.reactionChoices || {}).filter(([,kind])=>kind===(reaction || 'elemental'))
   const setCandidates = setPreview.data?.agent === agent ? setPreview.data.candidates : null
   function changeTrigger(name, value) {
-    setTriggerValues(previous => {
-      const next = {...previous}
+    setForm(previous => {
+      const next = {...previous.setTriggers}
       if (value == null) delete next[name]
       else next[name] = value
-      return next
+      return {...previous, setTriggers: next}
     })
   }
   function options(opt) {
-    if (!opt) return {...combatOptions, candidate}
-    if (!slots.length) throw new Error('请至少勾选一个可替换槽位')
-    return {...combatOptions, ...filterOptions, minLevel: Number(minLevel), rarity, slots, fullCrit}
+    if (opt && !slots.length) throw new Error('请至少勾选一个可替换槽位')
+    return {...combatOptions, ...filterOptions, candidate, minLevel: Number(minLevel), rarity, slots, fullCrit}
   }
   function loadPlan(p) {
-    const i = p.input
+    resetSearch()
     setPlanID(p.id)
     setPlanName(p.name)
+    setForm(analysisForm(p.input))
+    setDiscQuery('')
+    setSetComparison({})
+    setMainStatComparison({slot:5})
     setProgress(null)
     setResultConfig(null)
     setResult(null)
-    setScenario(i.scenario || '默认')
-    setTraining(i.training || {})
-    setCoreActive(i.coreActive ?? null)
-    setRole({combatWindows:i.combatWindows || {},combatStacks:i.combatStacks || {}})
-    setReferenceRotation(i.referenceRotation || '')
-    setMoveShares(i.moveShares || null)
-    setActionSequence(i.actionSequence || [])
-    setModel(i.model || '')
-    setInclude(!!i.includeOccupied)
-    setStun(!!i.stun)
-    setEnemy(i.monsterDefense || 60)
-    setTeam(i.team || [])
-    setBuff(i.buff || {})
-    setOutside(i.outGameBuff || {})
-    setTriggerValues(i.setTriggers || {})
-    setEngineStacks(i.engineStacks ?? null)
-    setEngineConditions(i.engineConditions || {})
-    setMonsterLevel(i.monsterLevel || 60)
-    setReaction(i.anomalyReaction || '')
-    setReactionEvent(i.reactionEvent || '')
-    setReactionCoefficient(i.reactionCoefficient == null ? '' : String(i.reactionCoefficient*100))
-    setKeepSets(!!i.matchEquippedSets)
-    setFour(setChoices(i, 'fourPiece'))
-    setTwo(setChoices(i, 'twoPiece'))
-    setSets((i.sets || []).join('，'))
-    setIDs((i.ids || []).join('，'))
-    setMinLevel(i.minLevel || 0)
-    setRarity(i.rarity || '')
-    setFullCrit(!!i.fullCrit)
-    setSlots(i.slots?.length ? i.slots : [1, 2, 3, 4, 5, 6])
   }
   useEffect(() => {
     if (!planID) return
@@ -325,6 +309,7 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
   }, [planID, pollVersion])
   function runPlan(mode) {
     act('运行配装方案', async () => {
+      resetSearch()
       const id = mode === 'resume' ? planID : (await api('plan_save', { name: planName, input: options(true) })).id
       const v = await api('plan_start', { id, mode })
       setPlanID(id)
@@ -336,24 +321,16 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
     })
   }
   function calculate(opt) {
-    act(opt ? '搜索六个槽位' : '计算边际收益', async () => {
+    act(opt ? searchBusyLabel : '计算边际收益', async () => {
       const opts = options(opt)
-      const controller = new AbortController()
-      activeRequest.current = controller
       try {
-        const r = await api(
-          opt ? 'optimize' : 'evaluate',
-          opts,
-          controller.signal,
-        )
+        const r = await runCalculation(opt, opts)
         setResult(r)
         setResultConfig({config,revision:previewRevision})
         notify('本次结果已存入计算记录')
       } catch (error) {
         if (error.name !== 'AbortError') throw error
         notify('计算已取消')
-      } finally {
-        activeRequest.current = null
       }
     })
   }
@@ -366,12 +343,14 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
         )}
         <button onClick={() => go('capture')}>⌖　采集驱动盘</button>
       </div>
+      {sourceReport && <p className="analysis-origin"><a href={'#history/'+encodeURIComponent(sourceReport.id)}>← 来源计算记录</a>
+        <span>{sourceReport.agent} · {new Date(sourceReport.at).toLocaleString()}</span></p>}
       {activeAgent ? (
         <>
           <AgentOverview agent={activeAgent} overview={overview} stats={ws.stats} />
           <CurrentDiscs key={activeAgent.name} equipped={equipped} ws={ws} agent={activeAgent} />
-          <Training key={'training-'+activeAgent.name} agent={activeAgent} rules={ws.engineRules || []} training={training} change={setTraining} coreActive={coreActive} setCoreActive={setCoreActive} role={role} setRole={setRole}
-            sequence={actionSequence} changeSequence={v=>{setActionSequence(v);setMoveShares(null)}}/>
+          <Training key={'training-'+activeAgent.name} agent={activeAgent} rules={ws.engineRules || []} training={training} change={v=>change({training:v})} coreActive={coreActive} setCoreActive={v=>change({coreActive:v})} role={role} setRole={v=>change({role:v})}
+            windowSteps={setPreview.data?.weights?.windowSteps} sequence={actionSequence} changeSequence={v=>change({actionSequence:v,moveShares:null})}/>
         </>
       ) : (
         <section className="hero analysis-empty">
@@ -383,7 +362,7 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
           <PhysicalDisc />
         </section>
       )}
-      <TeamConfig {...{ws,agent,team,setTeam,include,preview}} />
+      <TeamConfig {...{ws,agent,team,setTeam,include,preview,stun}} rank={training.rank ?? activeAgent?.rank} weights={setPreview.data?.weights} />
       <Panel collapsible defaultOpen title="驱动盘过滤" side={<small className="disc-filter-summary">
         <SetFilterSummary four={four} two={two} keepSets={keepSets} worn={wornSetCounts} />
         <span>{minLevel === 15 ? '仅 15 级' : minLevel ? `${minLevel} 级及以上` : '全部等级'} · {include ? '可借盘' : '不借盘'} · 可换 {slots.length} / 6 槽</span>
@@ -392,44 +371,52 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
           <input
             type="checkbox"
             checked={include}
-            onChange={(e) => {
-              setInclude(e.target.checked)
-              setCandidate('')
-            }}
+            onChange={e => change({include: e.target.checked, candidate: ''})}
           />
           允许借用他人装备及佩戴状态待确认的驱动盘
         </label>
         <div className="form-grid">
           <Field title="最低盘等级"><Select aria-label="最低盘等级" value={String(minLevel)}
-            onChange={(e) => setMinLevel(Number(e.target.value))}
+            onChange={e => change({minLevel: Number(e.target.value)})}
             items={Array.from({ length: 16 }, (_, i) => [String(i), i === 0 ? '全部等级' : '+' + i + (i === 15 ? '（满级 S 盘）' : ' 及以上')])} /></Field>
-          <Field title="稀有度"><Select aria-label="稀有度" blank="全部" value={rarity} onChange={(e) => setRarity(e.target.value)} items={['S','A','B']} /></Field>
+          <Field title="稀有度"><Select aria-label="稀有度" blank="全部" value={rarity} onChange={e => change({rarity:e.target.value})} items={['S','A','B']} /></Field>
         </div>
         <fieldset className="scope-slots"><legend>可替换槽位</legend>
           {[1,2,3,4,5,6].map((n) => <label className="check" key={n}><input type="checkbox" checked={slots.includes(n)}
-            onChange={(e) => setSlots((s) => e.target.checked ? [...s,n].sort() : s.filter((v) => v !== n))} />{n} 号</label>)}
+            onChange={e => change({slots: e.target.checked ? [...slots,n].sort() : slots.filter(v => v !== n)})} />{n} 号</label>)}
           <small>未勾选的槽位使用身上的盘。</small>
         </fieldset>
-        <label className="check"><input type="checkbox" checked={fullCrit} onChange={(e) => setFullCrit(e.target.checked)} />
-          要求局内满暴{activeAgent?.specialty === 'armorer' ? '（锋御 200%）' : ''}</label>
+        <label className="check"><input type="checkbox" checked={fullCrit} onChange={e => change({fullCrit:e.target.checked})} />
+          要求局内满暴{activeAgent?.specialty === 'armorer' ? '（锋御 200%）' : ''} <small>每一招都要达到上限</small></label>
+        {setPreview.data?.sets.map(({name, trigger, additionalTriggers}) => {
+          const perStack = ws.setTriggers?.[name]?.inGame?.critical_rate
+          if (!perStack || !(trigger?.max > 1) || ['unknown','ineligible'].includes(trigger.source)) return null
+          const full = Math.abs(trigger.value-trigger.max) < 1e-9
+          const linked = additionalTriggers?.find(t => ws.setTriggers?.[t.name]?.atMaxStacks)
+          return <p className="crit-stacks" key={name}>
+            <b>{name}四件套</b>
+            <span>{full ? '全程 ' : '平均 '}{num(trigger.value)} / {trigger.max} 层</span>
+            <span>{!full && '平均'}暴击率 +{num(perStack*trigger.value*100)}%</span>
+            {linked && <span>{ws.setTriggers[linked.name].key}覆盖 {linked.source==='unknown' ? '待估算' : num(linked.value*100)+'%'}</span>}
+          </p>
+        })}
         <label className="check">
           <input
             type="checkbox"
             checked={keepSets}
-            onChange={(e) => setKeepSets(e.target.checked)}
+            onChange={e => change({keepSets:e.target.checked})}
           />
           搜索保持当前套装与件数 {wornSetCounts}
         </label>
         <div className="form-grid set-pickers">
-          <SetPicker label="四件套候选" choices={ws.sets} selected={four} onChange={setFour} />
-          <SetPicker label="两件套候选" choices={ws.sets} selected={two} onChange={setTwo} />
+          <SetPicker label="四件套候选" choices={ws.sets} selected={four} onChange={four => change({four})} />
+          <SetPicker label="两件套候选" choices={ws.sets} selected={two} onChange={two => change({two})} />
         </div>
         {setCandidates && <div className="actions">
-          <button type="button" onClick={() => {
-            setFour(setCandidates.four.filter(name => ws.sets.includes(name)))
-            setTwo(setCandidates.two.filter(name => ws.sets.includes(name)))
-            setKeepSets(false)
-          }}>使用角色参考套装</button>
+          <button type="button" onClick={() => change({
+            four: setCandidates.four.filter(name => ws.sets.includes(name)),
+            two: setCandidates.two.filter(name => ws.sets.includes(name)), keepSets: false,
+          })}>使用角色参考套装</button>
           <small>{setCandidates.basis}　<a href={setCandidates.source} target="_blank" rel="noreferrer">依据</a></small>
         </div>}
         <p className="hint">每组可多选。两组都选时，每套配装从两组各取一种不同套装，按四件＋两件比较。</p>
@@ -437,16 +424,18 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
           <summary>按套装名或实例 ID 限定搜索{(sets.trim() || ids.trim()) && ' · 已设置'}</summary>
           <div className="form-grid">
             <Field title="允许的套装（逗号分隔）">
-              <input value={sets} onChange={(e) => setSets(e.target.value)} />
+              <input value={sets} onChange={e => change({sets:e.target.value})} />
             </Field>
             <Field title="仅搜索指定实例 ID（逗号分隔）">
-              <input value={ids} onChange={(e) => setIDs(e.target.value)} />
+              <input value={ids} onChange={e => change({ids:e.target.value})} />
             </Field>
           </div>
         </details>
       </Panel>
       <SetComparisonPanel preview={setPreview} onCompare={setSetComparison} overrides={setTriggers} change={changeTrigger} {...{agent, scene, act, busy, notify}} />
-      <ExtraStats actor={activeAgent} outside={outside} combat={buff} setOutside={setOutside} setCombat={setBuff} />
+      {activeAgent && <MainStatComparisonPanel key={agent} preview={setPreview} stats={ws.stats} actor={activeAgent}
+        simulatingRank={training.rank != null} options={mainStatComparison} onCompare={setMainStatComparison} />}
+      <ExtraStats actor={activeAgent} outside={outside} combat={buff} setOutside={outside => change({outside})} setCombat={buff => change({buff})} />
       <Panel collapsible title="单盘替换与战斗条件" side={<small>{candidate ? '已选单盘' : '当前配装'} · {scenario.trim() || '默认'}</small>}>
         <div className="form-grid">
           <Field title="搜索候选盘">
@@ -457,42 +446,33 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
               value={discQuery}
               onChange={(e) => {
                 setDiscQuery(e.target.value)
-                setCandidate('')
+                change({candidate:''})
               }}
             />
           </Field>
           <Field title="候选驱动盘">
             <Select
               aria-label="候选驱动盘"
-              items={available
-                .filter((d) => d.owner !== agent || !agent)
-                .filter((d) =>
-                  [d.set, d.owner, d.id, d.slot + '号位'].some((s) =>
-                    s?.includes(discQuery.trim()),
-                  ),
-                )
-                .map((d) => [
+              items={[...(missingCandidate ? [[candidate, '当前不可选 · '+candidate]] : []),
+                ...singleDiscs.map((d) => [
                   d.id,
                   discName(d) +
                     ' · ' +
                     statText(d.main, ws.stats) +
                     (d.owner ? ' · ' + d.owner : ''),
-                ])}
+                ])]}
               blank="仅评估当前配装"
               value={candidate}
-              onChange={(e) => setCandidate(e.target.value)}
+              onChange={e => change({candidate:e.target.value})}
             />
           </Field>
           <Field title="战斗场景">
             <input
               value={scenario}
               onChange={e => {
-                if ((e.target.value.trim() || '默认') !== scene) {
-                  setTriggerValues({})
-                  setEngineStacks(null)
-                  setEngineConditions({})
-                }
-                setScenario(e.target.value)
+                const scenario = e.target.value
+                change((scenario.trim() || '默认') === scene ? {scenario} :
+                  {scenario, setTriggers:{}, engineStacks:null, engineConditions:{}})
               }}
             />
           </Field>
@@ -506,40 +486,42 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
               ]}
               blank="跟随代理人"
               value={model}
-              onChange={(e) => {setModel(e.target.value);setReactionEvent('')}}
+              onChange={e => change({model:e.target.value, reactionEvent:''})}
             />
           </Field>
           <Field title="怪物基础防御">
-            <input type="number" min="1" value={enemy} onChange={(e) => setEnemy(e.target.value)} />
+            <input type="number" min="1" value={enemy} onChange={e => change({enemy:e.target.value})} />
           </Field>
-          <Field title="敌人等级"><input type="number" min="1" max="60" value={monsterLevel} onChange={e=>setMonsterLevel(e.target.value)} /></Field>
+          <Field title="敌人等级"><input type="number" min="1" max="60" value={monsterLevel} onChange={e=>change({monsterLevel:e.target.value})} /></Field>
           {(model==='anomaly' || !model && activeAgent?.specialty==='anomaly') && <>
             <Field title="异常反应"><Select value={reaction}
-              items={[['','常规属性异常'],['disorder','紊乱'],['abloom','异放'],['turbulence','乱流'],['weathering','风化'],['wind','共通风异常加成']]} onChange={e=>{setReaction(e.target.value);setReactionEvent('')}} /></Field>
+              items={[['','常规属性异常'],['disorder','紊乱'],['abloom','异放'],['turbulence','乱流'],['weathering','风化'],['wind','共通风异常加成']]} onChange={e=>change({reaction:e.target.value, reactionEvent:''})} /></Field>
             {(reactionChoices.length>0 || reactionEvent) && <Field title="本人施加同属性异常后的单次结算">
-              <Select value={reactionEvent} blank="按原异常倍率" items={reactionChoices.map(([name])=>[name,name])} onChange={e=>setReactionEvent(e.target.value)} /></Field>}
-            <Field title="反应基础倍率（%）"><input type="number" min="0" step="any" placeholder="留空按单位倍率比较" value={reactionCoefficient} onChange={e=>setReactionCoefficient(e.target.value)} /></Field>
+              <Select value={reactionEvent} blank="按原异常倍率" items={reactionChoices.map(([name])=>[name,name])} onChange={e=>change({reactionEvent:e.target.value})} /></Field>}
+            <Field title="反应基础倍率（%）"><input type="number" min="0" step="any" placeholder="留空按单位倍率比较" value={reactionCoefficient} onChange={e=>change({reactionCoefficient:e.target.value})} /></Field>
           </>}
         </div>
         {setPreview.data?.engine && <fieldset className="scope-slots trigger-settings"><legend>音擎触发条件</legend>
-          <EquipmentTriggerField engine rule={setPreview.data.engine} override={engineStacks} change={setEngineStacks} {...{agent, scene, act, busy, notify}} />
+          <EquipmentTriggerField engine rule={setPreview.data.engine} override={engineStacks} change={engineStacks=>change({engineStacks})} {...{agent, scene, act, busy, notify}} />
         </fieldset>}
         {!!setPreview.data?.engineConditions?.length && <fieldset className="scope-slots trigger-settings"><legend>音擎触发条件</legend>
           {setPreview.data.engineConditions.map(rule=><EquipmentTriggerField key={rule.name} engine rule={rule}
-            override={engineConditions[rule.name]} change={value=>setEngineConditions(prev=>({...prev,[rule.name]:value}))}
+            override={engineConditions[rule.name]} change={value=>change({engineConditions:{...engineConditions,[rule.name]:value}})}
             {...{agent,scene,act,busy,notify}} />)}
         </fieldset>}
         <label className="check">
-          <input type="checkbox" checked={stun} onChange={(e) => setStun(e.target.checked)} />
+          <input type="checkbox" checked={stun} onChange={e => change({stun:e.target.checked})} />
           敌人处于失衡
         </label>
       </Panel>
-      <WeightEditor collapsible {...{ ws, agent, scenario, act, busy, notify }} current={setPreview.data?.weights || null} apply={v=>{setActionSequence([]);setMoveShares(v)}}>
-        {preset && <Field title="参考手法"><Select value={referenceRotation} blank="按场景和配队匹配"
-          items={[[preset.reference, preset.reference], ['none', '仅用本场景设置']]}
-          onChange={e => {setReferenceRotation(e.target.value);setActionSequence([]);setMoveShares(null)}} /></Field>}
+      <WeightEditor collapsible {...{ ws, agent, scenario, act, notify }} busy={busy || setPreview.pending || !!setPreview.error} current={setPreview.data?.weights || null} apply={moveShares=>change({actionSequence:[],moveShares})}>
+        {presets.length > 0 && <div className="form-grid"><Field title="参考手法"><Select aria-label="参考手法" value={referenceRotation} blank="自动匹配影画、队友与战斗场景"
+          items={[...presets.map(p=>[p.reference, p.reference]), ['none', '仅用本场景设置']]}
+          onChange={e => change({referenceRotation:e.target.value, actionSequence:[], moveShares:null})} /></Field>
+          {presets.some(p=>p.energyCost>0) && <Field title="本段可用能量"><input type="number" min="0" step="1" placeholder="按参考手法假设" value={rotationEnergy} onChange={e=>change({rotationEnergy:e.target.value})} /></Field>}
+        </div>}
         {actionSequence.length>0 && <p className="hint">使用「模拟练度」中的 {actionSequence.length} 步手法。</p>}
-        {moveShares && <button type="button" className="link" onClick={() => setMoveShares(null)}>撤销本次招式占比</button>}
+        {moveShares && <button type="button" className="link" onClick={() => change({moveShares:null})}>撤销本次招式占比</button>}
       </WeightEditor>
       <RuleEditor {...{ ws, act, busy, notify }} />
       <Panel collapsible title="已保存方案与自动采集" side={<small>
@@ -566,14 +548,16 @@ export function Analysis({ ws, agent, setAgent, go, act, busy, notify }) {
             <button onClick={() => runPlan('resume')}>复核后继续计算</button></div>}
           {progress.reportId && <button onClick={() => go('history', progress.reportId)}>查看本次报告</button>}
         </div>}
+        {progress?.search && <SearchProgress progress={progress.state === 'failed' || progress.state === 'interrupted'
+          ? {...progress.search, stage:'failed', error:progress.message} : progress.search} />}
       </Panel>
       <footer className="analysis-run" aria-label="配装分析操作">
+        <SearchProgress progress={searchStatus} cancel={cancelSearch} />
         <div className="actions">
           <button className="primary" disabled={!agent || busy} onClick={() => calculate(false)}>
             计算词条与换盘收益　→
           </button>
           <button disabled={!agent || busy} onClick={() => calculate(true)}>搜索六盘最优组合</button>
-          {busy === '搜索六个槽位' && <button onClick={() => activeRequest.current?.abort()}>取消搜索</button>}
           {result?.reportId && <a className="report-permalink" href={'#history/'+result.reportId}>查看计算报告 ↗</a>}
         </div>
       </footer>

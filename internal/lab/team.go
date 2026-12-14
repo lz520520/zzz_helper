@@ -345,6 +345,36 @@ func (c *Catalog) addVanguardBuff(p *TeamPreview, i int, config Support, levels 
 	return nil
 }
 
+// A support's gear follows their own active windows, never their personal
+// damage rotation. Keep account estimates ahead of the catalog assumptions.
+func (m *SupportLoadout) equipmentEstimates(ally models.AgentInfo, scenario string, settings []EquipmentTriggerSetting) (Weights, []EquipmentTriggerSetting) {
+	w := Weights{Agent: m.Name, Scenario: scenarioName(scenario)}
+	if m.Mode == "" || len(ally.SupportEngineTriggers)+len(ally.SupportSetTriggers) == 0 {
+		return w, settings
+	}
+	w.Source = "preset"
+	resolved := slices.DeleteFunc(slices.Clone(settings), func(s EquipmentTriggerSetting) bool { return s.Source == "preset" })
+	add := func(key EquipmentTriggerKey, trigger models.SupportEstimate) {
+		if trigger.Window == "" && w.Scenario != "默认" {
+			return
+		}
+		est := trigger.TriggerEstimate
+		if trigger.Window != "" && !slices.ContainsFunc(m.CombatWindows, func(state WindowState) bool {
+			return state.Name == trigger.Window && state.Active && state.Stacks > 0
+		}) {
+			est = models.TriggerEstimate{Value: new(float64), Reason: "「" + trigger.Window + "」未生效，本段按未触发计算。"}
+		}
+		resolved = append(resolved, EquipmentTriggerSetting{key, est, "preset"})
+	}
+	for key, trigger := range ally.SupportEngineTriggers {
+		add(EquipmentTriggerKey{Agent: m.Name, Engine: key}, trigger)
+	}
+	for key, trigger := range ally.SupportSetTriggers {
+		add(EquipmentTriggerKey{Agent: m.Name, Set: key}, trigger)
+	}
+	return w, resolved
+}
+
 func (c *Catalog) resolveTeam(main Agent, in AnalysisInput, roster []Agent, discs []Disc, settings []EquipmentTriggerSetting) (TeamPreview, error) {
 	p := TeamPreview{Members: []SupportLoadout{}, teamSets: map[string]bool{}, uniqueRoleEffects: map[string]bool{}, setTriggerStrength: map[string]float64{}, engineEffects: map[string]TeamEffect{}, reserved: map[string]string{}, imported: map[string]bool{}}
 	if len(in.Team) > 2 {
@@ -363,7 +393,16 @@ func (c *Catalog) resolveTeam(main Agent, in AnalysisInput, roster []Agent, disc
 	claims := map[string]string{}
 	released := map[string]bool{}
 	seen := map[string]bool{main.Name: true}
+	position := 0
 	for _, t := range in.Team {
+		next := t.Position
+		if next == 0 {
+			next = position + 1
+		}
+		if next <= position || next > 2 {
+			return p, fmt.Errorf("队友位置须按队伍顺序使用 1、2 号位")
+		}
+		position = next
 		if seen[t.Name] && t.Name != "" {
 			return p, fmt.Errorf("队伍中重复选择了 %s", t.Name)
 		}
@@ -465,12 +504,13 @@ func (c *Catalog) resolveTeam(main Agent, in AnalysisInput, roster []Agent, disc
 		info, _ := c.Agents.GetInfo(party[i].Name)
 		if i > 0 {
 			config := in.Team[i-1]
-			if config.Mode == "max" || config.Potential != nil {
+			if config.Mode == "max" || config.Potential != nil || config.RankOverride != nil {
 				trained, err := c.trainedAgent(party[i], teammateTraining(party[i], config))
 				if err != nil {
 					return p, err
 				}
 				party[i] = trained
+				p.Members[i-1].Rank = trained.Rank
 			}
 			p.Members[i-1].Potential, p.Members[i-1].MaxPotential = party[i].Potential, info.MaxPotential
 			if info.MaxPotential > 0 && party[i].Potential == nil {
@@ -529,6 +569,7 @@ func (c *Catalog) resolveTeam(main Agent, in AnalysisInput, roster []Agent, disc
 				}
 			}
 		}
+		hands, supportSettings := m.equipmentEstimates(ally, in.Scenario, settings)
 		if w := m.Engine; w.Name != "" {
 			entry := c.Engines.Find(w.Name)
 			wearerElement := a.Element
@@ -543,20 +584,17 @@ func (c *Catalog) resolveTeam(main Agent, in AnalysisInput, roster []Agent, disc
 			if in.hitElement != "" {
 				targetElement = in.hitElement
 			}
-			hands := Weights{Agent: m.Name, Scenario: scenarioName(in.Scenario)}
-			supportSettings := slices.DeleteFunc(slices.Clone(settings), func(s EquipmentTriggerSetting) bool { return s.Source == "preset" })
-			if in.Team[i].Mode != "" && hands.Scenario == "默认" {
-				hands.Source = "preset"
-				for key, est := range ally.SupportEngineTriggers {
-					supportSettings = append(supportSettings, EquipmentTriggerSetting{EquipmentTriggerKey{Agent: m.Name, Engine: key}, est, "preset"})
-				}
-			}
 			usesWearerPanel := slices.ContainsFunc(ally.CombatEffects, func(e models.CombatEffect) bool { return e.Target != "self" && e.CombatInput })
 			bonuses, conds, err := engineBonuses(entry, w.Rank, m.Name, specialty, wearerElement, targetElement, hands, supportSettings, in.Team[i].EngineConditions, in.Team[i].TriggerEngine, !usesWearerPanel)
 			if err != nil {
 				return p, err
 			}
 			m.EngineConditions = conds
+			for _, cond := range conds {
+				if cond.Source == "unknown" {
+					m.Warnings = append(m.Warnings, m.Name+"的「"+cond.Name+"」缺少触发估算，本次按 0 计算。")
+				}
+			}
 			for _, b := range bonuses {
 				if !b.Team {
 					continue
@@ -617,8 +655,7 @@ func (c *Catalog) resolveTeam(main Agent, in AnalysisInput, roster []Agent, disc
 				if n, ok := t.SetTriggers[key]; ok && !(n >= 0 && n <= trigger.Max) {
 					return p, fmt.Errorf("%s 的%s触发值须在 0 和 %g 之间", m.Name, key, trigger.Max)
 				}
-				w := Weights{Agent: m.Name, Scenario: scenarioName(in.Scenario)}
-				value, basis := resolveTrigger(key, trigger, specialty, wearer, w, settings, t.SetTriggers)
+				value, basis := resolveTrigger(key, trigger, specialty, wearer, hands, supportSettings, t.SetTriggers)
 				if trigger.SameElement && (wearer == "" || target != wearer) {
 					value, basis = 0, TriggerBasis{"ineligible", "目标只降低佩戴者对应属性的异常积蓄抗性"}
 				}
@@ -634,15 +671,11 @@ func (c *Catalog) resolveTeam(main Agent, in AnalysisInput, roster []Agent, disc
 						return p, fmt.Errorf("队友暴击率须在 0 至 200%% 之间")
 					}
 					if crit == nil && m.Mode != "" && (a.Base != nil || a.Recorded != nil || party[i+1].Level > 0 && ally.Growth != nil) {
-						par, err := c.supportParameters(party[i+1], *m)
+						panel, err := c.supportCombatPanel(party[i+1], party, t, m, ally, in, settings)
 						if err != nil {
 							return p, err
 						}
-						panel, err := calc.DamageCalc(par, nil)
-						if err != nil {
-							return p, err
-						}
-						crit = &panel.RawCriticalRate
+						crit = &panel.CriticalRate
 					}
 					m.SetWearerCrit = crit
 					if crit == nil {

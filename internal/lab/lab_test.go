@@ -84,7 +84,7 @@ func TestEquippedBaselineOwnershipAndWeights(t *testing.T) {
 		}
 	}
 	for _, w := range []Weights{{Agent: "甲", Shares: map[string]float64{"basic": .2, "other": .8}, Reason: "估算", Source: "agent"}, {Agent: "甲", Shares: map[string]float64{"basic": .6, "other": .4}, Reason: "循环", Source: "user"}, {Agent: "甲", Shares: map[string]float64{"basic": .9, "other": .1}, Reason: "新估算", Source: "agent"}} {
-		if _, err = s.Store.SaveWeights(ctx, w); err != nil {
+		if _, err = s.SaveWeights(ctx, w); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -111,7 +111,7 @@ func TestEquippedBaselineOwnershipAndWeights(t *testing.T) {
 			t.Fatal("simulation mutated ownership")
 		}
 	}
-	if _, err = s.Store.SaveWeights(ctx, Weights{Agent: "甲", Shares: map[string]float64{"basic": .5}, Source: "user", Reason: "invalid"}); err == nil {
+	if _, err = s.SaveWeights(ctx, Weights{Agent: "甲", Shares: map[string]float64{"basic": .5}, Source: "user", Reason: "invalid"}); err == nil {
 		t.Fatal("accepted incomplete weights")
 	}
 }
@@ -246,7 +246,7 @@ func TestChangingSetRulePreservesRecordedPanel(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := Weights{Agent: m.Agent.Name, Source: "agent", Reason: "测试循环", Shares: map[string]float64{"basic": .6, "other": .4}}
-	if _, err := s.Store.SaveWeights(ctx, w); err != nil {
+	if _, err := s.SaveWeights(ctx, w); err != nil {
 		t.Fatal(err)
 	}
 	before, err := s.Analyze(ctx, AnalysisInput{Agent: m.Agent.Name}, false)

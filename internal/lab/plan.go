@@ -46,20 +46,21 @@ func (st PlanStatus) captureSummary() *CaptureSummary {
 
 type PlanStatus struct {
 	CaptureMetrics
-	ID       string   `json:"id"`
-	Run      string   `json:"run,omitempty"`
-	State    string   `json:"state"`
-	Stage    string   `json:"stage,omitempty"`
-	Slot     int      `json:"slot,omitempty"`
-	Position int      `json:"position,omitempty"`
-	PageEnd  int      `json:"pageEnd,omitempty"`
-	Visited  int      `json:"visited"`
-	Skipped  int      `json:"skipped"`
-	Observed int      `json:"observed"`
-	Opened   int      `json:"opened"`
-	Reviews  []string `json:"reviews,omitempty"`
-	ReportID string   `json:"reportId,omitempty"`
-	Message  string   `json:"message,omitempty"`
+	ID       string          `json:"id"`
+	Run      string          `json:"run,omitempty"`
+	State    string          `json:"state"`
+	Stage    string          `json:"stage,omitempty"`
+	Slot     int             `json:"slot,omitempty"`
+	Position int             `json:"position,omitempty"`
+	PageEnd  int             `json:"pageEnd,omitempty"`
+	Visited  int             `json:"visited"`
+	Skipped  int             `json:"skipped"`
+	Observed int             `json:"observed"`
+	Opened   int             `json:"opened"`
+	Reviews  []string        `json:"reviews,omitempty"`
+	ReportID string          `json:"reportId,omitempty"`
+	Search   *SearchProgress `json:"search,omitempty"`
+	Message  string          `json:"message,omitempty"`
 }
 type planWorker struct {
 	mu     sync.Mutex
@@ -90,11 +91,14 @@ func (s *Service) SavePlan(ctx context.Context, p BuildPlan) (BuildPlan, error) 
 	if p.Name == "" || utf8.RuneCountInString(p.Name) > 80 {
 		return p, fmt.Errorf("请填写 1 至 80 字的方案名")
 	}
-	if err := p.Input.validateScope(); err != nil {
+	if err := p.Input.validateScope(true); err != nil {
 		return p, err
 	}
 	p.ID = uuid.NewSHA1(uuid.NameSpaceOID, []byte(p.Input.Agent+"\x00"+p.Name)).String()
 	p.Input.Candidate = ""
+	if len(p.Input.Slots) == 0 {
+		p.Input.Slots = nil
+	}
 	s.plans.mu.Lock()
 	defer s.plans.mu.Unlock()
 	if s.plans.cancel != nil && s.plans.state.ID == p.ID {
@@ -312,7 +316,10 @@ func (s *Service) runPlan(ctx context.Context, p BuildPlan, mode string, st *Pla
 	}
 	st.Stage = "计算配装"
 	s.publishPlan(*st)
-	r, err := s.Analyze(ctx, in, true)
+	r, err := s.Optimize(ctx, in, func(p SearchProgress) {
+		st.Search = &p
+		s.publishPlan(*st)
+	})
 	if err != nil {
 		return err
 	}

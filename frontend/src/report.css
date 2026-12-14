@@ -133,6 +133,7 @@
 .sheet-subhead { align-items: baseline; margin: 0 0 7px; flex-wrap: wrap; }
 .sheet-subhead h4 { font-size: .9rem; margin: 0; }
 .sheet-subhead > small { font-size: .73rem; color: #d8cebb; }
+.crit-threshold span { display: block; color: var(--muted); }
 .sheet-stats { margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 6px; }
 .sheet-stats > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 4px; min-height: max(42px, 2.8rem); padding: 4px 8px; border-radius: 4px; background: #161719; }
 .sheet-stats > div:nth-child(4n+3), .sheet-stats > div:nth-child(4n+4) { background: #28292c; }

@@ -60,9 +60,14 @@ function ModelCard({ row }) {
       </summary>
       <dl>
         {covered.length > 0 && <><dt>已覆盖</dt><dd>{covered.join('、')}</dd></>}
-        {gaps.length > 0 && row.reference && <><dt>{referenceLabel}</dt><dd>{row.reference}</dd></>}
+        {row.references?.length > 0 ? <><dt>{referenceLabel}</dt><dd>{row.references.join('、')}</dd></>
+          : gaps.length > 0 && row.reference && <><dt>{referenceLabel}</dt><dd>{row.reference}</dd></>}
         {!!row.setLinks?.length && <><dt>手法关联套装</dt><dd>{row.setLinks.join('、')}</dd></>}
         {!!row.engineLinks?.length && <><dt>手法关联音擎</dt><dd>{row.engineLinks.join('、')}</dd></>}
+        {!!row.supportLinks?.length && <><dt>作为队友时</dt><dd>{row.supportLinks.join('、')}</dd></>}
+        {Object.entries(row.rankNotes || {}).map(([rank,note])=><React.Fragment key={rank}>
+          <dt>影画 {rank}</dt><dd>{note}</dd>
+        </React.Fragment>)}
         {row.source && <><dt>规则出处</dt><dd><Source text={row.source} /></dd></>}
         <dt>当前账号</dt>
         <dd>{row.owned ? `已收录 ${row.owned} ${unit}，其中 ${maxLevel[kind]} 级 ${row.maxed} ${unit}` : '尚无持有记录'}</dd>

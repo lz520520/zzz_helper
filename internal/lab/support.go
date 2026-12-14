@@ -2,7 +2,9 @@ package lab
 
 import (
 	"fmt"
+	"maps"
 	"slices"
+
 	"zzz_helper/modules/zzz/calc"
 	"zzz_helper/modules/zzz/models"
 )
@@ -81,6 +83,43 @@ func combatWindows(info models.AgentInfo, rank int, overrides map[string]bool, s
 		}
 	}
 	return states, view, nil
+}
+
+// Only expose steps that this party can activate. A manual switch or stack
+// count takes precedence for the whole sequence, including explicit zero.
+func (w Weights) activeWindowSteps(in AnalysisInput, windows []WindowState, info models.AgentInfo, party []Agent) map[string][]int {
+	steps := maps.Clone(w.WindowSteps)
+	maps.DeleteFunc(steps, func(name string, _ []int) bool {
+		_, on := in.CombatWindows[name]
+		_, stacks := in.CombatStacks[name]
+		if on || stacks || !slices.ContainsFunc(windows, func(s WindowState) bool { return s.Name == name }) {
+			return true
+		}
+		return !slices.ContainsFunc(info.CombatEffects, func(rule models.CombatEffect) bool {
+			return (rule.Window == name || rule.StackWindow == name) && partyEligible(party[0], party, rule.Party)
+		})
+	})
+	return steps
+}
+
+// A group shares its parent's maps until a step overrides them.
+func (in *AnalysisInput) applyWindowStep(steps map[string][]int, windows []WindowState, step int) {
+	if len(steps) == 0 {
+		return
+	}
+	switches, stacks := make(map[string]bool), make(map[string]int)
+	maps.Copy(switches, in.CombatWindows)
+	maps.Copy(stacks, in.CombatStacks)
+	for _, state := range windows {
+		if levels, ok := steps[state.Name]; ok {
+			n := levels[step-1]
+			switches[state.Name] = n > 0
+			if state.MaxStacks > 0 {
+				stacks[state.Name] = n
+			}
+		}
+	}
+	in.CombatWindows, in.CombatStacks = switches, stacks
 }
 
 func skillAmount(a Agent, amount models.SkillAmount) (float64, error) {
@@ -280,6 +319,7 @@ func (c *Catalog) supportCombatPanel(a Agent, party []Agent, config Support, m *
 		return empty, err
 	}
 	panel := view.InGameAttr
+	panel.CriticalRate = view.RawCriticalRate
 	panel.AnomalyMastery = view.Damage.AnomalyMastery
 	return panel, nil
 }

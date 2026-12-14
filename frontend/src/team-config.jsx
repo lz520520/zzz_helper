@@ -75,10 +75,16 @@ function Teammate({ t, ally, ws, preview, member, include, update, team }) {
   }
   const swap=overrides.find(v=>v.slot===slot), selected=slot ? discAt(slot) : null
   return <div className="support-gear">
-    <Field title="队友练度"><Select aria-label={ally.name+'练度'} value={t.mode || 'imported'}
-      onChange={e=>update({...t,mode:e.target.value})} items={[
-        ['imported','跟随战绩练度'],['max','模拟满练度 · 60 级、核心 F、招式满级'],
-      ]}/></Field>
+    <div className="support-training-fields">
+      <Field title="队友练度"><Select aria-label={ally.name+'练度'} value={t.mode || 'imported'}
+        onChange={e=>update({...t,mode:e.target.value})} items={[
+          ['imported','跟随战绩练度'],['max','模拟满练度 · 60 级、核心 F、招式满级'],
+        ]}/></Field>
+      <Field title="队友影画"><Select aria-label={ally.name+'影画'} value={t.rankOverride ?? ''}
+        blank={t.mode ? '跟随战绩 · 影画 '+ally.rank : '按自定义配置 · 影画 '+(t.rank ?? 0)}
+        items={Array.from({length:7},(_,rank)=>[rank,'影画 '+rank])}
+        onChange={e=>update({...t,rankOverride:e.target.value==='' ? undefined : Number(e.target.value)})} /></Field>
+    </div>
     {member?.maxPotential>0 && <Field title="潜能影像"><Select value={t.potential ?? ''} blank={ally.potential==null?'战绩未记录 · 按未觉醒':'跟随战绩 · '+ally.potential+' 阶'}
       items={Array.from({length:member.maxPotential+1},(_,i)=>[i,i===0?'未觉醒':i+' 阶'])} onChange={e=>update({...t,potential:e.target.value===''?undefined:Number(e.target.value)})}/></Field>}
     <CombatWindows rules={member?.combatWindows} config={t} change={update} />
@@ -118,8 +124,11 @@ function Teammate({ t, ally, ws, preview, member, include, update, team }) {
     {t.set && !t.followEquippedSet && !overrides.length && <div className="pinned-set"><span>方案指定四件套 · {t.set}</span><button className="quiet" onClick={()=>update({...t,set:''})}>改为跟随实装</button></div>}
     {[...(member?.engineConditions || []).map(rule=>[rule,'engineConditions']), ...(member?.setTriggerRules || []).map(rule=>[rule,'setTriggers'])].map(([rule,group]) => {
       const scale = !rule.discrete && rule.max === 1 ? 100 : 1
-      if (rule.source === 'ineligible') return <small key={rule.name}>{rule.label} · {rule.reason}</small>
-      return <Field key={rule.name} title={rule.label}>
+      const quantity = scale === 100 ? '受益覆盖率（%）' : rule.discrete ? '已触发层数' : '有效平均层数'
+      const source = rule.source === 'preset' ? '队友预设' : triggerSources[rule.source] || rule.source
+      const name = rule.name.replace('/', ' · ')
+      if (rule.source === 'ineligible') return <small key={rule.name}>{name} · {rule.reason}</small>
+      return <Field key={rule.name} title={name+' · '+quantity}>
         <input type="number" step={rule.discrete ? 1 : 'any'} min="0" max={rule.max*scale} aria-label={ally.name+rule.name+'触发值'}
           placeholder={rule.source === 'unknown' ? '待估算' : String(Number((rule.value*scale).toFixed(3)))}
           value={t[group]?.[rule.name] == null ? '' : Number((t[group][rule.name]*scale).toFixed(3))}
@@ -130,7 +139,8 @@ function Teammate({ t, ally, ws, preview, member, include, update, team }) {
             else return
             update({...t,[group]:next})
           }} />
-        <small>{scale === 100 ? '受益覆盖率（%）' : rule.discrete ? '已触发层数' : '有效平均层数'} · {triggerSources[rule.source] || rule.source}{rule.reason && ' · '+rule.reason}</small>
+        <small>{rule.label}</small>
+        <small>{source}{rule.reason && ' · '+rule.reason}</small>
         {ws.setTriggers?.[rule.name]?.wearerCritThreshold > 0 && <label>佩戴者战斗暴击率（%）
           <input type="number" min="0" max="200" step="any" value={t.wearerCritRate == null ? '' : Number((100*t.wearerCritRate).toFixed(3))}
             placeholder={member.setWearerCrit == null ? '待确认' : String(Number((100*member.setWearerCrit).toFixed(3)))}
@@ -158,10 +168,20 @@ function Teammate({ t, ally, ws, preview, member, include, update, team }) {
   </div>
 }
 
-export function TeamConfig({ ws,agent,team,setTeam,include,preview }) {
+export function TeamConfig({ ws,agent,team,setTeam,include,preview,stun,rank,weights }) {
   const update=(i,v)=>setTeam(prev=>Array.from({length:2},(_,n)=>n===i ? v : prev[n] || {name:'',mode:'imported'}))
   const names = team.map(t => t.name).filter(Boolean)
   return <Panel collapsible defaultOpen title="队友与练度" side={<small>{names.length > 0 && names.join('、') + ' · '}{names.length} / 2</small>}>
+    {names.length > 0 && weights?.sequence && weights.reference &&
+      <details className="gear-edit team-rotation">
+        <summary>{agent} · 影画 {rank}　{weights.teammates?.length ? '配队手法' : '参考手法'}　{weights.reference}　<small>{stun ? '敌人失衡' : '敌人未失衡'}</small></summary>
+        <ol>{weights.sequence.steps.map((step,i)=><li key={i}>
+          {step.technique}{step.count>1 && ' ×'+step.count}
+          {Object.entries(weights.windowSteps || {}).map(([key, levels])=>levels[i]>0 &&
+            <small key={key}>{key}{levels[i]>1 && ' ×'+levels[i]}</small>)}
+        </li>)}</ol>
+        <p className="hint">{weights.reason}</p>
+      </details>}
     <div className="team-lineup">{[0,1].map(i=>{
       const t=team[i] || {name:'',mode:'imported'}
       const ally=ws.agents.find(a=>a.name===t.name)
@@ -172,7 +192,7 @@ export function TeamConfig({ ws,agent,team,setTeam,include,preview }) {
             onChange={name=>{if(name!==t.name) update(i,{name,mode:'imported'})}} />
         </div>
         {ally && <article className="support-member" key={ally.name} aria-label={ally.name+'的模拟装备'}>
-          <h3>{shortName(ally)} <small>影画 {ally.rank}</small></h3>
+          <h3>{shortName(ally)} <small>{t.rankOverride != null ? '模拟影画 '+t.rankOverride+'（战绩 '+ally.rank+'）' : '影画 '+(t.mode ? ally.rank : t.rank ?? 0)}</small></h3>
           <Teammate {...{t,ally,ws,preview,include,team}} member={preview?.members?.find(m=>m.name===t.name)} update={v=>update(i,v)} />
         </article>}
       </div>

@@ -18,6 +18,12 @@ type CombatWindow struct {
 	DefaultStacks int    `yaml:"default_stacks,omitempty"`
 }
 
+// A teammate's equipment estimate can depend on a character window.
+type SupportEstimate struct {
+	TriggerEstimate `yaml:",inline"`
+	Window          string `yaml:"window,omitempty"`
+}
+
 // Skill levels are one-based, including the initial core passive.
 type SkillAmount struct {
 	Flat   float64   `yaml:"flat,omitempty"`
@@ -109,6 +115,24 @@ func (a AgentInfo) ValidateCombat() error {
 			return fmt.Errorf("%s 的战斗条件 %q 无效或重复", a.Name, w.Key)
 		}
 		windows[w.Key] = w
+	}
+	for _, triggers := range []map[string]SupportEstimate{a.SupportEngineTriggers, a.SupportSetTriggers} {
+		for name, trigger := range triggers {
+			if trigger.Value == nil {
+				return fmt.Errorf("%s 的队友装备条件 %s 需要覆盖率或层数", a.Name, name)
+			}
+			if trigger.Window != "" && windows[trigger.Window].Key == "" {
+				return fmt.Errorf("%s 的队友装备条件 %s 引用了未知战斗条件 %s", a.Name, name, trigger.Window)
+			}
+		}
+	}
+	for _, p := range a.Rotation.Presets() {
+		for name, steps := range p.WindowSteps {
+			window, ok := windows[name]
+			if !ok || len(steps) != len(p.Actions) || slices.ContainsFunc(steps, func(n int) bool { return n < 0 || n > max(1, window.MaxStacks) }) {
+				return fmt.Errorf("%s 的 %s 需要有效的逐招战斗条件 %s", a.Name, p.Name, name)
+			}
+		}
 	}
 	for _, r := range a.CombatEffects {
 		if r.WindowStacks < 0 || r.WindowStacks > windows[r.Window].MaxStacks {

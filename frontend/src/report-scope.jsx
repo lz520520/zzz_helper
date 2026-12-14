@@ -109,7 +109,7 @@ export function ReportScope({ report: r, stats, recalculate, busy }) {
           input.minLevel === 15 ? '强化 +15' : input.minLevel ? '强化 +'+input.minLevel+' 及以上' : '全部强化等级'].join(' · ')}</span>
         <span><small>可替换</small>{fixed.length ? allowed.join('、')+' 号位' : '全部六个槽位'}</span>
         {fixed.length > 0 && <span><small>固定沿用</small>{fixed.join('、')} 号位</span>}
-        <span><small>目标</small>{input.fullCrit ? '局内满暴 '+num(r.critCap*100)+'% 后取最高期望' : '最高伤害期望'}</span>
+        <span><small>目标</small>{input.fullCrit ? '每招局内满暴 '+num(r.critCap*100)+'% 后取最高期望' : '最高伤害期望'}</span>
       </div>
       <p className="pool-policy">{input.includeOccupied
         ? '可使用空闲盘、自己或其他代理人已佩戴的盘，以及佩戴者待确认的盘。'

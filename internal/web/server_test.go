@@ -57,6 +57,7 @@ func TestWebOperationContract(t *testing.T) {
 		{"POST", "workspace", "", http.StatusOK},
 		{"POST", "workspace", "different", http.StatusPreconditionFailed},
 		{"POST", "unknown_operation", version, http.StatusNotFound},
+		{"POST", "optimize", version, http.StatusUnprocessableEntity},
 		{"GET", "training_preview", version, http.StatusMethodNotAllowed},
 	} {
 		t.Run(test.method+"_"+test.operation+"_"+test.version, func(t *testing.T) {
@@ -82,6 +83,25 @@ func TestWebOperationContract(t *testing.T) {
 			}
 		})
 	}
+	t.Run("search_progress", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "http://localhost/api/op/optimize", strings.NewReader(`{"agent":"not imported"}`))
+		req.RemoteAddr = "127.0.0.1:12345"
+		req.Header.Set("Accept", searchStreamType)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+		if !w.Flushed || !strings.HasPrefix(w.Header().Get("Content-Type"), searchStreamType) {
+			t.Fatal("search did not flush a progress stream")
+		}
+		var first struct{ Progress lab.SearchProgress }
+		var last struct{ Error string }
+		stream := json.NewDecoder(w.Body)
+		if err := stream.Decode(&first); err != nil || first.Progress.Stage != "preparing" {
+			t.Fatal("missing initial progress", err, first)
+		}
+		if err := stream.Decode(&last); err != nil || last.Error == "" {
+			t.Fatal("missing terminal error", err, last)
+		}
+	})
 }
 
 func TestAuthenticatedMCPBehindProxy(t *testing.T) {

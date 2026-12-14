@@ -11,24 +11,28 @@ import (
 
 type SetPreviewInput struct {
 	AnalysisInput
-	Comparison *SetComparisonOptions `json:"comparison,omitempty" jsonschema:"compare two-piece or four-piece alternatives with one companion set fixed on identical equipment rolls"`
+	Comparison         *SetComparisonOptions `json:"comparison,omitempty" jsonschema:"compare two-piece or four-piece alternatives with one companion set fixed on identical equipment rolls"`
+	MainStatComparison *MainStatOptions      `json:"mainStatComparison,omitempty" jsonschema:"compare main stats on one worn disc at the same level and rarity, independent of set filters and the single-disc candidate"`
 }
 
 // The single-set gains use the no-set score. A comparison uses the selected
 // reference combination, including the same fixed companion in both builds.
 type SetPreview struct {
-	Comparison       *SetEffectComparison  `json:"comparison,omitempty"`
-	ReactionChoices  map[string]string     `json:"reactionChoices,omitempty" jsonschema:"selectable single events for same-element anomaly scoring, keyed by event name with value elemental or abloom"`
-	Candidates       *models.SetCandidates `json:"candidates,omitempty"`
-	CombatWindows    []WindowState         `json:"combatWindows,omitempty"`
-	EngineConditions []TriggerPreview      `json:"engineConditions,omitempty"`
-	Weights          Weights               `json:"weights"`
-	Agent            string                `json:"agent"`
-	EquippedSlots    int                   `json:"equippedSlots"`
-	ReferenceScore   float64               `json:"referenceScore"`
-	Sets             []SetEstimate         `json:"sets"`
-	Engine           *TriggerPreview       `json:"engine,omitempty"`
-	Warnings         []string              `json:"warnings,omitempty"`
+	Comparison         *SetEffectComparison  `json:"comparison,omitempty"`
+	MainStatComparison *MainStatComparison   `json:"mainStatComparison,omitempty"`
+	ReactionChoices    map[string]string     `json:"reactionChoices,omitempty" jsonschema:"selectable single events for same-element anomaly scoring, keyed by event name with value elemental or abloom"`
+	Candidates         *models.SetCandidates `json:"candidates,omitempty"`
+	CombatWindows      []WindowState         `json:"combatWindows,omitempty"`
+	EngineConditions   []TriggerPreview      `json:"engineConditions,omitempty"`
+	Weights            Weights               `json:"weights"`
+	Agent              string                `json:"agent"`
+	Rank               int                   `json:"rank" jsonschema:"effective mindscape after the current training override"`
+	Teammates          []string              `json:"teammates,omitempty" jsonschema:"teammates used by this preview in party order, omitted when solo"`
+	EquippedSlots      int                   `json:"equippedSlots"`
+	ReferenceScore     float64               `json:"referenceScore"`
+	Sets               []SetEstimate         `json:"sets"`
+	Engine             *TriggerPreview       `json:"engine,omitempty"`
+	Warnings           []string              `json:"warnings,omitempty"`
 }
 
 type TriggerPreview struct {
@@ -71,6 +75,10 @@ func (s *Service) PreviewSets(ctx context.Context, req SetPreviewInput) (SetPrev
 		return p, err
 	}
 	p.Warnings = warnings
+	p.Rank = data.agent.Rank
+	for _, member := range e.team.Members {
+		p.Teammates = append(p.Teammates, member.Name)
+	}
 	p.Weights = e.weights
 	p.EngineConditions = e.engineConditions
 	p.CombatWindows = e.combatWindows
@@ -106,7 +114,9 @@ func (s *Service) PreviewSets(ctx context.Context, req SetPreviewInput) (SetPrev
 	}
 	explicitFilter := len(selected) > 0 || len(in.IDs) > 0
 	var rolls models.AgentAttribute
-	for _, disc := range data.discs {
+	var current [6]preparedDisc
+	var target *Disc
+	for i, disc := range data.discs {
 		if slices.Contains(in.IDs, disc.ID) || disc.ID == in.Candidate {
 			addAllowed(disc.Set)
 			general = append(general, disc.Set)
@@ -115,10 +125,20 @@ func (s *Service) PreviewSets(ctx context.Context, req SetPreviewInput) (SetPrev
 			if len(disc.Unknown) > 0 {
 				return p, fmt.Errorf("%s %d 号位有未收录的战绩属性，请先校对：%v", disc.Set, disc.Slot, disc.Unknown)
 			}
-			rolls.AddDisk(disc.model())
+			current[disc.Slot-1] = preparedDisc{disc.ID, disc.model()}
+			rolls.AddDisk(current[disc.Slot-1].stat)
+			if req.MainStatComparison != nil && req.MainStatComparison.Slot == disc.Slot {
+				target = &data.discs[i]
+			}
 			worn[disc.Set]++
 			p.EquippedSlots++
 		}
+	}
+	if opts := req.MainStatComparison; opts != nil {
+		if opts.Slot < 4 || opts.Slot > 6 {
+			return p, fmt.Errorf("主属性对比请选择 4、5 或 6 号位")
+		}
+		p.MainStatComparison = e.compareMainStats(*opts, current, target)
 	}
 	if !explicitFilter || in.MatchEquippedSets {
 		for name, count := range worn {

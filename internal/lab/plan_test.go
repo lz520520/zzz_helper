@@ -203,6 +203,9 @@ func TestScopedSharpSearchMatchesEnumeration(t *testing.T) {
 	if st.State != "complete" || st.ReportID == "" {
 		t.Fatal(st)
 	}
+	if st.Search == nil || st.Search.Stage != "complete" || st.Search.Total != int64(r.Evaluated) || st.Search.Evaluated != st.Search.Total {
+		t.Fatal("搜索计划完成时应保留与实际评分组合数一致的进度", st.Search)
+	}
 }
 
 func TestNamedFourPlusTwoSearchAndCapture(t *testing.T) {

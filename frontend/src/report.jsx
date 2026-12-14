@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Artwork, BasisNote, DiscCard, EffectiveAffixes, elements, panelFields, shortName, specialties, tint } from './records'
-import { api, moves, num, pct, sources, triggerSources } from './shared'
+import { moves, num, pct, sources, triggerSources } from './shared'
+import { searchBusyLabel, SearchProgress, useDiscCalculation } from './search-progress'
 import { ReportScope } from './report-scope'
 import { ReportEffects, ReportTeam } from './report-team'
 import './report.css'
@@ -34,6 +35,18 @@ function sheetProperties(r, actor, phase) {
   // Off-element bonuses and combat modifiers still belong in the comparison.
   const modifiers = [...simulated].filter((key) => !onPanel.has(key) && (!panelFields[key] || key.endsWith('_damage_bonus')))
   return {rows, modifiers}
+}
+
+function CritThreshold({build, combat}) {
+  if (!(build.fullCritPanel > 0)) return null
+  const gap = build.fullCritPanel - (build.panel?.critical_rate || 0)
+  const rates = build.actionCritRates || []
+  const low = Math.min(...rates), high = Math.max(...rates)
+  const varies = high-low > 1e-10
+  return <small className="crit-threshold">
+    局外{varies && '全程'}满暴线 {num(build.fullCritPanel*100)}% · {gap > 1e-10 ? '还差 '+num(gap*100)+' 个百分点' : '已满暴'}
+    {combat && varies && <span>逐招 {num(low*100)}% – {num(high*100)}% · 面板按基础倍率加权</span>}
+  </small>
 }
 
 function StatGrid({ rows, keys, values, original }) {
@@ -70,7 +83,7 @@ function BuildSheet({ r, ws, build, recommended, actor, phase, rows, modifiers }
       </div>}
       <div className="sheet-body">
         <div className="sheet-subhead"><h4>{phase === 'combat' ? '局内面板' : '局外面板'}</h4>
-          {build.fullCritPanel > 0 && <small>{phase === 'combat' && r.critCap > 0 && (build.combat?.critical_rate+1e-10 >= r.critCap ? '已满暴 · ' : '未满暴 · ')}局外满暴线 {num(build.fullCritPanel*100)}%</small>}
+          <CritThreshold build={build} combat={phase === 'combat'} />
         </div>
         <StatGrid rows={rows} values={build[phase]} original={recommended ? r.baseline[phase] : null} />
         {phase==='combat' && build.summon && <details className="reaction-events">
@@ -159,6 +172,8 @@ function NextRollGains({ r, stats, recalculate, busy }) {
 }
 
 function ReportBasis({ r, ws, recalculate, busy }) {
+  const builds = [r.baseline, ...(r.alternative ? [r.alternative] : [])]
+  const actionTotals = builds.map(build => (build.actionDamage || []).reduce((sum, damage) => sum + damage, 0))
   return <section className="report-methods">
     {(Object.keys(r.appliedSetTriggers || {}).length > 0 || r.input.engineStacks != null || r.engineConditions?.length > 0) &&
       <details className="report-disclosure"><summary>本次套装与音擎触发条件</summary>
@@ -175,7 +190,7 @@ function ReportBasis({ r, ws, recalculate, busy }) {
     <NextRollGains r={r} stats={ws.stats} recalculate={recalculate} busy={busy} />
     {r.discFree && <details className="report-disclosure"><summary>无盘基线</summary><BasisNote basis={r.discFree} />
       <StatGrid keys={Object.keys(r.discFree.panel || {})} values={r.discFree.panel} /></details>}
-    {r.weights && <details className="report-disclosure"><summary>招式占比依据 · {sources[r.weights.source] || '未标注'}</summary>
+    {r.weights && <details className="report-disclosure"><summary>招式占比依据 · {[r.weights.forReference || r.weights.reference, sources[r.weights.source] || '未标注'].filter(Boolean).join(' · ')}</summary>
       {r.baseline.moveShares ? <table className={'roll-comparison'+(r.alternative?.moveShares ? ' with-recommendation' : '')} aria-label="招式伤害构成"><thead>
         <tr><th>招式</th><th>{r.weights.sequence?'基础倍率占比':'基础伤害占比'}</th><th>原始配装</th>{r.alternative?.moveShares && <th>推荐配装</th>}</tr>
       </thead><tbody>{Object.entries(r.weights.shares || {}).filter(([,v])=>v>0).map(([key, v])=><tr key={key}>
@@ -188,9 +203,13 @@ function ReportBasis({ r, ws, recalculate, busy }) {
       {r.weights.sequence && <div className="action-breakdown"><table aria-label="所选手法逐段伤害"><thead><tr>
         <th>招式与分段</th><th>倍率 × 次数</th><th>基础倍率占比</th><th>原始伤害</th>{r.alternative && <th>推荐伤害</th>}
       </tr></thead><tbody>{r.weights.sequence.steps.map((s,i)=><tr key={i}>
-        <th scope="row">{s.technique} · {s.stage}<small>{elements[s.element]} · Lv.{s.level}</small></th>
+        <th scope="row">{s.technique} · {s.stage}<small>{elements[s.element]} · Lv.{s.level}</small>
+          {Object.entries(r.weights.windowSteps || {}).map(([key, levels])=>levels[i]>0 &&
+            <small key={key}>{key}{levels[i]>1 && ' ×'+levels[i]}</small>)}</th>
         <td>{num(s.damage)}% × {s.count}{s.scaleStat && <small>取{fields[s.scaleStat] || s.scaleStat}</small>}</td><td>{num(s.share*100)}%</td>
-        {[r.baseline,...(r.alternative ? [r.alternative] : [])].map((b,j)=><td key={j}>{b.actionDamage?.[i]==null ? '—' : num(b.actionDamage[i])}
+        {builds.map((b,j)=><td key={j}>{b.actionDamage?.[i]==null ? '—' : num(b.actionDamage[i])}
+          {b.actionDamage?.[i]!=null && actionTotals[j]>0 && <small>占本段 {num(100*b.actionDamage[i]/actionTotals[j])}%
+            {b.actionCritRates?.[i]!=null && ' · 暴击率 '+num(100*b.actionCritRates[i])+'%'}</small>}
           {b.storedDamage?.[i]>0 && <small>含烬灭 {num(b.storedDamage[i])}</small>}
           {b.actionBonuses?.[i] && formatBonuses(b.actionBonuses[i]) && <small className="move-bonuses">{formatBonuses(b.actionBonuses[i])}</small>}
         </td>)}
@@ -199,7 +218,15 @@ function ReportBasis({ r, ws, recalculate, busy }) {
   </section>
 }
 
+export function editableReportInput(result) {
+  const input = {...result.input}
+  // Reports include the resolved stack count, even when the calculation followed the model.
+  if (result.engineStackBasis && result.engineStackBasis.source !== 'input') delete input.engineStacks
+  return input
+}
+
 export function ReportView({ result: r, ws, go, act, busy }) {
+  const search = useDiscCalculation()
   const [phase,setPhase] = useState('panel')
   const [side,setSide] = useState('recommended')
   if (!r) return null
@@ -208,9 +235,13 @@ export function ReportView({ result: r, ws, go, act, busy }) {
   const {rows, modifiers} = sheetProperties(r,actor,phase)
   const changed = r.alternative ? r.alternative.slots.flatMap((id,i) => id!==r.baseline.slots[i] ? [i+1] : []) : []
   const searchReport = !!(r.pool || r.candidates || (r.alternative && !r.input.candidate))
-  const recalculate = () => act('重算配装报告', async () => {
-    const next = await api(searchReport ? 'optimize' : 'evaluate', r.input)
-    go('history', next.reportId)
+  const recalculate = () => act(searchReport ? searchBusyLabel : '重算配装报告', async () => {
+    try {
+      const next = await search.run(searchReport, editableReportInput(r))
+      go('history', next.reportId)
+    } catch (err) {
+      if (err.name !== 'AbortError') throw err
+    }
   })
   return <div className="build-report">
     <header className="report-intro">
@@ -224,7 +255,8 @@ export function ReportView({ result: r, ws, go, act, busy }) {
     <ReportTeam r={r} ws={ws} />
     {r.warnings?.map((w) => <p className="record-warning" key={w}>{w}</p>)}
     {searchReport && <ReportScope report={r} stats={ws.stats} busy={busy} recalculate={recalculate} />}
-    {r.input.candidate && <p className="report-single">单盘替换评估 · 仅比较选定实例与原配装同槽位的盘</p>}
+    <SearchProgress progress={search.progress} cancel={search.cancel} />
+    {!searchReport && r.input.candidate && <p className="report-single">单盘替换评估 · 仅比较选定实例与原配装同槽位的盘</p>}
     <section aria-label="配装与属性对照" className="report-comparison">
       <div className="report-controls">
         <div role="group" aria-label="面板场景" className="report-switch">

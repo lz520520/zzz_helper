@@ -65,7 +65,7 @@ func TestSetCoverageFollowsAgentAndRotation(t *testing.T) {
 	run(seed, "速切", "input", 1, map[string]float64{wood: 1})
 	run(other, "速切", "generic", 1, nil)
 	run(seed, "另一个场景", "preset", 2, nil)
-	_, err := s.Store.SaveWeights(ctx, Weights{Agent: seed, Scenario: "另一个场景", Source: "user", Shares: map[string]float64{"ultimate": 1}, Reason: "仅终结技"})
+	_, err := s.SaveWeights(ctx, Weights{Agent: seed, Scenario: "另一个场景", Source: "user", Shares: map[string]float64{"ultimate": 1}, Reason: "仅终结技"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +125,7 @@ func TestSeedMoveMultipliersAndTheoreticalSets(t *testing.T) {
 	in.EngineStacks = &fullStacks
 	for _, move := range []string{"basic", "basic.slaughter", "basic.downfall", "special", "ultimate"} {
 		t.Run(move, func(t *testing.T) {
-			_, err := s.Store.SaveWeights(ctx, Weights{Agent: name, Source: "user", Shares: map[string]float64{move: 1}, Reason: "单招校验"})
+			_, err := s.SaveWeights(ctx, Weights{Agent: name, Source: "user", Shares: map[string]float64{move: 1}, Reason: "单招校验"})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -187,7 +187,7 @@ func TestSeedMoveMultipliersAndTheoreticalSets(t *testing.T) {
 	n := 0
 	in.EngineStacks = &n
 	in.SetTriggers["拂晓生花"] = 0
-	_, err := s.Store.SaveWeights(ctx, Weights{Agent: name, Source: "user", Shares: map[string]float64{"basic.downfall": .6, "special": .4}, Reason: "混合循环"})
+	_, err := s.SaveWeights(ctx, Weights{Agent: name, Source: "user", Shares: map[string]float64{"basic.downfall": .6, "special": .4}, Reason: "混合循环"})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -24,11 +24,11 @@ export function SupportPanelInputs({ member }) {
 
 function TeammateCard({ input, member, identity, index, stats }) {
   const name = shortName(identity) || member?.name || input.name || '队友 '+(index+1)
-  const rank = member?.rank ?? input.rank
+  const rank = member?.rank ?? input.rankOverride ?? input.rank
   const potential = member?.potential ?? input.potential
   const mode = member?.mode || input.mode
   const training = [mode === 'max' ? '毕业模拟' : mode === 'imported' ? '战绩练度' : '自定义配置']
-  if (rank != null) training.push('影画 '+rank)
+  if (rank != null) training.push((input.rankOverride != null ? '模拟影画 ' : '影画 ')+rank)
   if (potential != null) training.push((input.potential != null ? '模拟潜能 ' : '潜能 ')+potential+' 阶')
   else if (member?.maxPotential > 0) training.push('潜能未记录')
 

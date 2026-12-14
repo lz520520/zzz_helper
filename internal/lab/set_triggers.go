@@ -117,13 +117,13 @@ func (c *Catalog) triggerSettings(ctx context.Context, q queryer) ([]EquipmentTr
 		return settings[i].Source == "user" && settings[j].Source != "user"
 	})
 	for _, a := range c.Agents {
-		if a.Rotation != nil {
-			for _, set := range slices.Sorted(maps.Keys(a.Rotation.SetTriggers)) {
-				estimate := a.Rotation.SetTriggers[set]
-				settings = append(settings, EquipmentTriggerSetting{EquipmentTriggerKey{Agent: a.Name, Set: set}, estimate, "preset"})
+		for _, preset := range a.Rotation.Presets() {
+			for _, set := range slices.Sorted(maps.Keys(preset.SetTriggers)) {
+				estimate := preset.SetTriggers[set]
+				settings = append(settings, EquipmentTriggerSetting{EquipmentTriggerKey{Agent: a.Name, Scenario: preset.Name, Set: set}, estimate, "preset"})
 			}
-			for _, engine := range slices.Sorted(maps.Keys(a.Rotation.EngineStacks)) {
-				settings = append(settings, EquipmentTriggerSetting{EquipmentTriggerKey{Agent: a.Name, Engine: engine}, a.Rotation.EngineStacks[engine], "preset"})
+			for _, engine := range slices.Sorted(maps.Keys(preset.EngineStacks)) {
+				settings = append(settings, EquipmentTriggerSetting{EquipmentTriggerKey{Agent: a.Name, Scenario: preset.Name, Engine: engine}, preset.EngineStacks[engine], "preset"})
 			}
 		}
 	}
@@ -180,7 +180,7 @@ func resolveEquipmentTrigger(k EquipmentTriggerKey, w Weights, settings []Equipm
 		if setting.Agent != w.Agent || setting.Set != k.Set || setting.Engine != k.Engine {
 			continue
 		}
-		if setting.Source == "preset" && w.Source == "preset" || setting.Source != "preset" && setting.Scenario == w.Scenario {
+		if setting.Source == "preset" && w.Source == "preset" && setting.Scenario == w.Reference || setting.Source != "preset" && setting.Scenario == w.Scenario {
 			basis := TriggerBasis{setting.Source, setting.Reason}
 			if setting.Value != nil {
 				return *setting.Value, basis

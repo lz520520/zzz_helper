@@ -86,10 +86,11 @@
       in_game: {critical_rate: 0.04}
   additional_triggers:
     - key: 满层贯穿
+      at_max_stacks: true
       label: 在三层同时生效时造成的贯穿伤害占比
       max: 1
       in_game: {common_sheer_damage_bonus: 0.10}
-  note: 平均层数和满三层时打出的贯穿伤害占比取决于出招时序，分别填写。
+  note: 每层暴击率提高 4%，三层时贯穿伤害提高 10%。若手动指定介于零和三层之间的平均层数，请另填满层覆盖率。
 - name: 静听嘉音
   source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1001/detail
   piece2: {out_game: {attack_bonus: 0.10}}

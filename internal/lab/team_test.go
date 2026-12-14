@@ -154,6 +154,179 @@ func TestTeamPreviewAndSolverUseSameEquipment(t *testing.T) {
 	}
 }
 
+func TestSupportEngineFollowsAftershockWindow(t *testing.T) {
+	s, ctx := testLab(t), context.Background()
+	const key = "索魂影眸/追击减防"
+	main := Agent{Name: "挽昼", Specialty: "armorer", Element: "fire", Base: &models.AgentAttribute{Defense: 1000, CriticalRate: .5, SharpCritDamage: 1.5}}
+	ally := Agent{Name: "「扳机」", Element: "electric", Specialty: "stun", Level: 60, Rank: 1,
+		Engine: "索魂影眸", EngineRank: 1, EngineLevel: 60, Skills: []Skill{{Kind: "core_skill", Level: 7}}}
+	for _, a := range []Agent{main, ally} {
+		if _, err := s.Store.SaveAgent(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for slot := 1; slot <= 6; slot++ {
+		if _, err := s.Store.SaveDisc(ctx, DiscInput{Disc: makeDisc(slot, main.Name)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	in := AnalysisInput{Agent: main.Name, Team: []Support{{Name: ally.Name, Mode: "imported"}}}
+	check := func(source string, coverage, reduction float64) {
+		t.Helper()
+		p, err := s.PreviewTeam(ctx, in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		conditions := p.Members[0].EngineConditions
+		if len(conditions) != 1 || conditions[0].Name != key || conditions[0].Source != source || conditions[0].Value != coverage {
+			t.Fatalf("unexpected teammate engine conditions: %+v", conditions)
+		}
+		var buff models.AgentAttribute
+		for _, effect := range p.Effects {
+			if effect.Name == ally.Engine {
+				buff.Add(effect.Buff)
+			}
+		}
+		closeTo(t, buff.DefenseReduction, reduction)
+		closeTo(t, buff.ImpactBonus, 0)
+	}
+	check("preset", 1, .25)
+	active, err := s.Analyze(ctx, in, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.Team[0].EngineConditions = map[string]float64{key: 0}
+	check("input", 0, 0)
+	off, err := s.Analyze(ctx, in, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closeTo(t, active.Baseline.Combat.DefenseReduction-off.Baseline.Combat.DefenseReduction, .25)
+	closeTo(t, active.Alternative.Combat.DefenseReduction-off.Alternative.Combat.DefenseReduction, .25)
+	if active.Alternative.Score <= off.Alternative.Score || active.TeamLoadouts[0].EngineConditions[0].Value != 1 {
+		t.Fatal("search did not apply the previewed defense reduction")
+	}
+	in.Team[0].EngineConditions = nil
+	in.Team[0].CombatWindows = map[string]bool{"破隙幽瞳": false}
+	check("preset", 0, 0)
+	in.Team[0].CombatWindows = nil
+	in.Team[0].Mode = "max"
+	in.Team[0].EngineOverride = &SupportEngine{Name: ally.Engine, Rank: 5, Level: 60}
+	check("preset", 1, .4)
+	in.Scenario = "换目标"
+	coverage := .5
+	if _, err := s.SaveEquipmentTrigger(ctx, EquipmentTriggerSetting{
+		EquipmentTriggerKey: EquipmentTriggerKey{Agent: ally.Name, Engine: key, Scenario: in.Scenario},
+		TriggerEstimate:     models.TriggerEstimate{Value: &coverage, Reason: "一半伤害落在原目标上"},
+		Source:              "user",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	check("user", .5, .2)
+	in.Team[0].EngineConditions = map[string]float64{key: .25}
+	check("input", .25, .1)
+	in.Team[0].EngineConditions = nil
+	in.Team[0].EngineOverride = &SupportEngine{}
+	p, err := s.PreviewTeam(ctx, in)
+	if err != nil || len(p.Members[0].EngineConditions) != 0 || slices.ContainsFunc(p.Effects, func(e TeamEffect) bool { return e.Name == ally.Engine }) {
+		t.Fatal("unequipping the W-engine left an active effect", err)
+	}
+}
+
+func TestTeammateMindscapeFollowsOrOverridesRecordedTraining(t *testing.T) {
+	s, ctx := testLab(t), context.Background()
+	main := Agent{Name: "挽昼", Specialty: "armorer", Element: "fire", Base: &models.AgentAttribute{Defense: 1000, CriticalRate: .5, SharpCritDamage: 1.5}}
+	robin := Agent{Name: "知更鸟", Level: 60, Rank: 2, Skills: []Skill{{Kind: "core_skill", Level: 7}, {Kind: "special_attack", Level: 8}},
+		Recorded: &RecordedBase{Base: Stats{"hp": 10000}, Final: Stats{"hp": 24000}}}
+	for _, a := range []Agent{main, robin} {
+		if _, err := s.Store.SaveAgent(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for slot := 1; slot <= 6; slot++ {
+		if _, err := s.Store.SaveDisc(ctx, DiscInput{Disc: makeDisc(slot, main.Name)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	zero, three, six := 0, 3, 6
+	// Earlier reports stored the resolved rank in Rank, including in follow mode.
+	in := AnalysisInput{Agent: main.Name, Team: []Support{{Name: robin.Name, Rank: 5, Mode: "imported"}}}
+	in.Team[0].RankOverride = &zero
+	base, err := s.Analyze(ctx, in, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		mode          string
+		override      *int
+		rank, special int
+	}{{"imported", nil, 2, 8}, {"imported", &zero, 0, 8}, {"imported", &three, 3, 10},
+		{"max", &zero, 0, 12}, {"max", &six, 6, 16}, {"max", nil, 2, 12}} {
+		in.Team[0].Mode, in.Team[0].RankOverride = tc.mode, tc.override
+		p, err := s.PreviewTeam(ctx, in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := p.Members[0]
+		if m.Rank != tc.rank || activeSkillLevels(p.party[1])["special_attack"] != tc.special {
+			t.Fatalf("%s: rank %d, skills %v", tc.mode, m.Rank, p.party[1].Skills)
+		}
+		var buffs models.AgentAttribute
+		for _, effect := range m.Effects {
+			buffs.Add(effect.Buff)
+		}
+		if (buffs.DefenseReduction == .20) != (tc.rank >= 1) || (buffs.DamageResistance == -.15) != (tc.rank >= 2) || (buffs.FireSharpBonus == .15) != (tc.rank >= 6) {
+			t.Fatalf("影画 %d 的队伍效果错误：%+v", tc.rank, buffs)
+		}
+		if len(m.PanelInputs) != 1 || m.PanelInputs[0].Value != 24000 {
+			t.Fatalf("调整战斗影画改变了队友的初始生命：%v", m.PanelInputs)
+		}
+		r, err := s.Analyze(ctx, in, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		saved, err := s.Store.Report(ctx, r.ReportID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		snapshot := saved.Result
+		if r.Evaluated != 1 || snapshot.TeamLoadouts[0].Rank != tc.rank || snapshot.Input.Team[0].Rank != tc.rank {
+			t.Fatal("搜索报告的队友影画与预览不一致")
+		}
+		override := snapshot.Input.Team[0].RankOverride
+		if (override == nil) != (tc.override == nil) || override != nil && *override != tc.rank {
+			t.Fatal("计算记录丢失了跟随或指定影画的选择")
+		}
+		closeTo(t, r.Alternative.Combat.DefenseReduction-base.Alternative.Combat.DefenseReduction, buffs.DefenseReduction)
+	}
+	for _, invalid := range []int{-1, 7} {
+		in.Team[0].RankOverride = &invalid
+		if _, err := s.PreviewTeam(ctx, in); err == nil {
+			t.Fatalf("接受了无效影画 %d", invalid)
+		}
+	}
+	stored, err := s.Store.Agent(ctx, robin.Name)
+	if err != nil || stored.Rank != 2 || activeSkillLevels(stored)["special_attack"] != 8 {
+		t.Fatal("模拟修改了导入战绩", err)
+	}
+}
+
+func TestTeammateRankCrossingAnInitialStatBonusRebuildsThePanel(t *testing.T) {
+	s := testLab(t)
+	for _, ranks := range [][2]int{{3, 4}, {4, 3}, {4, 6}} {
+		a := Agent{Name: "南宫羽", Level: 60, Rank: ranks[0], Recorded: &RecordedBase{}}
+		simulated, err := s.Catalog.trainedAgent(a, TrainingOverride{Rank: &ranks[1]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		// This agent's fourth mindscape grants 40 initial anomaly proficiency.
+		crossesFourth := (a.Rank >= 4) != (simulated.Rank >= 4)
+		if (simulated.Recorded == nil) != crossesFourth {
+			t.Fatalf("影画从 %d 切换到 %d 时，局外面板处理错误", a.Rank, simulated.Rank)
+		}
+	}
+}
+
 func TestExternalStatsRespectPanelPhase(t *testing.T) {
 	s, ctx := testLab(t), context.Background()
 	saveAgent(t, s, "主角")

@@ -97,6 +97,11 @@
   combat_windows:
     - {key: 破隙幽瞳, default: true, reason: 追加攻击命中后五秒内，目标在失衡前后均受益。}
     - {key: 猎手凝视, default: true, min_rank: 2, max_stacks: 4, default_stacks: 1, reason: 一次追加攻击得到一层，狙击终结一击两层。各次触发刷新十秒持续时间。}
+  support_engine_triggers:
+    索魂影眸/追击减防:
+      window: 破隙幽瞳
+      value: 1
+      reason: 跟随「破隙幽瞳」，假设协奏狙杀已造成电伤，本段输出全部命中同一目标且在 5 秒内。换目标或跨出窗口时可调低覆盖率。
   combat_effects:
     - {"name":"六画凶弹增伤","target":"self","min_rank":6,"techniques":["影画：破甲凶弹"],"base":{"flat":0.5},"bonus":{"common_damage_bonus":1}}
     - {name: 破隙幽瞳, target: team, window: 破隙幽瞳, base: {skill: core_skill, levels: [0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35]}, bonus: {stun_damage_multiplier: 1, unstunned_stun_bonus: 1}}
@@ -150,18 +155,149 @@
     - {name: 完美侍奉攻击, target: team, min_potential: 2, window: 人偶离场攻击, input_stat: penetration_radio, step: 0.01, per_unit: {skill: potential, levels: [0, 3, 4.2, 5.5, 6.7, 8]}, cap: 576, bonus: {attack: 1}}
     - {name: 完美侍奉防御, target: team, min_potential: 2, window: 人偶离场攻击, input_stat: penetration_radio, step: 0.01, per_unit: {skill: potential, levels: [0, 2.5, 3.5, 4.5, 5.5, 6.5]}, cap: 468, bonus: {defense: 1}}
 - name: 仪玄
+  rank_notes:
+    1: 进场暴击率提高 10%，获得 120 点术法值。队伍命中可引发一次 50% 贯穿力的落雷并回复 5 点闪能，间隔 6 秒。参考段只计一次落雷。
+    2: 强化特殊技与终结技无视 15% 以太抗性。符法千重获得一层聚墨，墨烬影消或青溟震击后可消耗，追加符法千重-破。青溟云影可延长失衡 3 秒，不直接折算为增伤。
+    3: 普攻、闪避、支援、特殊技和连携技等级各提高 2 级，按本次有效等级取倍率。
+    4: 每次终结技获得一层静心，最多两层。每层使下一组凝云术与墨烬影消增伤 30%，不作用于符法千重-破。
+    5: 普攻、闪避、支援、特殊技和连携技等级再提高 2 级，按本次有效等级取倍率。
+    6: 凝神期间贯穿伤害提高 20%。青溟云影每 30 秒可获得一次调息，免术法值施放一次符法千重。冷却中可选双终结手法。
+  core_hits:
+    - name: 影画：落雷
+      skill: core_skill
+      min_rank: 1
+      move: other
+      element: ether
+      condition: 队伍命中后触发，每 6 秒至多一次。与极限支援换下仪玄的落雷分别计算。
+      rows: [{name: 单次, damage: [50,50,50,50,50,50,50]}]
+    - name: 强化特殊技：符法千重-破
+      skill: core_skill
+      min_rank: 2
+      move: special.ex
+      element: ether
+      condition: 消耗一层聚墨，接墨烬影消、青溟震击或青溟震击-破。按全部命中的固定上限计算。
+      rows: [{name: 完整命中, damage: [1200,1200,1200,1200,1200,1200,1200]}]
   rotation:
     name: 凝云与符法爆发
-    set_triggers:
-      "云岿如我": {"by_action":[1,2],"reason":"从零层入场，凝云术和终结技各触发一次，间隔小于十五秒。"}
+    set_triggers: &yx_sustained
+      云岿如我: {value: 3, reason: 站场输出前已经叠满。按每 15 秒内至少发动一次强化特殊技、连携技或终结技续层，整段暴击率提高 12%。}
+      云岿如我/满层贯穿: {value: 1, reason: 持续站场期间维持三层，整段贯穿伤害提高 10%。}
     engine_stacks:
       "青溟笼舍/青溟同行": {"value":2,"reason":"选接战立即获得两层的十五秒窗口，凝云术在段内刷新。"}
     opt_in: true
-    source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1299/detail
+    source: &yixuan_source 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1299/detail
     reason: 假设闪能及术法值足够，凝云术完整蓄力，符法千重命中同一目标。取蓄力段与终结技本体。
     actions:
-      - {technique: "强化特殊技：凝云术", stage: "蓄力期间总", count: 1}
-      - {technique: "终结技：符法千重", stage: "合计", count: 1}
+      - &yx_charge {technique: "强化特殊技：凝云术", stage: "蓄力期间总", count: 1}
+      - &yx_spell {technique: "终结技：符法千重", stage: "合计", count: 1}
+    # 只比较资源就绪的一段直伤。首个终结技按命中时尚未获得凝神估算。
+    variants:
+      - &yx_triple
+        name: 卢西娅橘福福 · 调息三终结
+        teammates: &yx_team ["卢西娅·艾洛温", "橘福福"]
+        min_rank: 6
+        source: *yixuan_source
+        reason: >-
+          按两位队友已完成支援，术法值、喧响和闪能充足，调息可用。双终结后先以凝云术、墨烬影消消耗两层静心，接一次聚墨。
+          调息再放符法千重，玄墨极阵接青溟震击后再消耗聚墨。按首个终结技后进入凝神、整段在 15 秒内、落雷触发一次估算。失衡与否按本次选择，时长待实测。
+        actions:
+          - *yx_spell
+          - &yx_bolt {technique: "影画：落雷", stage: "单次", count: 1}
+          - &yx_cloud {technique: "终结技：青溟云影", stage: "合计", count: 1}
+          - *yx_charge
+          - &yx_ink {technique: "强化特殊技：墨烬影消", stage: "能量球出现与收缩时总", count: 1}
+          - &yx_break {technique: "强化特殊技：符法千重-破", stage: "完整命中", count: 1}
+          - *yx_spell
+          - {technique: "普通攻击：玄墨极阵", stage: "玄墨极阵总", count: 1}
+          - {technique: "普通攻击：青溟震击", stage: "合计", count: 1}
+          - *yx_break
+        window_steps: {凝神: [0,1,1,1,1,1,1,1,1,1], 静心: [0,0,0,2,2,0,0,0,0,0]}
+        set_triggers: *yx_sustained
+        engine_stacks: &yx_weapon
+          青溟笼舍/青溟同行: {value: 2, reason: 接战或前置强化特殊技已叠两层，按本段在 15 秒内并由凝云术续时估算。}
+      - &yx_double
+        name: 卢西娅橘福福 · 双终结接聚墨
+        teammates: *yx_team
+        min_rank: 2
+        source: *yixuan_source
+        reason: >-
+          卢西娅开启涌泉并发动强化特殊技，橘福福后台连携后切入。按术法值 120、喧响与闪能充足，先符法千重，再青溟云影，凝云术完整蓄力接墨烬影消，消耗一次聚墨。
+          首个终结技后按凝神生效，落雷计一次，四影起双终结叠两层静心。假设整段在 15 秒内，失衡与否按本次选择。
+        actions: [*yx_spell, *yx_bolt, *yx_cloud, *yx_charge, *yx_ink, *yx_break]
+        window_steps: {凝神: [0,1,1,1,1,1], 静心: [0,0,0,2,2,0]}
+        set_triggers: *yx_sustained
+        engine_stacks: *yx_weapon
+      - &yx_rank_one
+        name: 卢西娅橘福福 · 双终结与落雷
+        teammates: *yx_team
+        min_rank: 1
+        max_rank: 1
+        source: *yixuan_source
+        reason: 两位队友已完成支援，接战术法值已满，喧响和闪能充足。双终结后凝云术接墨烬影消。首个终结技后按凝神生效，落雷计一次，尚未解锁聚墨。
+        actions: [*yx_spell, *yx_bolt, *yx_cloud, *yx_charge, *yx_ink]
+        window_steps: {凝神: [0,1,1,1,1]}
+        set_triggers: *yx_sustained
+        engine_stacks: *yx_weapon
+      - &yx_rank_zero
+        name: 卢西娅橘福福 · 零影双终结
+        teammates: *yx_team
+        max_rank: 0
+        source: *yixuan_source
+        reason: 两位队友已完成支援，已通过消耗闪能攒够 120 点术法值，喧响和闪能充足。先符法千重，再青溟云影，凝云术接墨烬影消。首个终结技后按凝神生效。
+        actions: [*yx_spell, *yx_cloud, *yx_charge, *yx_ink]
+        window_steps: {凝神: [0,1,1,1]}
+        set_triggers: *yx_sustained
+        engine_stacks: *yx_weapon
+      - name: 符法接凝云与聚墨
+        min_rank: 2
+        source: *yixuan_source
+        reason: 通用短连段。术法值与闪能充足，符法千重后凝云术接墨烬影消，再消耗聚墨。按一次落雷，四影起静心一层。凝神仅在额外能力满足时生效。
+        actions: [*yx_spell, *yx_bolt, *yx_charge, *yx_ink, *yx_break]
+        window_steps: {凝神: [0,1,1,1,1], 静心: [0,0,1,1,0]}
+        set_triggers: *yx_sustained
+        engine_stacks: *yx_weapon
+      - name: 符法接凝云与落雷
+        min_rank: 1
+        max_rank: 1
+        source: *yixuan_source
+        reason: 通用短连段。按接战术法值已满、闪能充足，符法千重触发一次落雷，蓄满凝云术接墨烬影消。凝神仅在额外能力满足时生效。
+        actions: [*yx_spell, *yx_bolt, *yx_charge, *yx_ink]
+        window_steps: {凝神: [0,1,1,1]}
+        set_triggers: *yx_sustained
+        engine_stacks: *yx_weapon
+      - name: 符法接凝云
+        max_rank: 0
+        source: *yixuan_source
+        reason: 通用短连段。预留术法值与闪能，符法千重后蓄满凝云术接墨烬影消。凝神仅在额外能力满足时生效。仅计主动招式。
+        actions: [*yx_spell, *yx_charge, *yx_ink]
+        window_steps: {凝神: [0,1,1]}
+        set_triggers: *yx_sustained
+        engine_stacks: *yx_weapon
+      # 主动选择冷启动时仅改变套装叠层，沿用相同招式、解锁条件与战斗窗口。
+      - <<: *yx_rank_zero
+        name: 卢西娅橘福福 · 零影双终结 · 零层起手
+        opt_in: true
+        set_triggers:
+          云岿如我: {by_action: [1,2,3,3], reason: &yx_layers "按入场零层，两次终结技各叠一层，落雷不叠层。凝云术发动时叠满，后续在 15 秒内。"}
+          云岿如我/满层贯穿: {by_action: [0,0,1,1], reason: &yx_full "从凝云术起按三层结算贯穿增伤。"}
+      - <<: *yx_rank_one
+        name: 卢西娅橘福福 · 双终结与落雷 · 零层起手
+        opt_in: true
+        set_triggers:
+          云岿如我: {by_action: [1,1,2,3,3], reason: *yx_layers}
+          云岿如我/满层贯穿: {by_action: [0,0,0,1,1], reason: *yx_full}
+      - <<: *yx_double
+        name: 卢西娅橘福福 · 双终结接聚墨 · 零层起手
+        opt_in: true
+        set_triggers:
+          云岿如我: {by_action: [1,1,2,3,3,3], reason: *yx_layers}
+          云岿如我/满层贯穿: {by_action: [0,0,0,1,1,1], reason: *yx_full}
+      - <<: *yx_triple
+        name: 卢西娅橘福福 · 调息三终结 · 零层起手
+        opt_in: true
+        set_triggers:
+          云岿如我: {by_action: [1,1,2,3,3,3,3,3,3,3], reason: *yx_layers}
+          云岿如我/满层贯穿: {by_action: [0,0,0,1,1,1,1,1,1,1], reason: *yx_full}
   # public training
   game_id: 1371
   source: 绳网情报站 3.4 https://baike.mihoyo.com/zzz/wiki/content/1299/detail
@@ -178,7 +314,7 @@
   sheer_from: {attack: 0.30, hp: 0.10}
   combat_windows:
     - {"key":"凝神","reason":"终结技后十五秒。"}
-    - {"key":"静心","reason":"终结技获得层数，下次凝云术或墨烬影消消耗，最多两层。","default":true,"max_stacks":2,"min_rank":4}
+    - {key: 静心, reason: 终结技各获得一层，作用于下一组凝云术和墨烬影消。手动指定按所填层数计算。, default_stacks: 1, max_stacks: 2, min_rank: 4}
   combat_effects:
     - {"name":"术法宗师","target":"self","techniques":["普通攻击：玄墨极阵","普通攻击：青溟震击"],"base":{"skill":"core_skill","levels":[0.3,0.35,0.4,0.45,0.5,0.55,0.6]},"bonus":{"common_damage_bonus":1}}
     - {"name":"术法宗师·派生","target":"self","moves":["special.ex","assist.followup","chain","ultimate"],"base":{"skill":"core_skill","levels":[0.3,0.35,0.4,0.45,0.5,0.55,0.6]},"bonus":{"common_damage_bonus":1}}
@@ -187,7 +323,7 @@
     - {"name":"入场暴击","target":"self","min_rank":1,"base":{"flat":0.1},"bonus":{"critical_rate":1}}
     - {"name":"强化与终结无视以太抗性","target":"self","min_rank":2,"moves":["ultimate","special.ex"],"hit_elements":["ether"],"base":{"flat":-0.15},"bonus":{"damage_resistance":1}}
     - {"name":"静心","target":"self","min_rank":4,"stack_window":"静心","techniques":["强化特殊技：凝云术","强化特殊技：墨烬影消"],"base":{"flat":0.3},"bonus":{"common_damage_bonus":1}}
-    - {"name":"凝神贯穿","target":"self","min_rank":6,"window":"凝神","base":{"flat":0.2},"bonus":{"common_sheer_damage_bonus":1}}
+    - {"name":"凝神贯穿","target":"self","min_rank":6,"party_any":["stun","support","defense"],"window":"凝神","base":{"flat":0.2},"bonus":{"common_sheer_damage_bonus":1}}
 - name: 伊芙琳·舒瓦利耶
   core_hits:
     - {"name":"影画：月辉丝·弦","skill":"core_skill","move":"chain","element":"fire","condition":"连携或终结后的二十秒内由普攻、冲刺或特殊技命中主目标触发。一次窗口最多十六次。","min_rank":6,"rows":[{"name":"单次","damage":[375,375,375,375,375,375,375]}]}
@@ -464,6 +600,16 @@
     core: [{}, {"anomaly_mastery": 12}, {"anomaly_mastery": 12, "attack": 25}, {"anomaly_mastery": 24, "attack": 25}, {"anomaly_mastery": 24, "attack": 50}, {"anomaly_mastery": 36, "attack": 50}, {"anomaly_mastery": 36, "attack": 75}]
   # end public training
 - name: 卢西娅·艾洛温
+  support_engine_triggers:
+    铸梦炉歌/帷幕:
+      window: 涌泉
+      value: 1
+      reason: 假设卢西娅刚开启或延长涌泉，本段在音擎的 45 秒内。帷幕延长后若音擎已到期可单独调低。
+  support_set_triggers:
+    月光骑士颂:
+      window: 破暗
+      value: 1
+      reason: 默认按强化特殊技或终结技发动合唱施加破暗，输出落在之后 25 秒内。仅靠追加攻击施加破暗时请调低。
   rank_notes:
     4: "刷新帷幕可为队伍提供喧响，间隔十五秒。换算整场终结次数需要战斗时序。"
   rotation:
@@ -1027,6 +1173,11 @@
     core: [{}, {"energy_regen": 0.12}, {"energy_regen": 0.12, "attack": 25}, {"energy_regen": 0.24, "attack": 25}, {"energy_regen": 0.24, "attack": 50}, {"energy_regen": 0.36, "attack": 50}, {"energy_regen": 0.36, "attack": 75}]
   # end public training
 - name: 橘福福
+  support_set_triggers:
+    山大王:
+      window: 虎啸
+      value: 1
+      reason: 按后台连携触发虎啸后 15 秒内的输出估算。虎啸持续 30 秒，后半段未刷新四件套时请调低。
   rotation:
     name: 虎威与后台连携
     set_triggers:
@@ -1631,10 +1782,13 @@
         - {sheer_force: 300, fire_damage_bonus: 0.36, critical_damage: 0.36}
 - name: 艾莲·乔
   rank_notes:
+    2: "急冻修剪法第三段后可直接接鲨卷风。横扫和鲨卷风各消耗 40 点能量，直连可省去横扫。鲨卷风的次数取决于能量和普攻三段的次数。"
     4: "冻结或失衡影响急冻充能和快蓄，回能有十秒间隔。"
   rotation:
     name: 急冻修剪接横扫
+    energy_cost: 40
     set_triggers:
+      "啄木鸟电音": {value: 1, reason: "按起手前普攻已暴击、六秒内打完本段估算。三段修剪刷新同一层，本段没有闪避反击。横扫是末招，按其首次暴击前的一层计；若前一次强化特殊技的六秒窗口仍覆盖本段，应按实际受益伤害上调。"}
       "拂晓生花": {"value":0,"reason":"三段普攻在本段首次强化特殊技之前，假定前二十五秒无强化或终结。"}
     engine_stacks:
       "深海访客/普攻命中": {"value":1,"reason":"选此前普通攻击已命中且八秒内完成三段修剪和横扫。"}
@@ -1647,6 +1801,94 @@
       - {technique: "普通攻击：急冻修剪法", stage: "二段", count: 1}
       - {technique: "普通攻击：急冻修剪法", stage: "三段", count: 1}
       - {technique: "强化特殊技：横扫", stage: "合计", count: 1}
+    # 优先采用满足全部条件的队伍手法，然后按影画、潜能选择。分段倍率始终取本次技能等级。
+    variants:
+      - name: 嘉音莱特失衡双鲨卷风
+        teammates: &ellen_party ["耀嘉音", "莱特"]
+        stun: true
+        min_rank: 2
+        min_potential: 1
+        energy_cost: 80
+        source: &ellen_skills "绳网情报站 3.4 · 艾莲 https://baike.mihoyo.com/zzz/wiki/content/317/detail"
+        reason: "中体型、莱特施加溃败的失衡窗口。按耀嘉音已完成支援、艾莲有终结技、80 点能量和足够急冻充能估算。两次普攻三段分别直连鲨卷风，各耗 40 能量，霜锋按自动派生计入。整段能否打完尚待计时。"
+        set_triggers: &ellen_burst_sets
+          "啄木鸟电音": {value: 2, reason: "按入场时已触发普攻和强化特殊技的两层效果估算，主要伤害落在六秒窗口内。本段没有闪避反击。实战起手、掉层可调低。"}
+        engine_stacks: &ellen_warm_engine
+          "深海访客/普攻命中": {value: 1, reason: "按入场前已触发普攻命中窗口，本段普攻刷新八秒效果估算。"}
+          "深海访客/冰冲刺攻击": {value: 1, reason: "按已有冰冲刺暴击窗口，起手蓄力剪击刷新，主要伤害落在十五秒内估算。"}
+        actions:
+          - &ellen_dash {technique: "冲刺攻击：冰渊潜袭", stage: "蓄力剪击", count: 1}
+          - &ellen_wave1 {technique: "普通攻击：冰刃浪", stage: "一段", count: 1}
+          - &ellen_wave2 {technique: "普通攻击：冰刃浪", stage: "二段", count: 1}
+          - &ellen_third {technique: "普通攻击：急冻修剪法", stage: "三段", count: 1}
+          - &ellen_frost {technique: "普通攻击：霜锋", stage: "中体型", count: 1}
+          - &ellen_shark {technique: "强化特殊技：鲨卷风", stage: "合计", count: 1}
+          - *ellen_frost
+          - *ellen_third
+          - *ellen_frost
+          - *ellen_shark
+          - *ellen_frost
+          - &ellen_ultimate {technique: "终结技：永冬狂宴", stage: "合计", count: 1}
+      - name: 嘉音莱特失衡横扫接鲨卷风
+        teammates: *ellen_party
+        stun: true
+        min_potential: 1
+        energy_cost: 80
+        source: *ellen_skills
+        reason: "中体型、莱特施加溃败的失衡窗口。按耀嘉音已完成支援、艾莲有终结技且急冻充能充足估算。横扫接一次鲨卷风，两次强特各耗 40 能量。该路径也可供 2 影手动对照。"
+        set_triggers: *ellen_burst_sets
+        engine_stacks: *ellen_warm_engine
+        actions: [*ellen_dash, *ellen_wave1, *ellen_wave2, *ellen_third, *ellen_frost, &ellen_sweep {technique: "强化特殊技：横扫", stage: "合计", count: 1}, *ellen_shark, *ellen_frost, *ellen_ultimate]
+      - name: 急冻三段直连鲨卷风
+        min_rank: 2
+        min_potential: 1
+        energy_cost: 40
+        source: *ellen_skills
+        reason: "适用于不同队伍的短连段。对中体型敌人，从蓄力剪击起手，冰刃浪接急冻三段，直连一次鲨卷风并计入两次自动霜锋。预留 40 点能量和足够急冻充能。"
+        set_triggers:
+          "啄木鸟电音": {by_action: [1, 1, 1, 1, 1, 1, 2], reason: "按前置普攻已暴击、尚无强特层估算。鲨卷风按触发前一层结算，随后霜锋吃到两层。"}
+        engine_stacks: *ellen_warm_engine
+        actions: [*ellen_dash, *ellen_wave1, *ellen_wave2, *ellen_third, *ellen_frost, *ellen_shark, *ellen_frost]
+      - name: 未觉醒急冻三段直连鲨卷风
+        min_rank: 2
+        max_potential: 0
+        energy_cost: 40
+        source: *ellen_skills
+        reason: "急冻充能充足，完整打完三段急冻修剪法后耗 40 点能量直连鲨卷风。潜能尚未解锁霜锋。"
+        actions:
+          - &ellen_first {technique: "普通攻击：急冻修剪法", stage: "一段", count: 1}
+          - &ellen_second {technique: "普通攻击：急冻修剪法", stage: "二段", count: 1}
+          - *ellen_third
+          - *ellen_shark
+      - name: 横扫接鲨卷风与霜锋
+        min_potential: 1
+        energy_cost: 80
+        source: *ellen_skills
+        reason: "任意队伍的双强特短连段，中体型目标。横扫与鲨卷风各耗 40 点能量，鲨卷风后的自动霜锋计入普攻。"
+        set_triggers:
+          "啄木鸟电音": {by_action: [0, 1, 1], reason: "从无层起手，按横扫暴击后余下两招处于六秒强化特殊技窗口估算。两次强特刷新同一层，分段按出招前的层数结算。"}
+        actions: [*ellen_sweep, *ellen_shark, *ellen_frost]
+      - name: 横扫接鲨卷风
+        max_potential: 0
+        energy_cost: 80
+        source: *ellen_skills
+        reason: "任意队伍、潜能未觉醒时的双强特短连段。横扫与鲨卷风各耗 40 点能量。"
+        set_triggers:
+          "啄木鸟电音": {by_action: [0, 1], reason: "从无层起手，按横扫暴击后鲨卷风处于六秒强化特殊技窗口估算。"}
+        actions: [*ellen_sweep, *ellen_shark]
+      - name: 冰刃浪与急冻普攻
+        min_potential: 1
+        source: *ellen_skills
+        reason: "中体型、急冻充能充足。蓄力剪击接两段冰刃浪、急冻修剪法三段及自动霜锋，本段保留能量。"
+        set_triggers:
+          "啄木鸟电音": {value: 1, reason: "按此前普攻已暴击估算。该段刷新普攻层，六秒内没有强特或闪避反击暴击。"}
+        engine_stacks: *ellen_warm_engine
+        actions: [*ellen_dash, *ellen_wave1, *ellen_wave2, *ellen_third, *ellen_frost]
+      - name: 未觉醒急冻普攻
+        max_potential: 0
+        source: *ellen_skills
+        reason: "预留三点急冻充能，连续发动三段急冻修剪法，本段保留能量。"
+        actions: [*ellen_first, *ellen_second, *ellen_third]
   # public training
   aliases: ["艾莲"]
   game_id: 1191

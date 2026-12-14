@@ -49,7 +49,7 @@ function ActionSequence({techniques, sequence, change, loading}) {
     </>}
   </fieldset>
 }
-export function Training({agent, rules, training, change, coreActive, setCoreActive, role, setRole, sequence, changeSequence}) {
+export function Training({agent, rules, training, change, coreActive, setCoreActive, role, setRole, windowSteps, sequence, changeSequence}) {
   const [open,setOpen]=useState(false)
   const [data,setData]=useState(null)
   const key=JSON.stringify({agent:agent.name,training})
@@ -72,7 +72,9 @@ export function Training({agent, rules, training, change, coreActive, setCoreAct
   const resolved=selected?.value || (!selected && data?.value)
   const touched=Object.keys(training).length>0 || coreActive!=null || Object.keys(role.combatWindows || {}).length>0 || Object.keys(role.combatStacks || {}).length>0
   return <details className="panel" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
-    <summary>模拟练度 <small>{touched ? '已调整' : '跟随当前战绩'}</small></summary>
+    <summary>模拟练度 <small>{training.rank != null
+      ? '战绩 ' + agent.rank + ' 影 → 模拟 ' + training.rank + ' 影'
+      : touched ? '已调整' : '跟随当前战绩'}</small></summary>
     {open && <>
       <div className="form-grid">
         <LevelField title="代理人等级" min={1} max={60} value={training.level} inherited={agent.level} change={v=>change(updated(updated(training,'promotion',undefined),'level',v))} />
@@ -98,7 +100,7 @@ export function Training({agent, rules, training, change, coreActive, setCoreAct
       </div>
       {resolved?.coreWindow && <Field title={resolved.coreWindow.condition}><Select value={coreActive==null?'':String(coreActive)}
         blank={'参考状态 · '+(resolved.coreWindow.defaultActive?'生效':'未触发')} items={[['true','生效'],['false','未触发']]} onChange={e=>setCoreActive(e.target.value===''?null:e.target.value==='true')}/></Field>}
-      <CombatWindows rules={resolved?.combatWindows} config={role} change={setRole}/>
+      <CombatWindows rules={resolved?.combatWindows} config={role} change={setRole} windowSteps={windowSteps}/>
       {resolved?.rankNotes && <details><summary>影画与手法条件</summary>{Object.entries(resolved.rankNotes).map(([rank,note])=>
         <p key={rank}><b>影画 {rank} · {resolved.rank>=Number(rank)?'已解锁':'未解锁'}</b>　{note}</p>)}</details>}
       {resolved && <p className="hint">角色本体　生命 {num(resolved.character.hp)}　攻击 {num(resolved.character.attack)}　防御 {num(resolved.character.defense)}{resolved.engine.name && '　·　音擎'+(resolved.engineEligible?'特性匹配':'仅基础与进阶属性生效')}</p>}

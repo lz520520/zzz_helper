@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"image"
+	"image/color"
+	"image/draw"
 	"io"
 	"maps"
 	"os"
@@ -11,6 +14,26 @@ import (
 	"slices"
 	"testing"
 )
+
+func TestInventoryPanelWaitsForBothHeadingsAtEachWindowSize(t *testing.T) {
+	for _, size := range []image.Point{{X: 196, Y: 401}, {X: 392, Y: 803}} {
+		panel := image.NewNRGBA(image.Rectangle{Max: size})
+		heading := image.NewUniform(color.NRGBA{R: 140, G: 140, B: 140, A: 255})
+		paint := func(top, bottom float64) {
+			r := (screenRegion{.06, top, .20, bottom}).rect(panel)
+			draw.Draw(panel, r, heading, image.Point{}, draw.Src)
+		}
+		paint(.166, .184)
+		if _, ready := inventoryText(panel); ready {
+			t.Fatalf("%v: main heading alone was accepted", size)
+		}
+		paint(.290, .306)
+		text, ready := inventoryText(panel)
+		if !ready || (text != nil) != (size.X >= 220) {
+			t.Fatalf("%v: ready=%t, cacheable=%t", size, ready, text != nil)
+		}
+	}
+}
 
 // The manifest is the structured output of the previous PP-OCRv6 reader on
 // the checked-in game screenshots. Confidence scores can differ across CPUs.

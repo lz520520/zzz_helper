@@ -9,6 +9,55 @@ import (
 	"zzz_helper/modules/zzz/models"
 )
 
+func TestReportRestoresSelectionsAcrossAnalysisModes(t *testing.T) {
+	s, ctx := testLab(t), context.Background()
+	saveAgent(t, s, "甲")
+	for slot := 1; slot <= 6; slot++ {
+		if _, err := s.Store.SaveDisc(ctx, DiscInput{Disc: makeDisc(slot, "甲")}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	spare, err := s.Store.SaveDisc(ctx, DiscInput{Disc: makeDisc(1, ""), Distinct: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := AnalysisInput{Agent: "甲", Candidate: spare.ID, Slots: []int{}, MinLevel: 15,
+		FourPieceSets: []string{spare.Set}, TwoPieceSets: []string{spare.Set}, IDs: []string{spare.ID}}
+	single, err := s.Analyze(ctx, input, false)
+	if err != nil || single.Alternative == nil || single.Alternative.Slots[0] != spare.ID {
+		t.Fatal("single-disc evaluation applied its inactive search settings", err)
+	}
+	saved, err := s.Store.Report(ctx, single.ReportID)
+	if err != nil || !reflect.DeepEqual(saved.Result.Input, input) {
+		t.Fatal("single-disc report lost the editor selections", err)
+	}
+	if _, err := s.Analyze(ctx, saved.Result.Input, true); err == nil {
+		t.Fatal("search accepted a four-piece and two-piece pair of the same set")
+	}
+	searchInput := AnalysisInput{Agent: "甲", Candidate: "no-longer-in-inventory", Slots: []int{}}
+	search, err := s.Analyze(ctx, searchInput, true)
+	if err != nil || search.Pool == nil || search.Alternative == nil {
+		t.Fatal("six-disc search applied an inactive single-disc selection", err)
+	}
+	reopened, err := s.Store.Report(ctx, search.ReportID)
+	if err != nil || reopened.Result.Input.Candidate != searchInput.Candidate || reopened.Result.Input.Slots != nil {
+		t.Fatal("search report lost the candidate or the default all-slot scope", err)
+	}
+	if _, err := s.Analyze(ctx, reopened.Result.Input, false); err == nil {
+		t.Fatal("a single-disc rerun must validate its selected candidate")
+	}
+	saveAgent(t, s, "乙")
+	member := Support{Name: "乙", Mode: "imported", Position: 2}
+	solo, err := s.Analyze(ctx, AnalysisInput{Agent: "甲", Team: []Support{member}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved, err = s.Store.Report(ctx, solo.ReportID)
+	if err != nil || len(saved.Result.Input.Team) != 1 || saved.Result.Input.Team[0].Position != 2 {
+		t.Fatal("a teammate in the second slot moved on reload", err)
+	}
+}
+
 func TestNextRollsUseEachBuildAtTheCritCap(t *testing.T) {
 	s, ctx := testLab(t), context.Background()
 	a, err := s.Store.SaveAgent(ctx, Agent{Name: "甲", Base: &models.AgentAttribute{Attack: 1000, CriticalRate: .97, CriticalDamage: 1}})

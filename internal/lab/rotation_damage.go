@@ -42,6 +42,21 @@ func (e *evaluator) prepareRotation(in AnalysisInput, engine *models.WeaponEngin
 				return fmt.Errorf("%s 的触发值须在 0 和 %g 之间", key, t.Max)
 			}
 			value, basis := resolveTrigger(key, t, e.wearerSpecialty, e.param.Attribute, e.weights, settings, in.SetTriggers)
+			// A manual stack estimate replaces the preset timing. At an
+			// intermediate mean we cannot infer how many hits had full stacks.
+			if t.AtMaxStacks && (basis.Source == "preset" || basis.Source == "generic" || basis.Source == "unknown") {
+				main := e.triggerBasis[set.Name]
+				if main.Source == "input" || main.Source == "user" || main.Source == "agent" {
+					switch e.triggers[set.Name] {
+					case 0:
+						value, basis = 0, main
+					case set.FourTrigger.Max:
+						value, basis = 1, main
+					default:
+						value, basis = 0, TriggerBasis{"unknown", "已调整平均层数，需另填满层覆盖率"}
+					}
+				}
+			}
 			e.triggers[key], e.triggerBasis[key] = value, basis
 			prior := 0.0
 			if t.Team {
@@ -191,7 +206,9 @@ func (e *evaluator) sameStatsScore(current [6]preparedDisc, pair setPair) (*floa
 	return &b.Score, nil
 }
 
-func (e *evaluator) rotationDamage(p models.DamageParam, shares map[string]float64, inputs map[string]models.AgentAttribute) (*models.DamageCalcResult, error) {
+// The mean uses capped hit rates and the same base weights as the rotation.
+// The lowest raw rate determines how much sheet crit caps every included hit.
+func (e *evaluator) rotationDamage(p models.DamageParam, shares map[string]float64, detail *Build) (*models.DamageCalcResult, float64, error) {
 	// Pure additive damage bonuses are linear. Other move-specific multipliers
 	// (critical damage, defense, resistance) must be multiplied on each hit first.
 	var meanBonus float64
@@ -201,9 +218,17 @@ func (e *evaluator) rotationDamage(p models.DamageParam, shares map[string]float
 	panel := p
 	panel.TestData.Attribute.InGame.CommonDamageBonus += meanBonus
 	result, err := calc.DamageCalc(panel, nil)
-	if err != nil || !e.moveEffects && shares == nil {
-		return result, err
+	if err != nil {
+		return nil, 0, err
 	}
+	if !e.moveEffects && shares == nil || len(e.moves) == 0 {
+		return result, result.RawCriticalRate, nil
+	}
+	if shares != nil {
+		detail.moveCrit = make(map[string]float64, len(e.moves))
+	}
+	minRawCrit := math.Inf(1)
+	result.InGameAttr.CriticalRate = 0
 	result.Output = 0
 	for _, m := range e.moves {
 		move := p
@@ -212,15 +237,18 @@ func (e *evaluator) rotationDamage(p models.DamageParam, shares map[string]float
 		move.TestData.Attribute.InGame.CommonDamageBonus += m.setBonus(p.DriverDisks.SetMap, e.triggers)
 		hit, err := calc.DamageCalc(move, nil)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
+		minRawCrit = min(minRawCrit, hit.RawCriticalRate)
+		result.InGameAttr.CriticalRate += m.share * hit.InGameAttr.CriticalRate
 		contribution := m.share * hit.Output
-		if inputs != nil {
-			inputs[m.name] = hit.CombatEffectInput
+		if detail.moveInputs != nil {
+			detail.moveInputs[m.name] = hit.CombatEffectInput
 		}
 		result.Output += contribution
 		if shares != nil {
 			shares[m.name] = contribution
+			detail.moveCrit[m.name] = hit.InGameAttr.CriticalRate
 		}
 	}
 	if shares != nil && result.Output > 0 {
@@ -228,5 +256,5 @@ func (e *evaluator) rotationDamage(p models.DamageParam, shares map[string]float
 			shares[move] = damage / result.Output
 		}
 	}
-	return result, nil
+	return result, minRawCrit, nil
 }

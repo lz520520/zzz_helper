@@ -25,6 +25,7 @@ type FourPieceTrigger struct {
 	Effect              AgentAttribute   `yaml:"in_game,omitempty" json:"inGame,omitempty"`
 	ElementEffect       *PanelBonus      `yaml:"element_effect,omitempty" json:"elementEffect,omitempty"`
 	WearerCritThreshold float64          `yaml:"wearer_crit_threshold,omitempty" json:"wearerCritThreshold,omitempty"`
+	AtMaxStacks         bool             `yaml:"at_max_stacks,omitempty" json:"atMaxStacks,omitempty"`
 	Element             string           `yaml:"element,omitempty" json:"element,omitempty"`
 	Team                bool             `yaml:"team,omitempty" json:"team,omitempty"`
 	SameElement         bool             `yaml:"same_element,omitempty" json:"sameElement,omitempty"`
@@ -42,9 +43,9 @@ func (t FourPieceTrigger) Attributes(value float64, element string) AgentAttribu
 
 // TriggerEstimate describes the affected damage fraction or average stacks for one rotation.
 type TriggerEstimate struct {
-	Value  *float64 `yaml:"value" json:"value" jsonschema:"fraction of affected damage, or effective stack count for stacking sets; zero means explicitly inactive"`
+	Value    *float64  `yaml:"value" json:"value" jsonschema:"fraction of affected damage, or effective stack count for stacking sets; zero means explicitly inactive"`
 	ByAction []float64 `yaml:"by_action,omitempty" json:"byAction,omitempty" jsonschema:"published trigger states in reference sequence order"`
-	Reason string   `yaml:"reason" json:"reason"`
+	Reason   string    `yaml:"reason" json:"reason"`
 }
 
 type EngineStacks struct {

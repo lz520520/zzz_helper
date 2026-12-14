@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"zzz_helper/modules/zzz/calc"
@@ -16,6 +17,8 @@ import (
 )
 
 type Support struct {
+	RankOverride      *int                   `json:"rankOverride,omitempty" jsonschema:"explicit teammate mindscape for this simulation, 0 to 6. Omit to follow the recorded rank in imported and max modes."`
+	Position          int                    `json:"position,omitempty" jsonschema:"optional position in the two teammate slots, in lineup order; omission uses the next slot"`
 	OutGameBuff       *models.AgentAttribute `json:"outGameBuff,omitempty" jsonschema:"optional extra initial stats on this teammate for this simulation, applied to the selected equipment before panel conversions; percentages as fractions"`
 	Potential         *int                   `json:"potential,omitempty" jsonschema:"simulation-only potential override for this teammate, independent of mindscape"`
 	CombatStacks      map[string]int         `json:"combatStacks,omitempty" jsonschema:"discrete layers for a teammate character's stackable windows"`
@@ -23,9 +26,9 @@ type Support struct {
 	EngineConditions  map[string]float64     `json:"engineConditions,omitempty" jsonschema:"per-window conditional W-engine estimates for this teammate"`
 	SetTriggers       map[string]float64     `json:"setTriggers,omitempty" jsonschema:"condition coverage or mean stacks for this teammate's teamwide four-piece effects"`
 	WearerCritRate    *float64               `json:"wearerCritRate,omitempty" jsonschema:"optional measured combat critical rate of this teammate as a fraction, used for wearer-dependent team set thresholds"`
-	Mode              string                 `json:"mode,omitempty" jsonschema:"imported uses recorded training; max simulates level 60, core F and maximum active skills at the current mindscape. Both use this teammate's selected equipment and panel."`
+	Mode              string                 `json:"mode,omitempty" jsonschema:"imported uses recorded training; max simulates level 60, core F and maximum active skills at the selected mindscape. Both use this teammate's selected equipment and panel."`
 	Name              string                 `json:"name,omitempty"`
-	Rank              int                    `json:"rank,omitempty"`
+	Rank              int                    `json:"rank,omitempty" jsonschema:"mindscape for manual configurations, or the resolved mindscape recorded in a report"`
 	Engine            string                 `json:"engine,omitempty"`
 	EngineRank        int                    `json:"engineRank,omitempty"`
 	Set               string                 `json:"set,omitempty"`
@@ -50,16 +53,17 @@ type AnalysisInput struct {
 	capture                *CaptureSummary
 	Agent                  string                `json:"agent"`
 	Scenario               string                `json:"scenario,omitempty"`
+	RotationEnergy         *int                  `json:"rotationEnergy,omitempty" jsonschema:"optional available energy for selecting a reference rotation; zero is an explicit budget"`
 	ReferenceRotation      string                `json:"referenceRotation,omitempty" jsonschema:"named reference rotation, or none to disable it; automatic selects a reference for the default or matching scenario"`
 	MoveShares             map[string]float64    `json:"moveShares,omitempty" jsonschema:"per-run fractions of base damage before move-specific effects; sum must equal one"`
 	Candidate              string                `json:"candidate,omitempty" jsonschema:"disc instance ID for same-slot comparison"`
 	IncludeOccupied        bool                  `json:"includeOccupied,omitempty" jsonschema:"allow discs worn by other agents; simulation never changes equipment"`
 	Sets                   []string              `json:"sets,omitempty"`
 	IDs                    []string              `json:"ids,omitempty"`
-	Slots                  []int                 `json:"slots,omitempty" jsonschema:"slots allowed to change, 1 to 6; other slots keep their current disc"`
+	Slots                  []int                 `json:"slots,omitzero" jsonschema:"slots allowed to change, 1 to 6; other slots keep their current disc"`
 	MinLevel               int                   `json:"minLevel,omitempty"`
 	Rarity                 string                `json:"rarity,omitempty" jsonschema:"optional S, A or B"`
-	FullCrit               bool                  `json:"fullCrit,omitempty" jsonschema:"require capped combat crit under the selected buffs"`
+	FullCrit               bool                  `json:"fullCrit,omitempty" jsonschema:"require capped combat crit on every modeled damaging step under the selected buffs"`
 	FourPieceSets          []string              `json:"fourPieceSets,omitempty" jsonschema:"alternative four-piece sets; choose any one. With twoPieceSets require a 4+2 split between two distinct sets"`
 	TwoPieceSets           []string              `json:"twoPieceSets,omitempty" jsonschema:"alternative two-piece sets; choose any one. Alone this is a minimum of two matching pieces"`
 	FourPiece              string                `json:"fourPiece,omitempty" jsonschema:"single four-piece candidate from earlier plans"`
@@ -76,23 +80,25 @@ type AnalysisInput struct {
 	EngineStacks           *int                  `json:"engineStacks,omitempty" jsonschema:"active stacks on the wearer's stacking W-engine; omitted uses the agent and rotation estimate then the eligible engine default"`
 }
 type Build struct {
-	Summon         *SummonPreview `json:"summon,omitempty"`
-	StoredDamage   []float64      `json:"storedDamage,omitempty" jsonschema:"damage discharged at each rotation step from preceding final-damage deposits; included in actionDamage"`
-	moveInputs     map[string]models.AgentAttribute
-	ReactionEvents []ReactionEvent                  `json:"reactionEvents,omitempty"`
-	ActionBonuses  []models.AgentAttribute          `json:"actionBonuses,omitempty" jsonschema:"move-specific bonuses for the actual stage and damage element of each rotation step"`
-	ActionDamage   []float64                        `json:"actionDamage,omitempty" jsonschema:"damage expectation of each selected rotation step including repetitions"`
-	MoveBonuses    map[string]models.AgentAttribute `json:"moveBonuses,omitempty" jsonschema:"move-specific bonuses for each move included in this rotation, before mixing its damage contribution"`
-	DazeBonuses    map[string]float64               `json:"dazeBonuses,omitempty" jsonschema:"additional primary-target daze by move family beyond the combat panel's universal daze bonus"`
-	MoveShares     map[string]float64               `json:"moveShares,omitempty" jsonschema:"fractions of this build's simulated direct damage after move-specific effects"`
-	EffectiveHits  *AffixHits                       `json:"effectiveHits,omitempty"`
-	FullCritPanel  float64                          `json:"fullCritPanel,omitempty"`
-	Discs          [6]*Disc                         `json:"discs"`
-	Score          float64                          `json:"score"`
-	Slots          [6]string                        `json:"slots"`
-	Panel          models.AgentAttribute            `json:"panel"`
-	Combat         models.AgentAttribute            `json:"combat"`
-	Sets           map[string]int                   `json:"sets"`
+	Summon          *SummonPreview `json:"summon,omitempty"`
+	StoredDamage    []float64      `json:"storedDamage,omitempty" jsonschema:"damage discharged at each rotation step from preceding final-damage deposits; included in actionDamage"`
+	moveInputs      map[string]models.AgentAttribute
+	moveCrit        map[string]float64
+	ActionCritRates []float64                        `json:"actionCritRates,omitempty" jsonschema:"effective combat critical rate after capping each rotation step independently"`
+	ReactionEvents  []ReactionEvent                  `json:"reactionEvents,omitempty"`
+	ActionBonuses   []models.AgentAttribute          `json:"actionBonuses,omitempty" jsonschema:"move-specific bonuses for the actual stage and damage element of each rotation step"`
+	ActionDamage    []float64                        `json:"actionDamage,omitempty" jsonschema:"damage expectation of each selected rotation step including repetitions"`
+	MoveBonuses     map[string]models.AgentAttribute `json:"moveBonuses,omitempty" jsonschema:"move-specific bonuses for each move included in this rotation, before mixing its damage contribution"`
+	DazeBonuses     map[string]float64               `json:"dazeBonuses,omitempty" jsonschema:"additional primary-target daze by move family beyond the combat panel's universal daze bonus"`
+	MoveShares      map[string]float64               `json:"moveShares,omitempty" jsonschema:"fractions of this build's simulated direct damage after move-specific effects"`
+	EffectiveHits   *AffixHits                       `json:"effectiveHits,omitempty"`
+	FullCritPanel   float64                          `json:"fullCritPanel,omitempty" jsonschema:"out-of-combat critical rate needed to cap every modeled damaging step"`
+	Discs           [6]*Disc                         `json:"discs"`
+	Score           float64                          `json:"score"`
+	Slots           [6]string                        `json:"slots"`
+	Panel           models.AgentAttribute            `json:"panel"`
+	Combat          models.AgentAttribute            `json:"combat"`
+	Sets            map[string]int                   `json:"sets"`
 }
 type Gain struct {
 	Key     string  `json:"key"`
@@ -234,7 +240,7 @@ func (e *evaluator) buildSets(counts map[string]int, rolls models.AgentAttribute
 			}
 		}
 	}
-	r, err := e.rotationDamage(p, shares, out.moveInputs)
+	r, minRawCrit, err := e.rotationDamage(p, shares, &out)
 	if err != nil {
 		return out, err
 	}
@@ -244,8 +250,8 @@ func (e *evaluator) buildSets(counts map[string]int, rolls models.AgentAttribute
 	out.Score = r.Output
 	out.Panel = r.OutGameAttr
 	out.Combat = r.InGameAttr
-	if e.param.AgentInfo.Specialty != models.SpecialtyAnomaly {
-		out.FullCritPanel = max(0, models.CriticalRateCap(e.param.AgentInfo.Specialty)-(r.RawCriticalRate-r.OutGameAttr.CriticalRate))
+	if e.param.AgentInfo.Specialty != models.SpecialtyAnomaly && len(e.hitGroups) == 0 {
+		out.FullCritPanel = max(0, models.CriticalRateCap(e.param.AgentInfo.Specialty)-(minRawCrit-r.OutGameAttr.CriticalRate))
 	}
 	out.Combat.Attack = r.Damage.Attack
 	out.Combat.HP = r.Damage.HP
@@ -261,6 +267,7 @@ func (e *evaluator) buildSets(counts map[string]int, rolls models.AgentAttribute
 	}
 	if len(e.hitGroups) > 0 {
 		out.Score = 0
+		out.Combat.CriticalRate = 0
 		clear(shares)
 		for _, group := range e.hitGroups {
 			var partShares map[string]float64
@@ -276,6 +283,9 @@ func (e *evaluator) buildSets(counts map[string]int, rolls models.AgentAttribute
 				amount *= 1 + e.stored[group.stepIndex-1].fraction
 			}
 			out.Score += amount
+			// A high-crit step cannot compensate for an earlier uncapped one.
+			out.FullCritPanel = max(out.FullCritPanel, part.FullCritPanel)
+			out.Combat.CriticalRate += group.weight * part.Combat.CriticalRate
 			for key, fraction := range partShares {
 				shares[key] += fraction * amount
 			}
@@ -310,8 +320,14 @@ func (e *evaluator) rollGains(build *Build) ([]Gain, error) {
 		}
 		if seq := e.weights.Sequence; seq != nil {
 			build.ActionDamage = make([]float64, len(seq.Steps))
+			if e.param.AgentInfo.Specialty != models.SpecialtyAnomaly {
+				build.ActionCritRates = make([]float64, len(seq.Steps))
+			}
 			if len(e.hitGroups) == 0 {
 				sequenceContributions(build.ActionDamage, seq, rotationGroup{}, e.weights.Shares, build.MoveShares, build.Score)
+				for i := range build.ActionCritRates {
+					build.ActionCritRates[i] = detail.moveCrit[seq.Steps[i].Move]
+				}
 			} else {
 				build.ActionBonuses = make([]models.AgentAttribute, len(seq.Steps))
 				for _, group := range e.hitGroups {
@@ -325,6 +341,9 @@ func (e *evaluator) rollGains(build *Build) ([]Gain, error) {
 					for i, step := range seq.Steps {
 						if group.includes(i, step) {
 							build.ActionBonuses[i] = bonuses[step.Move]
+							if build.ActionCritRates != nil {
+								build.ActionCritRates[i] = part.moveCrit[step.Move]
+							}
 						}
 					}
 				}
@@ -374,7 +393,8 @@ func (e *evaluator) scopedMoveBonuses(build *Build) map[string]models.AgentAttri
 			}
 		}
 		for _, effect := range e.param.CombatEffects {
-			if (len(effect.Rule.Moves) > 0 || len(effect.Rule.Techniques) > 0) && effect.Applies(m.name, element, e.param.Aftershock) {
+			stepWindow := e.weights.triggerStep > 0 && (e.weights.WindowSteps[effect.Rule.Window] != nil || e.weights.WindowSteps[effect.Rule.StackWindow] != nil)
+			if (stepWindow || len(effect.Rule.Moves) > 0 || len(effect.Rule.Techniques) > 0) && effect.Applies(m.name, element, e.param.Aftershock) {
 				panel := build.Panel
 				if effect.Rule.CombatInput {
 					panel = build.moveInputs[m.name]
@@ -672,13 +692,15 @@ func (c *Catalog) evaluator(a Agent, in AnalysisInput, ws []Weights, settings []
 			return row != nil && row.ScaleStat != ""
 		})
 		e.stored = storedShares(info.StoredDamage, seq, a.Rank, e.combatWindows)
-		byStep := e.weights.Source == "preset" && slices.ContainsFunc(settings, func(s EquipmentTriggerSetting) bool {
-			return s.Agent == a.Name && s.Source == "preset" && len(s.ByAction) > 0
+		e.weights.WindowSteps = e.weights.activeWindowSteps(in, e.combatWindows, info, team.party)
+		byStep := len(e.weights.WindowSteps) > 0 || e.weights.Source == "preset" && slices.ContainsFunc(settings, func(s EquipmentTriggerSetting) bool {
+			return s.Agent == a.Name && s.Source == "preset" && s.Scenario == e.weights.Reference && len(s.ByAction) > 0
 		})
 		for _, group := range groupSequence(seq, info.SelfAttribute, byTechnique, byStep || len(e.stored) > 0) {
 			part := in
 			part.ActionSequence, part.hitElement, part.MoveShares = nil, group.element, group.shares
 			part.hitTechnique, part.hitStage = group.technique, group.stage
+			part.applyWindowStep(e.weights.WindowSteps, e.combatWindows, group.stepIndex)
 			weights := e.weights
 			weights.Sequence, weights.Shares = nil, group.shares
 			weights.triggerStep = group.stepIndex
@@ -752,8 +774,23 @@ func (s *Service) analysisData(ctx context.Context, in AnalysisInput) (analysisS
 }
 
 func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) (Result, error) {
+	return s.analyze(ctx, in, optimize, nil)
+}
+
+func (s *Service) Optimize(ctx context.Context, in AnalysisInput, progress func(SearchProgress)) (Result, error) {
+	return s.analyze(ctx, in, true, progress)
+}
+
+func (s *Service) analyze(ctx context.Context, in AnalysisInput, optimize bool, progress func(SearchProgress)) (Result, error) {
 	var r Result
-	if err := in.validateScope(); err != nil {
+	var total int64
+	emit := func(stage string) {
+		if progress != nil {
+			progress(SearchProgress{Stage: stage, Evaluated: r.Evaluated, Total: total})
+		}
+	}
+	emit("preparing")
+	if err := in.validateScope(optimize); err != nil {
 		return r, err
 	}
 	data, err := s.analysisData(ctx, in)
@@ -771,6 +808,10 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 	r.DiscFree = &basis
 	warnings = append(warnings, basis.Warnings...)
 	r.Input = in
+	if optimize && len(in.Slots) == 0 {
+		// An empty search scope means all six slots. A single-disc evaluation can keep an empty checkbox selection.
+		r.Input.Slots = nil
+	}
 	r.Input.EngineStacks = e.engineStacks
 	r.EngineStackBasis = e.engineBasis
 	r.EngineConditions = e.engineConditions
@@ -780,7 +821,7 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 	agent.PotentialStages = nil
 	r.Agent, r.Capture = &agent, in.capture
 	r.CritCap = models.CriticalRateCap(e.param.AgentInfo.Specialty)
-	if in.FullCrit && e.param.AgentInfo.Specialty == models.SpecialtyAnomaly {
+	if optimize && in.FullCrit && e.param.AgentInfo.Specialty == models.SpecialtyAnomaly {
 		return r, fmt.Errorf("异常伤害模型不使用暴击判定")
 	}
 	r.TeamEffects = e.teamEffects
@@ -794,7 +835,10 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 	unknown := map[string]bool{}
 	var layout setLayout
 	var filter *poolFilter
+	candidateID := in.Candidate
 	if optimize {
+		// Keep the editor's single-disc selection in the report. Only evaluate it in single-disc mode.
+		candidateID = ""
 		layout, err = in.setLayout(discs)
 		if err != nil {
 			return r, err
@@ -807,7 +851,7 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 		d.Owner = e.team.owner(d)
 		eligible := optimize && filter.admit(d)
 		if len(d.Unknown) > 0 {
-			if d.Owner == in.Agent || d.ID == in.Candidate {
+			if d.Owner == in.Agent || d.ID == candidateID {
 				return r, fmt.Errorf("%s %d 号位有未收录的战绩属性，请在库存中校对：%v", d.Set, d.Slot, d.Unknown)
 			}
 			continue
@@ -816,7 +860,7 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 		if d.Owner == in.Agent {
 			current[d.Slot-1] = p
 		}
-		if in.Candidate == d.ID {
+		if candidateID == d.ID {
 			if owner := e.team.reserved[d.ID]; owner != "" {
 				return r, fmt.Errorf("该盘已分配给本方案队友 %s", owner)
 			}
@@ -834,7 +878,7 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 		if eligible {
 			pools[d.Slot-1] = append(pools[d.Slot-1], p)
 		}
-		if d.Owner == in.Agent || in.Candidate == d.ID || eligible {
+		if d.Owner == in.Agent || candidateID == d.ID || eligible {
 			if _, err := catalog.Sets.GetInfo(d.Set); err != nil {
 				unknown[d.Set] = true
 			}
@@ -856,6 +900,9 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 		r.Candidates, r.Representatives = make([]int, 6), make([]int, 6)
 		dominance := layout.canPrune(&e)
 		for i, pool := range pools {
+			if err := ctx.Err(); err != nil {
+				return r, err
+			}
 			if len(pool) == 0 {
 				return r, fmt.Errorf("%d 号位没有符合占用和过滤条件的驱动盘", i+1)
 			}
@@ -884,6 +931,11 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 			r.SetComparisons = append(r.SetComparisons, comparison)
 		}
 		bestChanges := 7
+		if progress != nil {
+			total = layout.combinationCount(pools)
+			emit("searching")
+		}
+		lastUpdate := time.Now()
 		var visit func(int) error
 		visit = func(slot int) error {
 			if err := ctx.Err(); err != nil {
@@ -895,7 +947,11 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 					return err
 				}
 				r.Evaluated++
-				qualified := !in.FullCrit || b.Combat.CriticalRate+1e-10 >= r.CritCap
+				if progress != nil && r.Evaluated%64 == 0 && time.Since(lastUpdate) >= 200*time.Millisecond {
+					emit("searching")
+					lastUpdate = time.Now()
+				}
+				qualified := !in.FullCrit || b.Panel.CriticalRate+1e-10 >= b.FullCritPanel
 				if len(pairIndex) > 0 {
 					index, ok := pairIndex[pairFromCounts(b.Sets)]
 					if !ok {
@@ -945,7 +1001,7 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 			}
 			return r, fmt.Errorf("没有满足套装件数及筛选条件的组合")
 		}
-	} else if in.Candidate != "" {
+	} else if candidateID != "" {
 		if replacement.id == "" {
 			return r, fmt.Errorf("未找到候选盘")
 		}
@@ -958,6 +1014,7 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 		r.Alternative = &b
 		r.Evaluated = 1
 	}
+	emit("finalizing")
 	if r.Alternative != nil {
 		r.GainPct = gain(r.Baseline.Score, r.Alternative.Score)
 	}
@@ -1042,5 +1099,8 @@ func (s *Service) Analyze(ctx context.Context, in AnalysisInput, optimize bool) 
 	r.ReportID = uuid.NewString()
 	report := SavedReport{Report: Report{ID: r.ReportID, Agent: in.Agent, Kind: kind, At: stamp, GainPct: r.GainPct}, Result: &r}
 	err = s.Store.transaction(ctx, func(tx *sql.Tx) error { return putRecord(ctx, tx, "report", report.ID, report) })
+	if err == nil {
+		emit("complete")
+	}
 	return r, err
 }

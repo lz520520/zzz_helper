@@ -717,12 +717,14 @@
   conditions:
     - key: 追击减防
       label: 追加攻击命中并造成电伤，目标降低防御 5 秒，同名效果唯一
+      wearer_element: electric
       max: 1
       seconds: 5
       bonuses:
         - {"team": true, "unique": true, "stats": {"defense_reduction": [0.25,0.2875,0.325,0.3625,0.4]}}
     - key: 魂锁
       label: 后场触发上述减防时每招得一层，各层持续 12 秒。三层时额外提供冲击力
+      wearer_element: electric
       max: 3
       seconds: 12
       discrete: true

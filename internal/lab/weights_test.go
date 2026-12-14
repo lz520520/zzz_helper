@@ -4,6 +4,8 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"testing"
 
 	"zzz_helper/modules/zzz/models"
@@ -61,7 +63,7 @@ func TestRotationPresetInWorkspaceAndCombat(t *testing.T) {
 	first := run(scenario, "preset", basicShare, false)
 	save := func(source string, basic float64) {
 		t.Helper()
-		_, err := s.Store.SaveWeights(ctx, Weights{Agent: agent, Scenario: scenario, Source: source,
+		_, err := s.SaveWeights(ctx, Weights{Agent: agent, Scenario: scenario, Source: source,
 			Shares: map[string]float64{"basic": basic, "special": 1 - basic}, Reason: "本场循环"})
 		if err != nil {
 			t.Fatal(err)
@@ -79,7 +81,7 @@ func TestRotationPresetInWorkspaceAndCombat(t *testing.T) {
 	}
 	closeTo(t, history.Result.Weights.Shares["basic"], basicShare)
 	for _, source := range []string{"user", "agent"} {
-		if err := s.Store.ResetWeights(ctx, agent, scenario, source); err != nil {
+		if err := s.Store.ResetWeights(ctx, agent, scenario, source, ""); err != nil {
 			t.Fatal(err)
 		}
 		if source == "user" {
@@ -113,7 +115,7 @@ func TestSeedActionCoefficientsAndEligibility(t *testing.T) {
 	in := AnalysisInput{Agent: agent}
 	check := func(ally bool, source string) Weights {
 		t.Helper()
-		w, err := resolveWeights([]Weights{referenceWeights(a, info.Rotation)}, in, ally)
+		w, err := resolveWeights([]Weights{referenceWeights(a, &info.Rotation.RotationPreset)}, in, ally)
 		if err != nil || w.Source != source || w.Reason == "" {
 			t.Fatalf("source=%s got %+v, err=%v", source, w, err)
 		}
@@ -167,5 +169,142 @@ func TestRejectInvalidCatalogRotations(t *testing.T) {
 		if _, err := LoadCatalog(dir); err == nil {
 			t.Errorf("accepted invalid rotation %s", preset)
 		}
+	}
+}
+
+func TestEllenRotationConditionsAndScopedWeights(t *testing.T) {
+	s := testLab(t)
+	ctx := context.Background()
+	const name = "艾莲·乔"
+	const double = "嘉音莱特失衡双鲨卷风"
+	const single = "急冻三段直连鲨卷风"
+	agent := Agent{Name: name, Element: "ice", Skills: append(rotationTestSkills(12, 11, 11), Skill{Kind: "dodge", Level: 11})}
+	saveAgent(t, s, name)
+	team := []Support{{Name: "莱特"}, {Name: "耀嘉音"}}
+	weights := func(rank, potential int, in AnalysisInput) Weights {
+		t.Helper()
+		agent.Rank, agent.Potential, in.Agent = rank, &potential, name
+		profiles, err := s.Catalog.weightProfiles(ctx, s.Store.db, []Agent{agent})
+		if err != nil {
+			t.Fatal(err)
+		}
+		w, err := resolveWeights(profiles, in, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return w
+	}
+	budget := 80
+	in := AnalysisInput{Team: team, Stun: true, RotationEnergy: &budget}
+	labelled := in
+	labelled.Scenario = "自定义失衡窗口"
+	if got := weights(2, 6, labelled); got.Reference != double {
+		t.Fatal(got)
+	}
+	labelled.Scenario = "冰刃浪与急冻普攻"
+	if got := weights(2, 6, labelled); got.Reference != labelled.Scenario {
+		t.Fatal(got)
+	}
+	for _, test := range []struct {
+		rank, potential, energy, allies int
+		stun                            bool
+		hand                            string
+		steps, sharks                   int
+	}{
+		{2, 6, 80, 2, true, double, 12, 2},
+		{0, 6, 80, 2, true, "嘉音莱特失衡横扫接鲨卷风", 9, 1},
+		{2, 6, 40, 2, true, single, 7, 1},
+		{2, 6, 80, 1, true, single, 7, 1},
+		{2, 6, 80, 2, false, single, 7, 1},
+		{2, 6, 0, 2, true, "冰刃浪与急冻普攻", 5, 0},
+		{2, 0, 40, 2, true, "未觉醒急冻三段直连鲨卷风", 4, 1},
+		{0, 6, 80, 1, false, "横扫接鲨卷风与霜锋", 3, 1},
+		{0, 0, 80, 2, true, "横扫接鲨卷风", 2, 1},
+		{0, 0, 0, 0, false, "未觉醒急冻普攻", 3, 0},
+	} {
+		run := in
+		run.Stun, run.Team, run.RotationEnergy = test.stun, team[:test.allies], &test.energy
+		w := weights(test.rank, test.potential, run)
+		if w.Source != "preset" || w.Reference != test.hand || w.Sequence == nil || len(w.Sequence.Steps) != test.steps {
+			t.Fatalf("case %+v selected %q (%s)", test, w.Reference, w.Reason)
+		}
+		count := 0
+		for _, step := range w.Sequence.Steps {
+			if step.Technique == "强化特殊技：鲨卷风" {
+				count += step.Count
+			}
+		}
+		if count != test.sharks {
+			t.Fatalf("%s: got %d sharks", w.Reference, count)
+		}
+	}
+
+	settings, err := s.Catalog.triggerSettings(ctx, s.Store.db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trigger := EquipmentTriggerKey{Set: "啄木鸟电音"}
+	unmodified := weights(2, 6, in)
+	w := unmodified
+	value, basis := resolveEquipmentTrigger(trigger, w, settings, nil, 0, false)
+	if basis.Source != "preset" || value != 2 {
+		t.Fatal(value, basis)
+	}
+	short := in
+	short.Team = team[:1]
+	w = weights(2, 6, short)
+	for step, want := range []float64{1, 1, 1, 1, 1, 1, 2} {
+		w.triggerStep = step + 1
+		value, basis = resolveEquipmentTrigger(trigger, w, settings, nil, 0, false)
+		if value != want || basis.Source != "preset" {
+			t.Fatalf("step %d got %g (%s)", step, value, basis.Source)
+		}
+	}
+	invalid := short
+	invalid.ReferenceRotation = double
+	if got := weights(2, 6, invalid); got.Source != "default" || got.Reason == "" {
+		t.Fatal(got)
+	}
+	entry := s.Catalog.ModelEntries()
+	if !slices.ContainsFunc(entry, func(e ModelEntry) bool { return e.Name == name && slices.Contains(e.References, double) }) {
+		t.Fatal("missing variant in model catalog")
+	}
+
+	save := func(source, ref string, basic float64) {
+		t.Helper()
+		_, err := s.SaveWeights(ctx, Weights{Agent: name, Source: source, ForReference: ref, Shares: map[string]float64{"basic": basic, "other": 1 - basic}, Reason: "测试手法"})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	save("agent", double, .3)
+	save("user", "", .4)
+	save("user", double, .7)
+	closeTo(t, weights(2, 6, in).Shares["basic"], .7)
+	other := testLab(t)
+	saveAgent(t, other, name)
+	profiles, err := other.Catalog.weightProfiles(ctx, other.Store.db, []Agent{agent})
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherInput := in
+	otherInput.Agent = name
+	independent, err := resolveWeights(profiles, otherInput, false)
+	if err != nil || independent.Source != "preset" || independent.Reference != double || !reflect.DeepEqual(independent.Sequence, unmodified.Sequence) {
+		t.Fatalf("second account selected %q (%s), error %v", independent.Reference, independent.Source, err)
+	}
+	closeTo(t, weights(0, 6, in).Shares["basic"], .4)
+	closeTo(t, weights(2, 6, short).Shares["basic"], .4)
+	short.ReferenceRotation = single
+	if got := weights(2, 6, short); got.Source != "user" || got.MatchedReference != single {
+		t.Fatal(got)
+	}
+	if err := s.Store.ResetWeights(ctx, name, "默认", "user", double); err != nil {
+		t.Fatal(err)
+	}
+	closeTo(t, weights(2, 6, in).Shares["basic"], .4)
+	in.MoveShares = map[string]float64{"ultimate": 1}
+	if got := weights(2, 6, in); got.Source != "input" || got.Shares["ultimate"] != 1 {
+		t.Fatal(got)
 	}
 }

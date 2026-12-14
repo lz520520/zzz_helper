@@ -65,6 +65,10 @@ func operation[I, O any](s *Server, name, description string, fn func(context.Co
 			fail(w, 400, fmt.Errorf("请求仅接受一个 JSON 对象"))
 			return
 		}
+		if name == "optimize" && r.Header.Get("Accept") == searchStreamType {
+			streamSearch(w, r, func(ctx context.Context) (O, error) { return run(ctx, in) })
+			return
+		}
 		out, err := run(r.Context(), in)
 		if err != nil {
 			code := 422
@@ -186,9 +190,9 @@ func profileHandler(profiles *lab.Profiles, svc *lab.Service, id string, fronten
 	operation(s, "disc_save", "保存或修正实物盘。同来源已知的副词条顺序可区分数值相同的盘。手动确认另有一张同属性同序或顺序未知的实物时使用 distinct。", svc.Store.SaveDisc)
 	operation(s, "disc_equip", "设置本地库存佩戴关系，自动释放原槽位。空 owner 表示卸下。", svc.Store.Equip)
 	operation(s, "disc_delete", "删除指定库存盘实例。", func(ctx context.Context, in idInput) (empty, error) { return empty{}, svc.Store.DeleteDisc(ctx, in.ID) })
-	operation(s, "weights_save", "按代理人和场景缓存一组招式伤害占比（总和 1）及依据。人工设置优先。", func(ctx context.Context, w lab.Weights) (lab.Weights, error) {
+	operation(s, "weights_save", "按代理人和场景缓存一组招式伤害占比（总和 1）及依据。forReference 可限定适用手法。人工设置优先。", func(ctx context.Context, w lab.Weights) (lab.Weights, error) {
 		w.Source = configSource(ctx)
-		return svc.Store.SaveWeights(ctx, w)
+		return svc.SaveWeights(ctx, w)
 	})
 	for _, equipment := range []struct{ kind, label string }{{"set", "四件套的伤害覆盖率（0 至 1）或平均层数"}, {"engine", "音擎条件的受益覆盖率或层数，条件键、范围及整数要求见 set_preview 或 team_preview"}} {
 		operation(s, equipment.kind+"_trigger_save", "按代理人和场景保存"+equipment.label+"及估算依据，人工设置优先。", func(ctx context.Context, setting lab.EquipmentTriggerSetting) (lab.EquipmentTriggerSetting, error) {
@@ -206,17 +210,21 @@ func profileHandler(profiles *lab.Profiles, svc *lab.Service, id string, fronten
 		})
 	}
 	operation(s, "weights_reset", "撤销当前来源对该代理人、该场景的招式占比设置，自动使用其余估算或角色预设。", func(ctx context.Context, in struct {
-		Agent    string `json:"agent"`
-		Scenario string `json:"scenario,omitempty"`
+		Agent        string `json:"agent"`
+		Scenario     string `json:"scenario,omitempty"`
+		ForReference string `json:"forReference,omitempty"`
 	}) (empty, error) {
-		return empty{}, svc.Store.ResetWeights(ctx, in.Agent, in.Scenario, configSource(ctx))
+		return empty{}, svc.Store.ResetWeights(ctx, in.Agent, in.Scenario, configSource(ctx), in.ForReference)
 	})
 	operation(s, "team_preview", "预览方案内的队友六盘、音擎、各来源增益及缺失规则。支持模拟换装，不写入装备或历史。", svc.PreviewTeam)
-	operation(s, "set_preview", "按相同主副词条预览套装效果。传 comparison 可固定四件比两件或固定两件比四件，返回各候选的面板、伤害期望及相对参照组合的提升。sets 的独立收益以关闭佩戴者全部套装效果为基准。只读。", svc.PreviewSets)
+	operation(s, "set_preview", "只读预览。传 comparison 可固定四件比两件或固定两件比四件。传 mainStatComparison 指定 4、5、6 号位之一，保持实装套装、副属性和练度，只替换主属性。两种对比都返回面板、伤害期望及相对参照的提升。sets 的独立收益以关闭佩戴者全部套装效果为基准。", svc.PreviewSets)
 	operation(s, "evaluate", "计算当前配装的下一条副词条收益 rolls。提供 candidate 实例 ID 时，另返回替换配装自身的收益 alternativeRolls。支持模拟队友装备及局内外额外属性。", func(ctx context.Context, in lab.AnalysisInput) (lab.Result, error) {
 		return svc.Analyze(ctx, in, false)
 	})
-	operation(s, "optimize", "精确搜索当前库存并返回原配装和推荐配装的下一条副词条收益。指定四件和两件候选时，setComparisons 同时给出库存最高分 bestScore 与沿用原六盘主副词条的理论分 sameStatsScore。setTriggers 为四件效果的伤害覆盖率（0–1）或啄木鸟平均层数（0–3），engineStacks 为音擎层数。", func(ctx context.Context, in lab.AnalysisInput) (lab.Result, error) { return svc.Analyze(ctx, in, true) })
+	operation(s, "optimize", "精确搜索当前库存并返回原配装和推荐配装的下一条副词条收益。指定四件和两件候选时，setComparisons 同时给出库存最高分 bestScore 与沿用原六盘主副词条的理论分 sameStatsScore。setTriggers 为四件效果的伤害覆盖率（0–1）或啄木鸟平均层数（0–3），engineStacks 为音擎层数。", func(ctx context.Context, in lab.AnalysisInput) (lab.Result, error) {
+		notify, _ := ctx.Value(searchProgressKey{}).(func(lab.SearchProgress))
+		return svc.Optimize(ctx, in, notify)
+	})
 	operation(s, "plan_save", "保存当前账号的可重复配装方案。同代理人、同名方案可更新，队友练度和装备在每次运行时读取。", svc.SavePlan)
 	operation(s, "plan_start", "运行已保存方案。inventory 使用库存，capture 从游戏驱动盘替换页自动筛选、逐槽截图并仅用本轮实物求解，resume 在截图复核后继续。返回进度，使用 plan_status 和 history_read 验收。", svc.StartPlan)
 	operation(s, "plan_status", "读取方案的采集进度、待复核截图或已完成的报告编号。", func(ctx context.Context, in idInput) (lab.PlanStatus, error) { return svc.PlanStatus(ctx, in.ID) })

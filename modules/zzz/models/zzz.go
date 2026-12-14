@@ -271,7 +271,8 @@ type AgentInfo struct {
 	CombatWindows         []CombatWindow             `yaml:"combat_windows,omitempty"`
 	CombatEffects         []CombatEffect             `yaml:"combat_effects,omitempty"`
 	Techniques            []SkillTechnique           `yaml:"core_hits,omitempty"`
-	SupportEngineTriggers map[string]TriggerEstimate `yaml:"support_engine_triggers,omitempty"`
+	SupportEngineTriggers map[string]SupportEstimate `yaml:"support_engine_triggers,omitempty"`
+	SupportSetTriggers    map[string]SupportEstimate `yaml:"support_set_triggers,omitempty"`
 	SheerFrom             *SheerConversion           `yaml:"sheer_from,omitempty"`
 	InitialCritFromDamage float64                    `yaml:"initial_crit_from_damage,omitempty"`
 	CoreWindow            *CoreWindow                `yaml:"core_window,omitempty"`
@@ -284,7 +285,7 @@ type AgentInfo struct {
 	Growth                *AgentGrowth               `yaml:"growth,omitempty"`
 	MoveEffects           []MoveEffect               `yaml:"move_effects,omitempty"`
 	AttackAllyCore        []AgentAttribute           `yaml:"attack_ally_core,omitempty"` // Starting skill level, then A through F.
-	Rotation              *RotationPreset            `yaml:"rotation,omitempty"`
+	Rotation              *RotationFamily            `yaml:"rotation,omitempty"`
 	DamageModel           string                     `yaml:"damage_model,omitempty"`
 	Name                  string                     `yaml:"name"` // 角色名称
 	SelfAttribute         string                     `yaml:"self_attribute"`
@@ -306,17 +307,45 @@ type SetCandidates struct {
 	Source string   `yaml:"source" json:"source"`
 }
 
+// Variants are ordered from the most specific supported rotation to the general reference.
+type RotationFamily struct {
+	RotationPreset `yaml:",inline"`
+	Variants       []RotationPreset `yaml:"variants,omitempty"`
+}
+
+func (f *RotationFamily) Presets() []*RotationPreset {
+	if f == nil {
+		return nil
+	}
+	presets := make([]*RotationPreset, 0, len(f.Variants)+1)
+	for i := range f.Variants {
+		presets = append(presets, &f.Variants[i])
+	}
+	return append(presets, &f.RotationPreset)
+}
+
+type RotationConditions struct {
+	MinRank      int      `yaml:"min_rank,omitempty" json:"minRank,omitempty"`
+	MaxRank      *int     `yaml:"max_rank,omitempty" json:"maxRank,omitempty"`
+	MinPotential int      `yaml:"min_potential,omitempty" json:"minPotential,omitempty"`
+	MaxPotential *int     `yaml:"max_potential,omitempty" json:"maxPotential,omitempty"`
+	Teammates    []string `yaml:"teammates,omitempty" json:"teammates,omitempty"`
+	Stun         *bool    `yaml:"stun,omitempty" json:"stun,omitempty"`
+	EnergyCost   int      `yaml:"energy_cost,omitempty" json:"energyCost,omitempty"`
+}
+
 // RotationPreset describes this agent's reference rotation before move-specific damage bonuses.
 type RotationPreset struct {
-	OptIn        bool                       `yaml:"opt_in,omitempty"`
-	Name         string                     `yaml:"name"`
-	Source       string                     `yaml:"source"`
-	Actions      []RotationAction           `yaml:"actions"`
-	AttackAlly   bool                       `yaml:"attack_ally,omitempty"`
-	MaxRank      *int                       `yaml:"max_rank,omitempty"`
-	Reason       string                     `yaml:"reason"`
-	SetTriggers  map[string]TriggerEstimate `yaml:"set_triggers,omitempty"`
-	EngineStacks map[string]TriggerEstimate `yaml:"engine_stacks,omitempty"`
+	RotationConditions `yaml:",inline"`
+	OptIn              bool                       `yaml:"opt_in,omitempty"`
+	Name               string                     `yaml:"name"`
+	Source             string                     `yaml:"source"`
+	Actions            []RotationAction           `yaml:"actions"`
+	WindowSteps        map[string][]int           `yaml:"window_steps,omitempty"`
+	AttackAlly         bool                       `yaml:"attack_ally,omitempty"`
+	Reason             string                     `yaml:"reason"`
+	SetTriggers        map[string]TriggerEstimate `yaml:"set_triggers,omitempty"`
+	EngineStacks       map[string]TriggerEstimate `yaml:"engine_stacks,omitempty"`
 }
 
 // Multipliers lists the damage coefficient of one use at each effective skill level, starting at one.
